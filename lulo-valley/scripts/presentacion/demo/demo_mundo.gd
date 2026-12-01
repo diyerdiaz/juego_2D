@@ -16,6 +16,7 @@ const DETRAS_DEL_TRONCO: float = 28.0
 const DELANTE_DEL_TRONCO: float = 22.0
 const AVANCE_MAS_ALLA_DEL_ARBOL: float = 64.0
 const RETROCESO_FINAL: float = 48.0
+const PAUSA_JUNTO_AL_ARBOL: float = 0.9
 
 @export var ritmo: float = 1.0
 @export var ejecutar_al_iniciar: bool = true
@@ -77,10 +78,18 @@ func _seguir_el_sendero() -> void:
 func _entrar_al_bosque() -> void:
 	var arbol: Vector2 = _posicion_del_arbol()
 	await _narrar("5. Se mete entre los árboles: pasa por detrás de la copa", 0.4)
+	await _caminar_a(Vector2(arbol.x, _fila_detras_del_arbol()))
+	await _esperar(PAUSA_JUNTO_AL_ARBOL)
 	await _caminar_a(Vector2(arbol.x + AVANCE_MAS_ALLA_DEL_ARBOL, _fila_detras_del_arbol()))
 	paso_por_detras_de_la_copa = _jugador.position.x > arbol.x and _jugador.position.y < arbol.y
+	await _pasar_por_delante(arbol)
+
+
+func _pasar_por_delante(arbol: Vector2) -> void:
 	await _narrar("Y ahora por delante del tronco", 0.3)
 	await _caminar_a(Vector2(_jugador.position.x, arbol.y + DELANTE_DEL_TRONCO))
+	await _caminar_a(Vector2(arbol.x, arbol.y + DELANTE_DEL_TRONCO))
+	await _esperar(PAUSA_JUNTO_AL_ARBOL)
 	await _caminar_a(Vector2(arbol.x - RETROCESO_FINAL, arbol.y + DELANTE_DEL_TRONCO))
 	await _esperar(0.6)
 
