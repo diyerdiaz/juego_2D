@@ -4,7 +4,7 @@ extends DemoAgricultura
 ## de agricultura (jugador, campo, narración) y solo cambia el guion.
 
 const TRAMO_HORIZONTAL: float = 0.8
-const TRAMO_VERTICAL: float = 0.6
+const TRAMO_VERTICAL: float = 0.4
 const PAUSA_QUIETO: float = 1.4
 
 

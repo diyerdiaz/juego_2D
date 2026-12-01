@@ -7,5 +7,5 @@
 script = ExtResource("2_demo")
 
 [node name="Camera2D" parent="." index="3"]
-position = Vector2(-8, 28)
-zoom = Vector2(5, 5)
+position = Vector2(-8, 36)
+zoom = Vector2(4, 4)
