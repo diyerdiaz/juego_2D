@@ -60,11 +60,11 @@ func configurar_selector(selector: SelectorHerramientas) -> void:
 
 
 func usar_herramienta() -> bool:
-	return _anunciar(_zona.usar_herramienta())
+	return not movimiento_bloqueado and _anunciar(_zona.usar_herramienta())
 
 
 func interactuar() -> bool:
-	return _anunciar(_zona.interactuar())
+	return not movimiento_bloqueado and _anunciar(_zona.interactuar())
 
 
 func seleccionar_herramienta(indice: int) -> void:

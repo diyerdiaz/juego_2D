@@ -32,9 +32,14 @@ func _ubicar_frente_a(puerta: Puerta, direccion: Vector2) -> void:
 	_jugador.mirar_hacia(direccion)
 
 
+func _esperar_libre() -> void:
+	await wait_until(func() -> bool: return not _jugador.movimiento_bloqueado, 2.0)
+
+
 func _usar_puerta(puerta: Puerta, direccion: Vector2) -> void:
 	_ubicar_frente_a(puerta, direccion)
 	await wait_physics_frames(3)
+	await _esperar_libre()
 	assert_true(_jugador.interactuar())
 	await wait_for_signal(_transicion.transicion_terminada, TIEMPO_ESPERA)
 
@@ -94,6 +99,7 @@ func test_dormir_dentro_de_la_casa_avanza_el_dia_y_las_parcelas() -> void:
 	_jugador.global_position = cama.global_position + Vector2(30, 0)
 	_jugador.mirar_hacia(Vector2.LEFT)
 	await wait_physics_frames(3)
+	await _esperar_libre()
 	assert_true(_jugador.interactuar())
 	await wait_for_signal(_transicion.transicion_terminada, TIEMPO_ESPERA)
 	assert_eq(EstadoJuego.calendario.dia, 2)

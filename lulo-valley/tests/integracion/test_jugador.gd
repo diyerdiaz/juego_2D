@@ -27,6 +27,10 @@ func after_each() -> void:
 	Input.action_release("mover_izquierda")
 
 
+func _esperar_libre() -> void:
+	await wait_until(func() -> bool: return not _jugador.movimiento_bloqueado, 2.0)
+
+
 func test_configuracion_de_fisica() -> void:
 	assert_true(_jugador.get_collision_layer_value(2))
 	assert_eq(_jugador.velocidad, 120.0)
@@ -55,9 +59,11 @@ func test_prepara_siembra_y_riega_con_usar_herramienta() -> void:
 	_jugador.seleccionar_herramienta(0)
 	assert_true(_jugador.usar_herramienta())
 	assert_eq(_vista.parcela.etapa, Parcela.Etapa.PREPARADA)
+	await _esperar_libre()
 	_jugador.seleccionar_herramienta(1)
 	assert_true(_jugador.usar_herramienta())
 	assert_eq(_vista.parcela.etapa, Parcela.Etapa.SEMBRADA)
+	await _esperar_libre()
 	_jugador.seleccionar_herramienta(2)
 	assert_true(_jugador.usar_herramienta())
 	assert_true(_vista.parcela.humeda)
@@ -66,6 +72,7 @@ func test_prepara_siembra_y_riega_con_usar_herramienta() -> void:
 func test_siembra_descuenta_una_semilla_del_inventario() -> void:
 	_jugador.seleccionar_herramienta(0)
 	_jugador.usar_herramienta()
+	await _esperar_libre()
 	_jugador.seleccionar_herramienta(1)
 	_jugador.usar_herramienta()
 	assert_eq(_inventario.cantidad_de(_vista.parcela.cultivo.item_semilla), 9)

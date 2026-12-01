@@ -39,9 +39,12 @@ func _physics_process(_delta: float) -> void:
 
 
 func _al_usar_herramienta(direccion: Vector2) -> void:
+	var animacion: StringName = nombre_animacion(ESTADO_USAR, direccion)
+	if not sprite.sprite_frames.has_animation(animacion):
+		return
 	_usando = true
 	jugador.movimiento_bloqueado = true
-	sprite.play(nombre_animacion(ESTADO_USAR, direccion))
+	sprite.play(animacion)
 
 
 func _al_terminar_animacion() -> void:

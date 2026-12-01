@@ -68,5 +68,6 @@ func _repetir_hasta_el_rebrote(vista: ParcelaVista) -> void:
 	while not vista.parcela.puede_cosechar() and dia < MAX_DIAS:
 		dia += 1
 		_jugador.seleccionar_herramienta(HERRAMIENTA_REGADERA)
+		await _esperar_libre()
 		_jugador.usar_herramienta()
 		await _pasar_dia("7. La planta cosechada rebrota: riega y pasa el día %d" % dia)

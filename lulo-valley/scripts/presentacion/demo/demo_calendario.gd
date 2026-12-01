@@ -53,6 +53,7 @@ func _dejar_sembrada_y_regada(parcela: Parcela) -> void:
 func _interactuar(mensaje: String) -> void:
 	await _narrar(mensaje, 0.5)
 	await _esperar_frames_de_fisica()
+	await _esperar_libre()
 	if _jugador.interactuar():
 		await _transicion.transicion_terminada
 	await _esperar(0.4)

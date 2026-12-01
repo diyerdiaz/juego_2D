@@ -50,6 +50,7 @@ func _repetir_hasta_la_cosecha(vista: ParcelaVista) -> void:
 	while vista.parcela.etapa != Parcela.Etapa.LISTA_PARA_COSECHA and dia < MAX_DIAS:
 		dia += 1
 		_jugador.seleccionar_herramienta(HERRAMIENTA_REGADERA)
+		await _esperar_libre()
 		_jugador.usar_herramienta()
 		await _pasar_dia("Día %d: riega y pasa el día (%s)" % [dia, _nombre_etapa(vista)])
 
@@ -71,8 +72,14 @@ func _caminar_hasta_la_parcela() -> void:
 func _usar(indice: int, mensaje: String) -> void:
 	_jugador.seleccionar_herramienta(indice)
 	await _narrar(mensaje, 0.5)
+	await _esperar_libre()
 	_jugador.usar_herramienta()
 	await _esperar(1.0)
+
+
+func _esperar_libre() -> void:
+	while _jugador.movimiento_bloqueado:
+		await get_tree().physics_frame
 
 
 func _pasar_dia(mensaje: String) -> void:
