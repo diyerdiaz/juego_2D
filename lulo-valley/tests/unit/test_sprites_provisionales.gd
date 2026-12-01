@@ -14,6 +14,12 @@ const ARCHIVOS: Array[String] = [
 	"lulo_cosecha",
 	"jugador",
 	"resaltado",
+	"icono_lulo",
+	"icono_semilla_lulo",
+	"icono_canasta",
+	"icono_azada",
+	"icono_regadera",
+	"casilla",
 ]
 
 

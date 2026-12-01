@@ -49,6 +49,19 @@ func regar() -> bool:
 	return true
 
 
+func puede_cosechar() -> bool:
+	return etapa == Etapa.LISTA_PARA_COSECHA and cultivo != null
+
+
+func cosechar() -> int:
+	if not puede_cosechar():
+		return 0
+	etapa = cultivo.etapa_tras_cosecha
+	dias_en_etapa = 0
+	cambiada.emit()
+	return cultivo.rendimiento
+
+
 func avanzar_dia() -> void:
 	var antes: Array[int] = [etapa, dias_en_etapa, int(humeda)]
 	if humeda and cultivo != null:

@@ -1,0 +1,12 @@
+; VALORES PROVISIONALES E INVENTADOS: nombre, icono y tamaño de pila son de juego, no definitivos.
+[gd_resource type="Resource" script_class="DatosItem" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/dominio/inventario/datos_item.gd" id="1_datos"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icono_lulo.png" id="2_icono"]
+
+[resource]
+script = ExtResource("1_datos")
+id = "lulo"
+nombre = "Lulo"
+icono = ExtResource("2_icono")
+max_pila = 99

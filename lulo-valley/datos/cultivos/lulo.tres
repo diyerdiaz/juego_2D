@@ -1,10 +1,16 @@
-; VALORES PROVISIONALES E INVENTADOS: los días por etapa son de juego, no datos agronómicos reales.
-[gd_resource type="Resource" script_class="DatosCultivo" load_steps=2 format=3]
+; VALORES PROVISIONALES E INVENTADOS: días por etapa, rendimiento y etapa tras la cosecha son de juego, no datos agronómicos reales.
+[gd_resource type="Resource" script_class="DatosCultivo" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/dominio/agricultura/datos_cultivo.gd" id="1_datos"]
+[ext_resource type="Resource" path="res://datos/items/lulo.tres" id="2_item_lulo"]
+[ext_resource type="Resource" path="res://datos/items/semilla_lulo.tres" id="3_item_semilla"]
 
 [resource]
 script = ExtResource("1_datos")
 id = "lulo"
 nombre = "Lulo"
 dias_por_etapa = Array[int]([1, 2, 3, 2, 2])
+item_cosecha = ExtResource("2_item_lulo")
+item_semilla = ExtResource("3_item_semilla")
+rendimiento = 3
+etapa_tras_cosecha = 6
