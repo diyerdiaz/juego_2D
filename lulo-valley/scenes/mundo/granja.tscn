@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/presentacion/mundo/enlace_jugador_hud.gd" id="9_enlace"]
 [ext_resource type="Texture2D" path="res://assets/sprites/pasto.png" id="2_pasto"]
@@ -6,7 +6,11 @@
 [ext_resource type="PackedScene" path="res://scenes/entidades/jugador.tscn" id="4_jugador"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="5_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/inventario_ui.tscn" id="10_inventario"]
-[ext_resource type="Script" path="res://scripts/presentacion/depuracion/atajos_depuracion.gd" id="6_atajos"]
+[ext_resource type="PackedScene" path="res://scenes/objetos/casa.tscn" id="11_casa"]
+[ext_resource type="PackedScene" path="res://scenes/mundo/interior_casa.tscn" id="14_interior"]
+[ext_resource type="Script" path="res://scripts/presentacion/mundo/control_traslados.gd" id="15_traslados"]
+[ext_resource type="PackedScene" path="res://scenes/ui/transicion_dormir.tscn" id="12_transicion"]
+[ext_resource type="Script" path="res://scripts/presentacion/mundo/reloj_mundo.gd" id="13_reloj"]
 
 [node name="Granja" type="Node2D"]
 
@@ -29,8 +33,22 @@ position_smoothing_enabled = true
 
 [node name="HUD" parent="." instance=ExtResource("5_hud")]
 
-[node name="AtajosDepuracion" type="Node" parent="."]
-script = ExtResource("6_atajos")
+[node name="Casa" parent="." instance=ExtResource("11_casa")]
+position = Vector2(-112, -64)
+
+[node name="Puerta" parent="Casa" index="2" node_paths=PackedStringArray("destino")]
+destino = NodePath("../../Interior/MarcadorEntrada")
+
+[node name="Interior" parent="." instance=ExtResource("14_interior")]
+position = Vector2(2000, 0)
+
+[node name="PuertaSalida" parent="Interior" index="7" node_paths=PackedStringArray("destino")]
+destino = NodePath("../../Casa/MarcadorSalida")
+
+[node name="RelojMundo" type="Node" parent="."]
+script = ExtResource("13_reloj")
+
+[node name="TransicionDormir" parent="." instance=ExtResource("12_transicion")]
 
 [node name="CapaInventario" type="CanvasLayer" parent="."]
 
@@ -41,3 +59,9 @@ script = ExtResource("9_enlace")
 jugador = NodePath("../Jugador")
 hud = NodePath("../HUD")
 inventario_ui = NodePath("../CapaInventario/InventarioUi")
+
+[node name="ControlTraslados" type="Node" parent="." node_paths=PackedStringArray("jugador", "transicion", "camara")]
+script = ExtResource("15_traslados")
+jugador = NodePath("../Jugador")
+transicion = NodePath("../TransicionDormir")
+camara = NodePath("../Jugador/Camera2D")

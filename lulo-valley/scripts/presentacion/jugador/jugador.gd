@@ -37,6 +37,8 @@ func _unhandled_input(evento: InputEvent) -> void:
 		return
 	if evento.is_action_pressed("usar_herramienta"):
 		usar_herramienta()
+	elif evento.is_action_pressed("interactuar"):
+		interactuar()
 	elif evento.is_action_pressed("herramienta_siguiente"):
 		_zona.siguiente()
 	elif evento.is_action_pressed("herramienta_anterior"):
@@ -56,6 +58,10 @@ func configurar_selector(selector: SelectorHerramientas) -> void:
 
 func usar_herramienta() -> bool:
 	return _zona.usar_herramienta()
+
+
+func interactuar() -> bool:
+	return _zona.interactuar()
 
 
 func seleccionar_herramienta(indice: int) -> void:

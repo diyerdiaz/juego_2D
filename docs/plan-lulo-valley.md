@@ -102,6 +102,7 @@ Después del vertical slice (fuera del alcance inicial): `pueblo.tscn`, interior
 | S1 | Entrada (InputMap) | Presentación | Acciones en español: `mover_arriba/abajo/izquierda/derecha`, `interactuar`, `usar_herramienta`, `herramienta_siguiente/anterior`, `abrir_inventario`, `pausar`. |
 | S2 | Movimiento y cámara | Presentación | `Input.get_vector()` + `move_and_slide()` (guía). Camera2D con suavizado y límites. |
 | S3 | Calendario y reloj | Dominio | Minutos de juego acumulados con `delta`, independientes de los FPS. Día, hora y temporada (**lluvias / seca**, como en Colombia, no cuatro estaciones). |
+| S3b | Calendario: decisiones | Dominio | TODO de diseño: al llegar a las 2:00 el jugador se desmaya y se llama a `dormir()` igual, sin castigo (pendiente decidir: pérdida de dinero o energía). `MINUTOS_JUEGO_POR_SEGUNDO_REAL = 1.0` es provisional (día de 6:00 a 2:00 ≈ 20 min reales). La cama vive dentro de la casa, instanciada en `granja.tscn` (no se cambia de escena para no perder el estado de las parcelas). |
 | S4 | Granja / parcelas | Dominio + vista | `Dictionary[Vector2i, EstadoParcela]`. La vista usa `local_to_map()` y `set_cell()` del TileMapLayer, ambos verificados en 4.7. |
 | S5 | Cultivos y crecimiento | Dominio | `ReglasCrecimiento.avanzar_dia(granja, clima)`. Se ejecuta una vez por día. |
 | S6 | Herramientas | Aplicación | Patrón Strategy. |

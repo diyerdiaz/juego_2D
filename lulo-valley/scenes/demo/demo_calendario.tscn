@@ -1,0 +1,41 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/demo/demo_agricultura.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/presentacion/demo/demo_calendario.gd" id="2_demo"]
+[ext_resource type="PackedScene" path="res://scenes/objetos/casa.tscn" id="3_casa"]
+[ext_resource type="PackedScene" path="res://scenes/mundo/interior_casa.tscn" id="4_interior"]
+[ext_resource type="PackedScene" path="res://scenes/ui/transicion_dormir.tscn" id="5_transicion"]
+[ext_resource type="Script" path="res://scripts/presentacion/mundo/reloj_mundo.gd" id="6_reloj"]
+[ext_resource type="Script" path="res://scripts/presentacion/mundo/control_traslados.gd" id="7_traslados"]
+
+[node name="DemoCalendario" instance=ExtResource("1_base")]
+script = ExtResource("2_demo")
+
+[node name="Camera2D" parent="." index="3"]
+enabled = false
+
+[node name="CamaraJugador" type="Camera2D" parent="Jugador" index="3"]
+zoom = Vector2(3, 3)
+
+[node name="Casa" parent="." index="9" instance=ExtResource("3_casa")]
+position = Vector2(-112, -64)
+
+[node name="Puerta" parent="Casa" index="2" node_paths=PackedStringArray("destino")]
+destino = NodePath("../../Interior/MarcadorEntrada")
+
+[node name="Interior" parent="." index="10" instance=ExtResource("4_interior")]
+position = Vector2(2000, 0)
+
+[node name="PuertaSalida" parent="Interior" index="7" node_paths=PackedStringArray("destino")]
+destino = NodePath("../../Casa/MarcadorSalida")
+
+[node name="RelojMundo" type="Node" parent="." index="11"]
+script = ExtResource("6_reloj")
+
+[node name="TransicionDormir" parent="." index="12" instance=ExtResource("5_transicion")]
+
+[node name="ControlTraslados" type="Node" parent="." index="13" node_paths=PackedStringArray("jugador", "transicion", "camara")]
+script = ExtResource("7_traslados")
+jugador = NodePath("../Jugador")
+transicion = NodePath("../TransicionDormir")
+camara = NodePath("../Jugador/CamaraJugador")

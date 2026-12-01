@@ -5,3 +5,5 @@ extends Node
 signal dia_cambiado
 @warning_ignore("unused_signal")
 signal dormir_solicitado
+@warning_ignore("unused_signal")
+signal traslado_solicitado(destino: Vector2)

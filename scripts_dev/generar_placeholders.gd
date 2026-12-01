@@ -34,6 +34,19 @@ const MADERA := Color("a8743a")
 const MADERA_OSCURA := Color("7a5025")
 const METAL := Color("b9c2cc")
 const AGUA := Color("4aa3e0")
+const ALTO_CAMA: int = 64
+const MANTA := Color("c4483a")
+const MANTA_OSCURA := Color("8f3026")
+const ALMOHADA := Color("f2efe6")
+const LADO_CASA: int = 96
+const TECHO := Color("a8402f")
+const TECHO_OSCURO := Color("7d2e22")
+const PARED_CASA := Color("e3cfa4")
+const PARED_CASA_SOMBRA := Color("c9b58a")
+const PISO_MADERA := Color("b88a52")
+const PISO_MADERA_VETA := Color("9d7342")
+const PARED_INTERIOR := Color("8a6a4a")
+const PARED_INTERIOR_JUNTA := Color("6e533a")
 const SURCOS_Y: Array[int] = [5, 13, 21, 29]
 const PUNTOS_FRUTO: Array[Vector2i] = [
 	Vector2i(9, 14), Vector2i(23, 13), Vector2i(15, 7), Vector2i(8, 21), Vector2i(24, 20)
@@ -59,6 +72,11 @@ func _init() -> void:
 	_guardar("icono_azada", _icono_azada())
 	_guardar("icono_regadera", _icono_regadera())
 	_guardar("casilla", _casilla())
+	_guardar("cama", _cama())
+	_guardar("casa_exterior", _casa_exterior())
+	_guardar("piso_madera", _piso_madera())
+	_guardar("pared_interior", _pared_interior())
+	_guardar("puerta_salida", _puerta_salida())
 	quit()
 
 
@@ -282,4 +300,61 @@ func _casilla() -> Image:
 		for borde: int in [0, 1, LADO - 2, LADO - 1]:
 			imagen.set_pixel(i, borde, MARCO_CASILLA)
 			imagen.set_pixel(borde, i, MARCO_CASILLA)
+	return imagen
+
+
+func _cama() -> Image:
+	var imagen := Image.create(LADO, ALTO_CAMA, false, Image.FORMAT_RGBA8)
+	_rect(imagen, 2, 0, 28, ALTO_CAMA - 2, MADERA_OSCURA)
+	_rect(imagen, 4, 2, 24, ALTO_CAMA - 6, ALMOHADA)
+	_rect(imagen, 7, 5, 18, 10, Color.WHITE)
+	_rect(imagen, 4, 20, 24, ALTO_CAMA - 24, MANTA)
+	_rect(imagen, 4, 20, 24, 2, MANTA_OSCURA)
+	_rect(imagen, 4, ALTO_CAMA - 8, 24, 2, MANTA_OSCURA)
+	_rect(imagen, 2, ALTO_CAMA - 4, 4, 4, MADERA_OSCURA)
+	_rect(imagen, 26, ALTO_CAMA - 4, 4, 4, MADERA_OSCURA)
+	return imagen
+
+
+func _casa_exterior() -> Image:
+	var imagen := Image.create(LADO_CASA, LADO_CASA, false, Image.FORMAT_RGBA8)
+	imagen.fill(TRANSPARENTE)
+	_rect(imagen, 0, 0, LADO_CASA, 40, TECHO)
+	for y: int in [10, 20, 30]:
+		_rect(imagen, 0, y, LADO_CASA, 2, TECHO_OSCURO)
+	_rect(imagen, 0, 38, LADO_CASA, 3, TECHO_OSCURO)
+	_rect(imagen, 4, 41, LADO_CASA - 8, LADO_CASA - 41, PARED_CASA)
+	_rect(imagen, 4, 41, LADO_CASA - 8, 3, PARED_CASA_SOMBRA)
+	_rect(imagen, 12, 54, 16, 16, MADERA_OSCURA)
+	_rect(imagen, 14, 56, 12, 12, AGUA)
+	_rect(imagen, 68, 54, 16, 16, MADERA_OSCURA)
+	_rect(imagen, 70, 56, 12, 12, AGUA)
+	_rect(imagen, 38, 56, 20, 40, MADERA_OSCURA)
+	_rect(imagen, 40, 58, 16, 38, MADERA)
+	_rect(imagen, 52, 78, 2, 2, SOMBRERO)
+	return imagen
+
+
+func _piso_madera() -> Image:
+	var imagen := _imagen(PISO_MADERA)
+	for y: int in [0, 8, 16, 24]:
+		_rect(imagen, 0, y, LADO, 1, PISO_MADERA_VETA)
+	for punto: Vector2i in [Vector2i(10, 0), Vector2i(22, 8), Vector2i(6, 16), Vector2i(18, 24)]:
+		_rect(imagen, punto.x, punto.y, 1, 8, PISO_MADERA_VETA)
+	return imagen
+
+
+func _pared_interior() -> Image:
+	var imagen := _imagen(PARED_INTERIOR)
+	for x: int in [0, 16]:
+		_rect(imagen, x, 0, 1, LADO, PARED_INTERIOR_JUNTA)
+	_rect(imagen, 0, LADO - 3, LADO, 3, PARED_INTERIOR_JUNTA)
+	return imagen
+
+
+func _puerta_salida() -> Image:
+	var imagen := _imagen(TRANSPARENTE)
+	_rect(imagen, 4, 0, 24, LADO, MADERA_OSCURA)
+	_rect(imagen, 7, 3, 18, LADO - 3, MADERA)
+	_rect(imagen, 21, 16, 2, 2, SOMBRERO)
 	return imagen

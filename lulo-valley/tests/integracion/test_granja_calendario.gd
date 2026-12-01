@@ -98,7 +98,9 @@ func test_dormir_dentro_de_la_casa_avanza_el_dia_y_las_parcelas() -> void:
 	await wait_for_signal(_transicion.transicion_terminada, TIEMPO_ESPERA)
 	assert_eq(EstadoJuego.calendario.dia, 2)
 	assert_false(vista.parcela.humeda, "la tierra se secó al pasar el día")
-	assert_eq((_granja.get_node("HUD/%EtiquetaCalendario") as Label).text, "Día 2 · 06:00 · Lluvias")
+	assert_eq(
+		(_granja.get_node("HUD/%EtiquetaCalendario") as Label).text, "Día 2 · 06:00 · Lluvias"
+	)
 
 
 func test_el_traslado_reinicia_el_suavizado_de_la_camara() -> void:
@@ -106,3 +108,13 @@ func test_el_traslado_reinicia_el_suavizado_de_la_camara() -> void:
 	await _usar_puerta(_granja.get_node("Casa/Puerta") as Puerta, Vector2.UP)
 	var destino: Vector2 = _jugador.global_position
 	assert_lt(camara.get_screen_center_position().distance_to(destino), 1.0)
+
+
+func test_el_jugador_no_se_mueve_durante_la_transicion() -> void:
+	var inicio: Vector2 = _jugador.position
+	BusEventos.dormir_solicitado.emit()
+	_jugador.entrada_externa = Vector2.RIGHT
+	await wait_physics_frames(3)
+	assert_eq(_jugador.position, inicio)
+	await wait_for_signal(_transicion.transicion_terminada, TIEMPO_ESPERA)
+	assert_eq(EstadoJuego.calendario.dia, 2)

@@ -14,5 +14,6 @@ func _ready() -> void:
 	jugador.configurar_selector(FabricaSelectorHerramientas.crear(inventario))
 	jugador.herramienta_cambiada.connect(hud.mostrar_herramienta)
 	hud.mostrar_herramienta(jugador.herramienta_actual())
+	hud.configurar_calendario(EstadoJuego.calendario)
 	hud.configurar_contadores(inventario, cultivo.item_semilla, cultivo.item_cosecha)
 	inventario_ui.configurar(inventario)

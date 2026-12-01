@@ -77,7 +77,7 @@ func _usar(indice: int, mensaje: String) -> void:
 
 func _pasar_dia(mensaje: String) -> void:
 	await _narrar(mensaje, 0.3)
-	BusEventos.dia_cambiado.emit()
+	EstadoJuego.calendario.dormir()
 	await _esperar(0.6)
 
 

@@ -69,7 +69,8 @@ func test_sin_nada_enfrente_interactuar_no_hace_nada() -> void:
 
 
 func test_una_parcela_no_se_confunde_con_un_interactuable() -> void:
-	var parcela := (load("res://scenes/agricultura/parcela.tscn") as PackedScene).instantiate()
+	var escena := load("res://scenes/agricultura/parcela.tscn") as PackedScene
+	var parcela := escena.instantiate() as Node2D
 	parcela.position = Vector2(-300, -300)
 	add_child_autofree(parcela)
 	var jugador := ESCENA_JUGADOR.instantiate() as Jugador

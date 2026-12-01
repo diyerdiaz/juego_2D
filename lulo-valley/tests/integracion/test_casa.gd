@@ -57,3 +57,9 @@ func test_el_interior_tiene_piso_paredes_cama_y_salida() -> void:
 	for hijo in paredes.get_children():
 		if hijo is CollisionShape2D:
 			assert_not_null((hijo as CollisionShape2D).shape)
+
+
+func test_el_interior_se_dibuja_debajo_del_jugador() -> void:
+	var interior := ESCENA_INTERIOR.instantiate() as Node2D
+	add_child_autofree(interior)
+	assert_lt(interior.z_index, 0)

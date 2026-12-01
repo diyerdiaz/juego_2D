@@ -14,7 +14,9 @@ func test_las_acciones_de_entrada_existen() -> void:
 
 func test_el_atajo_temporal_f2_ya_no_existe() -> void:
 	assert_false(InputMap.has_action("debug_avanzar_dia"))
-	assert_false(FileAccess.file_exists("res://scripts/presentacion/depuracion/atajos_depuracion.gd"))
+	assert_false(
+		FileAccess.file_exists("res://scripts/presentacion/depuracion/atajos_depuracion.gd")
+	)
 
 
 func test_hud_muestra_la_herramienta_activa() -> void:

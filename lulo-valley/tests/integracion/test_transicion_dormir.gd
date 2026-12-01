@@ -1,7 +1,6 @@
 extends GutTest
 
 const ESCENA: PackedScene = preload("res://scenes/ui/transicion_dormir.tscn")
-const ESCENA_GRANJA: PackedScene = preload("res://scenes/mundo/granja.tscn")
 
 var _transicion: TransicionDormir
 
@@ -71,20 +70,3 @@ func test_se_puede_dormir_otra_vez_despues() -> void:
 		BusEventos.dormir_solicitado.emit()
 		await wait_for_signal(_transicion.transicion_terminada, 3.0)
 	assert_eq(EstadoJuego.calendario.dia, 3)
-
-
-func test_el_jugador_no_se_mueve_durante_la_transicion() -> void:
-	var granja := ESCENA_GRANJA.instantiate() as Node2D
-	add_child_autofree(granja)
-	var jugador := granja.get_node("Jugador") as Jugador
-	jugador.control_manual = false
-	var inicio: Vector2 = jugador.position
-	var granja_transicion := granja.get_node("TransicionDormir") as TransicionDormir
-	granja_transicion.duracion_fundido = 0.1
-	granja_transicion.duracion_texto = 0.1
-	BusEventos.dormir_solicitado.emit()
-	jugador.entrada_externa = Vector2.RIGHT
-	await wait_physics_frames(5)
-	assert_eq(jugador.position, inicio)
-	await wait_for_signal(granja_transicion.transicion_terminada, 3.0)
-	assert_eq(EstadoJuego.calendario.dia, 2)

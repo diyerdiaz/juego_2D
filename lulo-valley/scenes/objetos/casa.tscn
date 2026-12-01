@@ -1,0 +1,33 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/casa_exterior.png" id="1_sprite"]
+[ext_resource type="Script" path="res://scripts/presentacion/objetos/puerta.gd" id="2_puerta"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_casa"]
+size = Vector2(96, 96)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_puerta"]
+size = Vector2(32, 40)
+
+[node name="Casa" type="StaticBody2D"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_casa")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("1_sprite")
+
+[node name="Puerta" type="Area2D" parent="." groups=["interactuables"]]
+position = Vector2(0, 32)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("2_puerta")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Puerta"]
+shape = SubResource("RectangleShape2D_puerta")
+
+[node name="MarcadorSalida" type="Marker2D" parent="."]
+position = Vector2(0, 64)

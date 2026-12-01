@@ -1,12 +1,15 @@
 class_name ZonaInteraccion
 extends Area2D
 ## Detecta lo que hay enfrente, lo resalta y le entrega la herramienta activa.
-## No conoce a `Parcela`: solo habla con nodos del grupo "parcelas".
+## No conoce a `Parcela` ni a `Cama`: habla con nodos del grupo "parcelas" (herramientas)
+## y del grupo "interactuables" (método `interactuar()`).
 
 signal herramienta_cambiada(herramienta: Herramienta)
 
 const DISTANCIA: float = 24.0
 const GRUPO_PARCELAS: StringName = &"parcelas"
+const GRUPO_INTERACTUABLES: StringName = &"interactuables"
+
 var _selector: SelectorHerramientas = null
 var _resaltada: Area2D = null
 
@@ -29,6 +32,13 @@ func usar_herramienta() -> bool:
 	if objetivo == null or _selector == null:
 		return false
 	return objetivo.call("recibir_herramienta", _selector.actual()) as bool
+
+
+func interactuar() -> bool:
+	var objetivo: Area2D = _mas_cercano(GRUPO_INTERACTUABLES)
+	if objetivo == null or not objetivo.has_method("interactuar"):
+		return false
+	return objetivo.call("interactuar") as bool
 
 
 func seleccionar(indice: int) -> void:
@@ -55,9 +65,13 @@ func cantidad_herramientas() -> int:
 
 
 func _objetivo() -> Area2D:
+	return _mas_cercano(GRUPO_PARCELAS)
+
+
+func _mas_cercano(grupo: StringName) -> Area2D:
 	var mejor: Area2D = null
 	for area in get_overlapping_areas():
-		if not area.is_in_group(GRUPO_PARCELAS):
+		if not area.is_in_group(grupo):
 			continue
 		if mejor == null or _mas_cerca(area, mejor):
 			mejor = area
