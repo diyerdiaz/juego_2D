@@ -1,0 +1,5 @@
+extends Node
+## Bus de señales globales. Solo declara señales; no tiene lógica.
+
+@warning_ignore("unused_signal")
+signal dia_cambiado

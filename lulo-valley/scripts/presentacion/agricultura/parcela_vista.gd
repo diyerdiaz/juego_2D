@@ -1,0 +1,47 @@
+class_name ParcelaVista
+extends Area2D
+## Vista de una parcela: posee su `Parcela` y solo dibuja su estado.
+
+const SUELO_SIN_PREPARAR: Texture2D = preload("res://assets/sprites/tierra_sin_preparar.png")
+const SUELO_SECO: Texture2D = preload("res://assets/sprites/tierra_preparada_seca.png")
+const SUELO_HUMEDO: Texture2D = preload("res://assets/sprites/tierra_preparada_humeda.png")
+const PLANTAS: Dictionary[int, Texture2D] = {
+	Parcela.Etapa.SEMBRADA: preload("res://assets/sprites/lulo_semilla.png"),
+	Parcela.Etapa.GERMINACION: preload("res://assets/sprites/lulo_germinacion.png"),
+	Parcela.Etapa.CRECIMIENTO: preload("res://assets/sprites/lulo_crecimiento.png"),
+	Parcela.Etapa.FLORACION: preload("res://assets/sprites/lulo_floracion.png"),
+	Parcela.Etapa.FRUCTIFICACION: preload("res://assets/sprites/lulo_fructificacion.png"),
+	Parcela.Etapa.LISTA_PARA_COSECHA: preload("res://assets/sprites/lulo_cosecha.png"),
+}
+
+var parcela: Parcela = Parcela.new()
+
+@onready var _suelo: Sprite2D = $Suelo
+@onready var _planta: Sprite2D = $Planta
+@onready var _resaltado: Sprite2D = $Resaltado
+
+
+func _ready() -> void:
+	parcela.cambiada.connect(_actualizar_sprites)
+	BusEventos.dia_cambiado.connect(parcela.avanzar_dia)
+	_actualizar_sprites()
+
+
+func recibir_herramienta(herramienta: Herramienta) -> bool:
+	return herramienta.usar(parcela)
+
+
+func resaltar(activo: bool) -> void:
+	_resaltado.visible = activo
+
+
+func _actualizar_sprites() -> void:
+	_suelo.texture = _textura_suelo()
+	_planta.texture = PLANTAS.get(parcela.etapa) as Texture2D
+	_planta.visible = _planta.texture != null
+
+
+func _textura_suelo() -> Texture2D:
+	if parcela.etapa == Parcela.Etapa.SIN_PREPARAR:
+		return SUELO_SIN_PREPARAR
+	return SUELO_HUMEDO if parcela.humeda else SUELO_SECO

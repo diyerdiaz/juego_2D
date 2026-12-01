@@ -5,7 +5,7 @@ extends SceneTree
 const CARPETAS: Array[String] = ["res://scripts", "res://tests"]
 
 
-func _init() -> void:
+func _initialize() -> void:
 	var fallos: int = 0
 	for carpeta in CARPETAS:
 		for ruta in _listar_gd(carpeta):

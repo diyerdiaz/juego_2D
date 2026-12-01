@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/presentacion/agricultura/campo_cultivo.gd" id="1_campo"]
+[ext_resource type="PackedScene" path="res://scenes/agricultura/parcela.tscn" id="2_parcela"]
+
+[node name="CampoCultivo" type="Node2D"]
+script = ExtResource("1_campo")
+columnas = 6
+filas = 4
+escena_parcela = ExtResource("2_parcela")

@@ -9,7 +9,7 @@ func test_bus_eventos_declara_dia_cambiado() -> void:
 
 
 func test_las_acciones_de_entrada_existen() -> void:
-	for accion in ["herramienta_1", "herramienta_2", "herramienta_3", "debug_avanzar_dia"]:
+	for accion: String in ["herramienta_1", "herramienta_2", "herramienta_3", "debug_avanzar_dia"]:
 		assert_true(InputMap.has_action(accion), accion)
 
 

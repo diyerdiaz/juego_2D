@@ -3,6 +3,7 @@ extends GutTest
 const ESCENA: PackedScene = preload("res://scenes/agricultura/parcela.tscn")
 const SECA: Texture2D = preload("res://assets/sprites/tierra_preparada_seca.png")
 const HUMEDA: Texture2D = preload("res://assets/sprites/tierra_preparada_humeda.png")
+const LULO: DatosCultivo = preload("res://datos/cultivos/lulo.tres")
 const SIN_PREPARAR: Texture2D = preload("res://assets/sprites/tierra_sin_preparar.png")
 
 var _vista: ParcelaVista
@@ -65,9 +66,8 @@ func test_recibir_herramienta_invalida_devuelve_false() -> void:
 
 
 func test_la_planta_cambia_de_sprite_segun_la_etapa() -> void:
-	var lulo := load("res://datos/cultivos/lulo.tres") as DatosCultivo
 	_lista_para_regar()
-	_vista.recibir_herramienta(BolsaSemillas.new(lulo))
+	_vista.recibir_herramienta(BolsaSemillas.new(LULO))
 	assert_true(_planta.visible)
 	var textura_semilla: Texture2D = _planta.texture
 	_vista.recibir_herramienta(Regadera.new())
@@ -76,9 +76,8 @@ func test_la_planta_cambia_de_sprite_segun_la_etapa() -> void:
 
 
 func test_el_dia_avanza_solo_en_parcelas_regadas() -> void:
-	var lulo := load("res://datos/cultivos/lulo.tres") as DatosCultivo
 	_lista_para_regar()
-	_vista.recibir_herramienta(BolsaSemillas.new(lulo))
+	_vista.recibir_herramienta(BolsaSemillas.new(LULO))
 	BusEventos.dia_cambiado.emit()
 	assert_eq(_vista.parcela.etapa, Parcela.Etapa.SEMBRADA)
 	_vista.recibir_herramienta(Regadera.new())

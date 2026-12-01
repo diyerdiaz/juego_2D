@@ -1,0 +1,33 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/presentacion/mundo/granja.gd" id="1_granja"]
+[ext_resource type="Texture2D" path="res://assets/sprites/pasto.png" id="2_pasto"]
+[ext_resource type="PackedScene" path="res://scenes/agricultura/campo_cultivo.tscn" id="3_campo"]
+[ext_resource type="PackedScene" path="res://scenes/entidades/jugador.tscn" id="4_jugador"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="5_hud"]
+[ext_resource type="Script" path="res://scripts/presentacion/depuracion/atajos_depuracion.gd" id="6_atajos"]
+
+[node name="Granja" type="Node2D"]
+script = ExtResource("1_granja")
+
+[node name="Fondo" type="Sprite2D" parent="."]
+texture_repeat = 2
+position = Vector2(-224, -176)
+texture = ExtResource("2_pasto")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 640, 480)
+
+[node name="CampoCultivo" parent="." instance=ExtResource("3_campo")]
+
+[node name="Jugador" parent="." instance=ExtResource("4_jugador")]
+position = Vector2(-48, 16)
+
+[node name="Camera2D" type="Camera2D" parent="Jugador"]
+zoom = Vector2(3, 3)
+position_smoothing_enabled = true
+
+[node name="HUD" parent="." instance=ExtResource("5_hud")]
+
+[node name="AtajosDepuracion" type="Node" parent="."]
+script = ExtResource("6_atajos")

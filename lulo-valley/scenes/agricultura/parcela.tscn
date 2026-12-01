@@ -1,0 +1,27 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/presentacion/agricultura/parcela_vista.gd" id="1_vista"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tierra_sin_preparar.png" id="2_suelo"]
+[ext_resource type="Texture2D" path="res://assets/sprites/resaltado.png" id="3_resaltado"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_parcela"]
+size = Vector2(32, 32)
+
+[node name="Parcela" type="Area2D" groups=["parcelas"]]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_vista")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_parcela")
+
+[node name="Suelo" type="Sprite2D" parent="."]
+texture = ExtResource("2_suelo")
+
+[node name="Planta" type="Sprite2D" parent="."]
+visible = false
+
+[node name="Resaltado" type="Sprite2D" parent="."]
+visible = false
+texture = ExtResource("3_resaltado")
