@@ -4,3 +4,4 @@ export_presets.cfg
 *.tmp
 .venv/
 .claude/
+demos/
