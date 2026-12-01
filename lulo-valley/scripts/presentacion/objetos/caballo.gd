@@ -7,11 +7,12 @@ enum Estado { QUIETO, PASTANDO, PASEANDO }
 
 const UMBRAL_MOVIMIENTO: float = 1.0
 const RADIO_PASEO: float = 64.0
-const DISTANCIA_DESMONTE: float = 30.0
 const FORMA_JINETE: Vector2 = Vector2(12, 10)
 const PIES_JINETE: Vector2 = Vector2(0, 9)
 const MASCARA_MUROS: int = 1
 const DIRECCIONES_LIBRES: Array[Vector2] = [Vector2.LEFT, Vector2.RIGHT, Vector2.DOWN, Vector2.UP]
+const DIAGONALES: Array[Vector2] = [Vector2(-1, 1), Vector2(1, 1), Vector2(-1, -1), Vector2(1, -1)]
+const DISTANCIAS_DESMONTE: Array[float] = [30.0, 48.0]
 
 @export var velocidad_montado: float = 216.0
 @export var velocidad_paseo: float = 40.0
@@ -43,6 +44,7 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	_soltar_jinete_si_ya_no_esta_entregado()
 	velocity = _velocidad_deseada()
 	move_and_slide()
 	if tiene_jinete():
@@ -55,10 +57,11 @@ func _unhandled_input(evento: InputEvent) -> void:
 		return
 	if evento.is_action_pressed("interactuar") and Engine.get_process_frames() != _cuadro_montaje:
 		desmontar()
+		get_viewport().set_input_as_handled()
 
 
 func tiene_jinete() -> bool:
-	return _jinete != null
+	return is_instance_valid(_jinete)
 
 
 func montar(jinete: Jugador) -> bool:
@@ -67,6 +70,8 @@ func montar(jinete: Jugador) -> bool:
 	_jinete = jinete
 	_cuadro_montaje = Engine.get_process_frames()
 	jinete.entregar_control(self)
+	jinete.control_recuperado.connect(_al_recuperar_control, CONNECT_ONE_SHOT)
+	get_viewport().set_input_as_handled()
 	jinete.global_position = global_position
 	direccion_mirada = jinete.direccion_mirada
 	_estado = Estado.QUIETO
@@ -81,8 +86,19 @@ func desmontar() -> bool:
 		return false
 	var jinete: Jugador = _jinete
 	_jinete = null
+	jinete.control_recuperado.disconnect(_al_recuperar_control)
 	jinete.recuperar_control(lugar as Vector2)
 	return true
+
+
+func _soltar_jinete_si_ya_no_esta_entregado() -> void:
+	if _jinete != null and not (is_instance_valid(_jinete) and _jinete.esta_entregado()):
+		_jinete = null
+
+
+func _al_recuperar_control() -> void:
+	_jinete = null
+	_estado = Estado.QUIETO
 
 
 func pastar() -> void:
@@ -144,10 +160,12 @@ func _elegir_direccion_paseo() -> Vector2:
 
 
 func _lugar_libre() -> Variant:
-	for direccion in DIRECCIONES_LIBRES:
-		var candidato: Vector2 = global_position + direccion * DISTANCIA_DESMONTE
-		if _esta_libre(candidato):
-			return candidato
+	var direcciones: Array[Vector2] = DIRECCIONES_LIBRES + DIAGONALES
+	for distancia in DISTANCIAS_DESMONTE:
+		for direccion in direcciones:
+			var candidato: Vector2 = global_position + direccion.normalized() * distancia
+			if _esta_libre(candidato):
+				return candidato
 	return null
 
 

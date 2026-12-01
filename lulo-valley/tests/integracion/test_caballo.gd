@@ -199,6 +199,7 @@ func test_si_el_jugador_recupera_el_control_por_fuera_el_caballo_lo_suelta() -> 
 
 func test_desmontar_sin_ningun_hueco_conserva_al_jinete() -> void:
 	await _montar()
+	_caballo.collision_mask = 0
 	_crear_muro(Vector2.ZERO, Vector2(400, 400))
 	await wait_physics_frames(2)
 	assert_false(_caballo.desmontar())
@@ -208,6 +209,7 @@ func test_desmontar_sin_ningun_hueco_conserva_al_jinete() -> void:
 
 func test_desmontar_usa_otra_direccion_o_mas_lejos_si_lo_cercano_esta_ocupado() -> void:
 	await _montar()
+	_caballo.collision_mask = 0
 	_crear_muro(Vector2(0, 0), Vector2(70, 70))
 	await wait_physics_frames(2)
 	assert_true(_caballo.desmontar())

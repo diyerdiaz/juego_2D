@@ -4,6 +4,7 @@ extends CharacterBody2D
 
 signal herramienta_cambiada(herramienta: Herramienta)
 signal herramienta_usada(direccion: Vector2)
+signal control_recuperado
 
 @export var velocidad: float = 120.0
 
@@ -92,7 +93,7 @@ func entregar_control(a: Node2D) -> void:
 	entrada_externa = Vector2.ZERO
 	velocity = Vector2.ZERO
 	visible = false
-	_colision.disabled = true
+	_colision.set_deferred("disabled", true)
 
 
 func recuperar_control(posicion: Vector2) -> void:
@@ -102,7 +103,8 @@ func recuperar_control(posicion: Vector2) -> void:
 	control_manual = _control_previo
 	global_position = posicion
 	visible = true
-	_colision.disabled = false
+	_colision.set_deferred("disabled", false)
+	control_recuperado.emit()
 
 
 func esta_entregado() -> bool:
