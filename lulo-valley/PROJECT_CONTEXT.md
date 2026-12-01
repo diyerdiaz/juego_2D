@@ -1,0 +1,59 @@
+# PROJECT_CONTEXT: Lulo Valley
+
+Contexto fijo para cualquier asistente de IA. Léelo antes de escribir código. Plan completo: `../docs/plan-lulo-valley.md`.
+
+## Motor y versión
+- **Godot 4.7** (edición Standard, GDScript, sin .NET). Usar **solo APIs que existan desde Godot 4.3**.
+- Renderizador GL Compatibility. Resolución 960×540, `canvas_items` + `integer`, filtro de textura Nearest (pixel art).
+- Antes de usar un nodo o método, verifica que existe en 4.x (V.E.R.A.). No inventes APIs.
+
+## Prohibido (sintaxis de Godot 3 y malas prácticas)
+- `KinematicBody2D` (usar `CharacterBody2D`), `export var` y `onready var` sin `@` (usar `@export`, `@onready`).
+- `move_and_slide(velocity)` con argumento: usar `velocity = ...` y `move_and_slide()` sin argumentos.
+- `yield` (usar `await`), `connect("senal", obj, "metodo")` (usar `senal.connect(callable)`), `NetworkedMultiplayerENet`.
+- `get_node("/root/...")`: se comunica con señales y con los autoloads declarados.
+- Nodos por parcela de cultivo: el estado vive en un `Dictionary[Vector2i, EstadoParcela]` y se pinta en un `TileMapLayer`.
+
+## Convenciones
+- Archivos y carpetas en `snake_case` minúsculas (Linux distingue mayúsculas). Un archivo por clase.
+- Clases `PascalCase` con `class_name`. Funciones y variables `snake_case`. Constantes `MAYUSCULAS`. Privados con prefijo `_`. Identificadores en español.
+- **Tipado estático en todo.** Los avisos `untyped_declaration`, `unsafe_method_access`, `unsafe_property_access` y `unsafe_call_argument` son **error** (excepto en `res://addons`).
+- Movimiento: `Input.get_vector(...)` y `move_and_slide()` en `_physics_process`. Todo el tiempo depende de `delta`, nunca de los FPS.
+- Sin números mágicos: valores de juego en `datos/*.tres` o `const`.
+- Funciones de unas 20 líneas como máximo. Dependencias por `_init()` (dominio) o `@export` (escenas).
+
+## Señales (obligatorio)
+- "Llama hacia abajo, señal hacia arriba". Un hijo nunca busca a su padre por ruta.
+- Señales en participio pasado (`cultivo_cosechado`, `dia_cambiado`).
+- Señales globales solo en el autoload `BusEventos`. HUD y audio escuchan el bus; no consultan nodos del mundo.
+- Autoloads permitidos: `EstadoJuego`, `BusEventos`, `GestorGuardado`, `GestorEscenas`.
+
+## Capas de arquitectura (dependencias hacia abajo)
+1. **Presentación**: nodos y escenas (`scripts/presentacion/`, `scenes/`). Solo dibuja, lee entrada y reenvía acciones.
+2. **Aplicación**: casos de uso `RefCounted` (`scripts/aplicacion/`): LabrarParcela, SembrarCultivo, RegarParcela, CosecharParcela, VenderItem, ComprarItem, AvanzarDia.
+3. **Dominio**: `RefCounted` y `Resource`, sin nodos (`scripts/dominio/`): Calendario, Granja, EstadoParcela, Inventario, Billetera, ReglasCrecimiento, Mercado.
+4. **Infraestructura**: implementa contratos del dominio (`scripts/infraestructura/`), p. ej. `RepositorioPartidaJson` en `user://`.
+
+Guardado en JSON con `version_esquema` (no `ResourceSaver`). Datos de cultivos e ítems en `datos/` como `.tres`.
+
+## Capas de colisión (provisional, ampliar solo con justificación)
+Las capas de la guía de referencia, para Fase 2 en adelante:
+
+| Capa | Nombre |
+|---|---|
+| 1 | Muros / obstáculos |
+| 2 | Jugador |
+| 3 | Interactuables (cama, caja de venta) |
+| 4 | Enemigos (reservada, sin uso en el slice) |
+| 5 | Salidas / zonas de transición |
+
+Todo `CollisionObject2D` debe tener forma de colisión (ERR-02). Nombrar las capas en Project Settings cuando se usen.
+
+## InputMap (acciones en español)
+`mover_arriba`, `mover_abajo`, `mover_izquierda`, `mover_derecha` (WASD y flechas), `interactuar` (E), `usar_herramienta` (clic izquierdo, Espacio), `herramienta_siguiente` / `herramienta_anterior` (rueda), `abrir_inventario` (I, Tab), `pausar` (Esc, P). Los nodos de UI con pausa usan `process_mode = PROCESS_MODE_ALWAYS`; restaurar `get_tree().paused = false` antes de cambiar de escena.
+
+## Flujo y verificación
+- TDD con GUT 9.7.x: primero el test (`test:`), luego el código (`feat:`), luego `refactor:`. Tests en `tests/unit/` (dominio y aplicación) y `tests/integracion/`.
+- Verificación única desde la raíz del repo: `./scripts_dev/check.sh` (importación, compilación de scripts, GUT, `gdlint`, `gdformat --check`).
+- Solo se formatean y lintan `scripts/` y `tests/`; `addons/` queda fuera.
+- Conventional Commits. Arte y audio solo propios o CC0 verificado, anotados en `docs/CREDITOS.md`.
