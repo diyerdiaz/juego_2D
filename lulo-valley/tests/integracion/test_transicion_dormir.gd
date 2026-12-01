@@ -70,3 +70,22 @@ func test_se_puede_dormir_otra_vez_despues() -> void:
 		BusEventos.dormir_solicitado.emit()
 		await wait_for_signal(_transicion.transicion_terminada, 3.0)
 	assert_eq(EstadoJuego.calendario.dia, 3)
+
+
+func test_dormir_pedido_durante_otra_transicion_se_ejecuta_al_terminar() -> void:
+	_transicion.ejecutar(func() -> void: pass, false)
+	BusEventos.dormir_solicitado.emit()
+	await wait_for_signal(_transicion.transicion_terminada, 3.0)
+	assert_eq(EstadoJuego.calendario.dia, 1, "aún no durmió: era otra transición")
+	await wait_for_signal(_transicion.transicion_terminada, 3.0)
+	assert_eq(EstadoJuego.calendario.dia, 2, "el sueño pendiente no se pierde")
+
+
+func test_al_salir_del_arbol_en_plena_transicion_se_quita_la_pausa() -> void:
+	var otra := ESCENA.instantiate() as TransicionDormir
+	add_child(otra)
+	otra.ejecutar(func() -> void: pass, false)
+	assert_true(get_tree().paused)
+	remove_child(otra)
+	assert_false(get_tree().paused)
+	otra.free()

@@ -51,3 +51,4 @@ func test_la_demo_completa_entra_duerme_sale_y_la_planta_crece() -> void:
 	assert_lt(jugador.global_position.x, 1000.0, "el jugador volvió al exterior")
 	var etiqueta := demo.get_node("HUD/%EtiquetaCalendario") as Label
 	assert_string_contains(etiqueta.text, "Día 2")
+
