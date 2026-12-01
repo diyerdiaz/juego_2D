@@ -39,7 +39,7 @@ func test_el_porton_deja_un_hueco_en_el_lado_elegido() -> void:
 
 
 func test_las_cuatro_esquinas_son_esquinas_con_su_orientacion() -> void:
-	var esquinas: Dictionary = {}
+	var esquinas: Dictionary[Vector2i, Vector2i] = {}
 	for tramo: TramoCerca in _plano(PlanoCerramiento.Lado.ABAJO, 1, 2).tramos():
 		if tramo.tipo == TramoCerca.Tipo.ESQUINA:
 			esquinas[tramo.baldosa] = Vector2i(int(tramo.voltear_h), int(tramo.voltear_v))

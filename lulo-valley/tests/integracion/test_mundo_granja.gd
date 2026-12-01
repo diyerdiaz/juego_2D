@@ -80,7 +80,9 @@ func test_ningun_arbol_bloquea_el_sendero() -> void:
 	var sendero := granja.get_node("Sendero") as Sendero
 	for nombre: String in ["BosqueNorte", "BosqueEste"]:
 		for colocacion: ColocacionBosque in (granja.get_node(nombre) as Bosque).colocaciones:
-			assert_false(sendero.contiene(colocacion.baldosa), "%s %s" % [nombre, colocacion.baldosa])
+			assert_false(
+				sendero.contiene(colocacion.baldosa), "%s %s" % [nombre, colocacion.baldosa]
+			)
 
 
 func test_el_bosque_esta_fuera_de_la_cerca() -> void:

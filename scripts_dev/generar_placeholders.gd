@@ -53,6 +53,23 @@ const PISO_MADERA := Color("b88a52")
 const PISO_MADERA_VETA := Color("9d7342")
 const PARED_INTERIOR := Color("8a6a4a")
 const PARED_INTERIOR_JUNTA := Color("6e533a")
+const ALTO_ARBOL: int = 64
+const PINO := Color("2f6b3a")
+const PINO_CLARO := Color("3f8a4a")
+const PINO_OSCURO := Color("224d2b")
+const COPA_ANDINA := Color("3d7d3a")
+const COPA_ANDINA_CLARA := Color("56a04a")
+const TRONCO := Color("6b4423")
+const TRONCO_OSCURO := Color("4d301a")
+const ARBUSTO_VERDE := Color("3f8f3a")
+const ARBUSTO_CLARO := Color("5cb04a")
+const BAYA := Color("c0392b")
+const ROCA_GRIS := Color("8d9199")
+const ROCA_CLARA := Color("b3b7be")
+const ROCA_OSCURA := Color("5f636b")
+const SENDERO_TIERRA := Color("b08a5a")
+const SENDERO_PIEDRA := Color("8f6c42")
+const SENDERO_CLARO := Color("c7a374")
 const SURCOS_Y: Array[int] = [5, 13, 21, 29]
 const PUNTOS_FRUTO: Array[Vector2i] = [
 	Vector2i(9, 14), Vector2i(23, 13), Vector2i(15, 7), Vector2i(8, 21), Vector2i(24, 20)
@@ -87,6 +104,15 @@ func _init() -> void:
 	_guardar("piso_madera", _piso_madera())
 	_guardar("pared_interior", _pared_interior())
 	_guardar("puerta_salida", _puerta_salida())
+	_guardar("cerca_horizontal", _cerca_horizontal())
+	_guardar("cerca_vertical", _cerca_vertical())
+	_guardar("cerca_esquina", _cerca_esquina())
+	_guardar("porton_abierto", _porton_abierto())
+	_guardar("sendero", _sendero())
+	_guardar("arbol", _pino())
+	_guardar("arbol_2", _arbol_andino())
+	_guardar("arbusto", _arbusto())
+	_guardar("roca", _roca())
 	quit()
 
 
@@ -411,4 +437,117 @@ func _puerta_salida() -> Image:
 	_rect(imagen, 4, 0, 24, LADO, MADERA_OSCURA)
 	_rect(imagen, 7, 3, 18, LADO - 3, MADERA)
 	_rect(imagen, 21, 16, 2, 2, SOMBRERO)
+	return imagen
+
+
+func _poste(imagen: Image, x: int, y: int, ancho: int, alto: int) -> void:
+	_rect(imagen, x, y, ancho, alto, MADERA_OSCURA)
+	_rect(imagen, x + 1, y + 1, ancho - 2, alto - 2, MADERA)
+
+
+func _cerca_horizontal() -> Image:
+	var imagen := _imagen(TRANSPARENTE)
+	for y: int in [9, 17]:
+		_rect(imagen, 0, y, LADO, 5, MADERA_OSCURA)
+		_rect(imagen, 0, y + 1, LADO, 3, MADERA)
+	_poste(imagen, 12, 5, 7, 22)
+	return imagen
+
+
+func _cerca_vertical() -> Image:
+	var imagen := _imagen(TRANSPARENTE)
+	for x: int in [9, 17]:
+		_rect(imagen, x, 0, 6, LADO, MADERA_OSCURA)
+		_rect(imagen, x + 1, 0, 4, LADO, MADERA)
+	_poste(imagen, 7, 12, 18, 8)
+	return imagen
+
+
+func _cerca_esquina() -> Image:
+	var imagen := _imagen(TRANSPARENTE)
+	for y: int in [9, 17]:
+		_rect(imagen, 14, y, LADO - 14, 5, MADERA_OSCURA)
+		_rect(imagen, 14, y + 1, LADO - 14, 3, MADERA)
+	for x: int in [9, 17]:
+		_rect(imagen, x, 14, 6, LADO - 14, MADERA_OSCURA)
+		_rect(imagen, x + 1, 14, 4, LADO - 14, MADERA)
+	_poste(imagen, 8, 5, 8, 22)
+	return imagen
+
+
+func _porton_abierto() -> Image:
+	var imagen := _imagen(TRANSPARENTE)
+	_poste(imagen, 12, 0, 8, 10)
+	for y: int in [2, 6]:
+		_rect(imagen, 1, y, 11, 2, MADERA_OSCURA)
+		_rect(imagen, 1, y, 11, 1, MADERA)
+	_rect(imagen, 1, 2, 2, 6, MADERA_OSCURA)
+	return imagen
+
+
+func _sendero() -> Image:
+	var imagen := _imagen(SENDERO_TIERRA)
+	for y in LADO:
+		for x in LADO:
+			var n: int = _ruido(x + 3, y + 11)
+			if n < 9:
+				imagen.set_pixel(x, y, SENDERO_PIEDRA)
+			elif n > 93:
+				imagen.set_pixel(x, y, SENDERO_CLARO)
+	return imagen
+
+
+func _tronco(imagen: Image) -> void:
+	_rect(imagen, 13, 44, 6, 20, TRONCO)
+	_rect(imagen, 13, 44, 2, 20, TRONCO_OSCURO)
+	_rect(imagen, 11, 60, 10, 4, TRONCO)
+
+
+func _capa_de_pino(imagen: Image, cima: int, alto: int, medio_ancho: int) -> void:
+	for fila in alto:
+		var mitad: int = 1 + fila * medio_ancho / alto
+		var y: int = cima + fila
+		_rect(imagen, 16 - mitad, y, mitad * 2, 1, PINO)
+		_rect(imagen, 16 - mitad, y, maxi(1, mitad / 2), 1, PINO_CLARO)
+		_rect(imagen, 16 + mitad - 2, y, 2, 1, PINO_OSCURO)
+
+
+func _pino() -> Image:
+	var imagen := Image.create(LADO, ALTO_ARBOL, false, Image.FORMAT_RGBA8)
+	_tronco(imagen)
+	_capa_de_pino(imagen, 28, 22, 14)
+	_capa_de_pino(imagen, 16, 22, 11)
+	_capa_de_pino(imagen, 4, 22, 8)
+	return imagen
+
+
+func _arbol_andino() -> Image:
+	var imagen := Image.create(LADO, ALTO_ARBOL, false, Image.FORMAT_RGBA8)
+	_tronco(imagen)
+	_disco(imagen, 9, 34, 9, COPA_ANDINA)
+	_disco(imagen, 22, 34, 9, COPA_ANDINA)
+	_disco(imagen, 16, 22, 14, COPA_ANDINA)
+	_disco(imagen, 12, 17, 5, COPA_ANDINA_CLARA)
+	_disco(imagen, 20, 28, 3, PINO_OSCURO)
+	return imagen
+
+
+func _arbusto() -> Image:
+	var imagen := _imagen(TRANSPARENTE)
+	_disco(imagen, 10, 23, 7, ARBUSTO_VERDE)
+	_disco(imagen, 22, 22, 8, ARBUSTO_VERDE)
+	_disco(imagen, 16, 17, 8, ARBUSTO_VERDE)
+	_disco(imagen, 13, 14, 3, ARBUSTO_CLARO)
+	for punto: Vector2i in [Vector2i(9, 24), Vector2i(21, 19), Vector2i(17, 14)]:
+		_disco(imagen, punto.x, punto.y, 1, BAYA)
+	return imagen
+
+
+func _roca() -> Image:
+	var imagen := _imagen(TRANSPARENTE)
+	_disco(imagen, 16, 20, 9, ROCA_OSCURA)
+	_disco(imagen, 11, 22, 6, ROCA_OSCURA)
+	_disco(imagen, 22, 22, 6, ROCA_OSCURA)
+	_disco(imagen, 16, 19, 8, ROCA_GRIS)
+	_disco(imagen, 13, 16, 3, ROCA_CLARA)
 	return imagen

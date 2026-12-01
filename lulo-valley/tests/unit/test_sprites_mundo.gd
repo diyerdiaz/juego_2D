@@ -1,7 +1,7 @@
 extends GutTest
 
 const CARPETA: String = "res://assets/sprites/"
-const TAMANOS: Dictionary = {
+const TAMANOS: Dictionary[String, Vector2] = {
 	"cerca_horizontal": Vector2(32, 32),
 	"cerca_vertical": Vector2(32, 32),
 	"cerca_esquina": Vector2(32, 32),
