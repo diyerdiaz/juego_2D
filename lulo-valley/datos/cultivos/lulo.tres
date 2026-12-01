@@ -1,0 +1,10 @@
+; VALORES PROVISIONALES E INVENTADOS: los días por etapa son de juego, no datos agronómicos reales.
+[gd_resource type="Resource" script_class="DatosCultivo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dominio/agricultura/datos_cultivo.gd" id="1_datos"]
+
+[resource]
+script = ExtResource("1_datos")
+id = "lulo"
+nombre = "Lulo"
+dias_por_etapa = Array[int]([1, 2, 3, 2, 2])
