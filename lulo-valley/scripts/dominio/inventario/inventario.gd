@@ -32,10 +32,12 @@ func cantidad_de(item: DatosItem) -> int:
 
 
 func puede_agregar(item: DatosItem, cantidad: int) -> bool:
-	return cantidad <= _capacidad_libre_para(item)
+	return item.max_pila >= 1 and cantidad <= _capacidad_libre_para(item)
 
 
 func agregar(item: DatosItem, cantidad: int) -> int:
+	if item.max_pila < 1:
+		return maxi(cantidad, 0)
 	var pendiente: int = maxi(cantidad, 0)
 	pendiente = _llenar_pilas_existentes(item, pendiente)
 	pendiente = _llenar_espacios_vacios(item, pendiente)

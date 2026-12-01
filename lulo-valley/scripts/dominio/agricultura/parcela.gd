@@ -75,7 +75,12 @@ func avanzar_dia() -> void:
 
 
 func _es_cultivo_valido(candidato: DatosCultivo) -> bool:
-	return candidato != null and candidato.dias_por_etapa.size() == ETAPAS_DE_CULTIVO
+	return (
+		candidato != null
+		and candidato.dias_por_etapa.size() == ETAPAS_DE_CULTIVO
+		and candidato.etapa_tras_cosecha >= Etapa.SEMBRADA
+		and candidato.etapa_tras_cosecha <= Etapa.FRUCTIFICACION
+	)
 
 
 func _sumar_dia() -> void:
