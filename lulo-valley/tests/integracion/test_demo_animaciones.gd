@@ -28,4 +28,5 @@ func test_la_demo_completa_camina_se_detiene_y_usa_la_azada() -> void:
 	var vista := campo.get_child(0) as ParcelaVista
 	assert_ne(vista.parcela.etapa, Parcela.Etapa.SIN_PREPARAR)
 	var jugador := demo.get_node("Jugador") as Jugador
+	await wait_seconds(0.6)
 	assert_false(jugador.movimiento_bloqueado)

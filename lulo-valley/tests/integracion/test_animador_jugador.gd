@@ -80,7 +80,9 @@ func test_usar_una_herramienta_sobre_una_parcela_emite_la_senal() -> void:
 	var vista := ESCENA_PARCELA.instantiate() as ParcelaVista
 	vista.position = Vector2(0, 24)
 	add_child_autofree(vista)
-	_jugador.configurar_selector(FabricaSelectorHerramientas.crear(InventarioDePrueba.con_semillas()))
+	_jugador.configurar_selector(
+		FabricaSelectorHerramientas.crear(InventarioDePrueba.con_semillas())
+	)
 	await wait_physics_frames(3)
 	watch_signals(_jugador)
 	assert_true(_jugador.usar_herramienta())
