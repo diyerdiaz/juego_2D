@@ -45,8 +45,8 @@ func test_cada_parcela_tiene_su_propio_estado() -> void:
 	var campo := _crear_campo(2, 1)
 	var vistas := _parcelas(campo)
 	vistas[0].recibir_herramienta(Azada.new())
-	assert_eq(vistas[0].parcela.etapa, Parcela.Etapa.PREPARADA)
-	assert_eq(vistas[1].parcela.etapa, Parcela.Etapa.SIN_PREPARAR)
+	assert_eq(vistas[0].parcela.suelo, Parcela.Suelo.PREPARADA)
+	assert_eq(vistas[1].parcela.suelo, Parcela.Suelo.SIN_PREPARAR)
 
 
 func test_el_dia_cambiado_avanza_las_parcelas_regadas() -> void:
@@ -58,5 +58,8 @@ func test_el_dia_cambiado_avanza_las_parcelas_regadas() -> void:
 		vista.recibir_herramienta(BolsaSemillas.new(lulo, InventarioDePrueba.con_semillas()))
 	vistas[0].recibir_herramienta(Regadera.new())
 	BusEventos.dia_cambiado.emit()
-	assert_eq(vistas[0].parcela.etapa, Parcela.Etapa.GERMINACION)
-	assert_eq(vistas[1].parcela.etapa, Parcela.Etapa.SEMBRADA)
+	assert_gt(vistas[0].parcela.planta.edad_dias, 0)
+	assert_eq(vistas[0].parcela.planta.salud, lulo.reglas_salud.salud_maxima)
+	assert_eq(vistas[1].parcela.planta.indice_etapa, 0)
+	assert_eq(vistas[1].parcela.planta.dias_en_etapa, 0)
+	assert_lt(vistas[1].parcela.planta.salud, vistas[0].parcela.planta.salud)

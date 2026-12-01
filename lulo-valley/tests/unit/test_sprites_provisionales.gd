@@ -8,10 +8,13 @@ const ARCHIVOS: Array[String] = [
 	"tierra_preparada_humeda",
 	"lulo_semilla",
 	"lulo_germinacion",
-	"lulo_crecimiento",
+	"lulo_plantula",
+	"lulo_vegetativo",
 	"lulo_floracion",
 	"lulo_fructificacion",
-	"lulo_cosecha",
+	"lulo_maduracion",
+	"lulo_marchito",
+	"lulo_muerto",
 	"jugador",
 	"resaltado",
 	"icono_lulo",
@@ -19,6 +22,7 @@ const ARCHIVOS: Array[String] = [
 	"icono_canasta",
 	"icono_azada",
 	"icono_regadera",
+	"icono_abono",
 	"casilla",
 ]
 

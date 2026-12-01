@@ -7,104 +7,115 @@ func before_each() -> void:
 	_lulo = load("res://datos/cultivos/lulo.tres") as DatosCultivo
 
 
-func _madura() -> Parcela:
-	var p := Parcela.new()
-	p.preparar()
-	p.sembrar(_lulo)
-	var dias: int = 0
-	while p.etapa != Parcela.Etapa.LISTA_PARA_COSECHA and dias < 50:
-		p.regar()
-		p.avanzar_dia()
-		dias += 1
-	return p
+func _madura_por_crecimiento() -> Parcela:
+	var parcela := ParcelaDePrueba.sembrada()
+	var dias: int = ParcelaDePrueba.dias_hasta_madurar()
+	for i in dias:
+		ParcelaDePrueba.cuidar_un_dia(parcela)
+	return parcela
 
 
-func test_cosechar_en_lista_para_cosecha_devuelve_el_rendimiento() -> void:
-	var p := _madura()
-	assert_true(p.puede_cosechar())
-	assert_eq(p.cosechar(), 3)
+func test_cosechar_en_maduracion_devuelve_el_rendimiento() -> void:
+	var parcela := _madura_por_crecimiento()
+	assert_true(parcela.puede_cosechar())
+	assert_eq(parcela.cosechar(), _lulo.rendimiento)
 
 
-func test_tras_cosechar_vuelve_a_fructificacion_con_dias_en_cero() -> void:
-	var p := _madura()
-	p.cosechar()
-	assert_eq(p.etapa, Parcela.Etapa.FRUCTIFICACION)
-	assert_eq(p.dias_en_etapa, 0)
-	assert_eq(p.cultivo, _lulo, "la planta sigue en la parcela")
-	assert_false(p.puede_cosechar())
+func test_tras_cosechar_vuelve_a_la_etapa_de_los_datos_con_dias_en_cero() -> void:
+	var parcela := _madura_por_crecimiento()
+	parcela.cosechar()
+	assert_eq(parcela.planta.indice_etapa, _lulo.indice_etapa_tras_cosecha)
+	assert_eq(parcela.planta.dias_en_etapa, 0)
+	assert_eq(parcela.cultivo, _lulo, "la planta sigue en la parcela")
+	assert_false(parcela.puede_cosechar())
 
 
 func test_cosechar_sin_madurar_devuelve_0_y_no_cambia_nada() -> void:
-	var etapas_inmaduras: Array[Parcela.Etapa] = [
-		Parcela.Etapa.SIN_PREPARAR,
-		Parcela.Etapa.PREPARADA,
-		Parcela.Etapa.SEMBRADA,
-		Parcela.Etapa.FRUCTIFICACION,
-	]
-	for etapa in etapas_inmaduras:
-		var p := Parcela.new()
-		p.etapa = etapa
-		p.cultivo = _lulo
-		p.dias_en_etapa = 1
-		watch_signals(p)
-		assert_false(p.puede_cosechar())
-		assert_eq(p.cosechar(), 0)
-		assert_eq(p.etapa, etapa)
-		assert_eq(p.dias_en_etapa, 1)
-		assert_signal_not_emitted(p, "cambiada")
+	var inmaduras: Array[int] = []
+	for indice in _lulo.etapas.size() - 1:
+		inmaduras.append(indice)
+	for indice in inmaduras:
+		var parcela := ParcelaDePrueba.sembrada()
+		parcela.planta.indice_etapa = indice
+		parcela.planta.dias_en_etapa = 1
+		watch_signals(parcela)
+		assert_false(parcela.puede_cosechar())
+		assert_eq(parcela.cosechar(), 0)
+		assert_eq(parcela.planta.indice_etapa, indice)
+		assert_eq(parcela.planta.dias_en_etapa, 1)
+		assert_signal_not_emitted(parcela, "cambiada")
 
 
-func test_cosechar_emite_cambiada() -> void:
-	var p := _madura()
-	watch_signals(p)
-	p.cosechar()
-	assert_signal_emit_count(p, "cambiada", 1)
+func test_cosechar_sin_planta_devuelve_0() -> void:
+	var parcela := Parcela.new()
+	watch_signals(parcela)
+	assert_eq(parcela.cosechar(), 0)
+	assert_signal_not_emitted(parcela, "cosechada")
 
 
-func test_la_planta_vuelve_a_dar_fruto_con_riego() -> void:
-	var p := _madura()
-	p.cosechar()
-	var dias_de_fructificacion: int = _lulo.dias_por_etapa[4]
-	for i in dias_de_fructificacion:
-		assert_ne(p.etapa, Parcela.Etapa.LISTA_PARA_COSECHA)
-		p.regar()
-		p.avanzar_dia()
-	assert_eq(p.etapa, Parcela.Etapa.LISTA_PARA_COSECHA)
-	assert_eq(p.cosechar(), 3, "segunda cosecha")
-
-
-func test_sin_riego_no_vuelve_a_dar_fruto() -> void:
-	var p := _madura()
-	p.cosechar()
-	for i in 10:
-		p.avanzar_dia()
-	assert_eq(p.etapa, Parcela.Etapa.FRUCTIFICACION)
+func test_cosechar_emite_cambiada_una_vez() -> void:
+	var parcela := ParcelaDePrueba.madura()
+	watch_signals(parcela)
+	parcela.cosechar()
+	assert_signal_emit_count(parcela, "cambiada", 1)
 
 
 func test_cosechar_emite_cosechada_con_el_cultivo_y_la_cantidad() -> void:
-	var p := _madura()
-	watch_signals(p)
-	p.cosechar()
-	assert_signal_emitted_with_parameters(p, "cosechada", [_lulo, 3])
+	var parcela := ParcelaDePrueba.madura()
+	watch_signals(parcela)
+	parcela.cosechar()
+	assert_signal_emitted_with_parameters(parcela, "cosechada", [_lulo, _lulo.rendimiento])
 
 
-func test_cosechar_sin_madurar_no_emite_cosechada() -> void:
-	var p := Parcela.new()
-	watch_signals(p)
-	p.cosechar()
-	assert_signal_not_emitted(p, "cosechada")
+func test_la_planta_vuelve_a_dar_fruto_con_cuidado() -> void:
+	var parcela := ParcelaDePrueba.madura()
+	parcela.cosechar()
+	var total: int = ParcelaDePrueba.dias_hasta_madurar(_lulo, _lulo.indice_etapa_tras_cosecha)
+	for i in total:
+		assert_false(parcela.puede_cosechar())
+		ParcelaDePrueba.cuidar_un_dia(parcela)
+	assert_eq(parcela.cosechar(), _lulo.rendimiento, "segunda cosecha")
 
 
-func test_no_siembra_un_cultivo_con_etapa_tras_cosecha_fuera_de_rango() -> void:
-	var fuera_de_rango: Array[int] = [
-		Parcela.Etapa.PREPARADA,
-		Parcela.Etapa.LISTA_PARA_COSECHA,
-		99,
-	]
-	for etapa in fuera_de_rango:
-		var cultivo := _lulo.duplicate() as DatosCultivo
-		cultivo.etapa_tras_cosecha = etapa as Parcela.Etapa
-		var p := Parcela.new()
-		p.preparar()
-		assert_false(p.sembrar(cultivo), "etapa %d" % etapa)
-		assert_eq(p.etapa, Parcela.Etapa.PREPARADA)
+func test_sin_cuidado_no_vuelve_a_dar_fruto() -> void:
+	var parcela := ParcelaDePrueba.madura()
+	parcela.cosechar()
+	for i in ParcelaDePrueba.dias_hasta_madurar(_lulo, _lulo.indice_etapa_tras_cosecha) + 1:
+		parcela.avanzar_dia()
+	assert_false(parcela.puede_cosechar())
+	assert_eq(parcela.planta.indice_etapa, _lulo.indice_etapa_tras_cosecha)
+
+
+func test_una_planta_muerta_no_se_cosecha() -> void:
+	var parcela := ParcelaDePrueba.madura()
+	parcela.planta.estado = Planta.Estado.MUERTA
+	parcela.planta.salud = Planta.SALUD_MINIMA
+	watch_signals(parcela)
+	assert_false(parcela.puede_cosechar())
+	assert_eq(parcela.cosechar(), 0)
+	assert_signal_not_emitted(parcela, "cosechada")
+
+
+func test_la_azada_limpia_la_planta_muerta_y_deja_la_parcela_preparada() -> void:
+	var parcela := ParcelaDePrueba.sembrada()
+	parcela.planta.estado = Planta.Estado.MUERTA
+	parcela.planta.salud = 0.0
+	watch_signals(parcela)
+	assert_true(Azada.new().usar(parcela))
+	assert_null(parcela.planta)
+	assert_eq(parcela.suelo, Parcela.Suelo.PREPARADA)
+	assert_signal_emit_count(parcela, "cambiada", 1)
+	assert_true(parcela.sembrar(_lulo), "se puede sembrar de nuevo")
+
+
+func test_la_azada_no_toca_una_planta_viva() -> void:
+	var parcela := ParcelaDePrueba.sembrada()
+	var planta: Planta = parcela.planta
+	assert_false(Azada.new().usar(parcela))
+	assert_eq(parcela.planta, planta)
+
+
+func test_no_se_siembra_sobre_una_planta_muerta_sin_limpiar() -> void:
+	var parcela := ParcelaDePrueba.sembrada()
+	parcela.planta.estado = Planta.Estado.MUERTA
+	assert_false(parcela.sembrar(_lulo))

@@ -1,5 +1,7 @@
 extends GutTest
 
+const ABONO: DatosAbono = preload("res://datos/items/abono.tres")
+
 var _lulo: DatosCultivo
 var _parcela: Parcela
 var _inventario: Inventario
@@ -15,7 +17,7 @@ func test_azada_prepara() -> void:
 	var azada := Azada.new()
 	assert_eq(azada.nombre, "Azada")
 	assert_true(azada.usar(_parcela))
-	assert_eq(_parcela.etapa, Parcela.Etapa.PREPARADA)
+	assert_eq(_parcela.suelo, Parcela.Suelo.PREPARADA)
 	assert_false(azada.usar(_parcela))
 
 
@@ -26,7 +28,7 @@ func test_bolsa_semillas_siembra_y_descuenta_una_semilla() -> void:
 	assert_eq(_inventario.cantidad_de(_lulo.item_semilla), 10, "no descuenta si no siembra")
 	_parcela.preparar()
 	assert_true(bolsa.usar(_parcela))
-	assert_eq(_parcela.etapa, Parcela.Etapa.SEMBRADA)
+	assert_not_null(_parcela.planta)
 	assert_eq(_parcela.cultivo, _lulo)
 	assert_eq(_inventario.cantidad_de(_lulo.item_semilla), 9)
 
@@ -35,7 +37,7 @@ func test_bolsa_semillas_sin_semillas_no_siembra_ni_toca_la_parcela() -> void:
 	var bolsa := BolsaSemillas.new(_lulo, Inventario.new())
 	_parcela.preparar()
 	assert_false(bolsa.usar(_parcela))
-	assert_eq(_parcela.etapa, Parcela.Etapa.PREPARADA)
+	assert_eq(_parcela.suelo, Parcela.Suelo.PREPARADA)
 	assert_null(_parcela.cultivo)
 
 
@@ -54,7 +56,7 @@ func test_bolsa_semillas_agotada_tras_gastar_todas() -> void:
 	var otra := Parcela.new()
 	otra.preparar()
 	assert_false(bolsa.usar(otra))
-	assert_eq(otra.etapa, Parcela.Etapa.PREPARADA)
+	assert_null(otra.planta)
 
 
 func test_regadera_riega() -> void:
@@ -63,7 +65,7 @@ func test_regadera_riega() -> void:
 	assert_false(regadera.usar(_parcela))
 	_parcela.preparar()
 	assert_true(regadera.usar(_parcela))
-	assert_true(_parcela.humeda)
+	assert_true(_parcela.esta_humeda())
 	assert_false(regadera.usar(_parcela))
 
 
@@ -73,10 +75,7 @@ func test_herramienta_base_no_hace_nada() -> void:
 
 
 func _parcela_madura() -> Parcela:
-	var p := Parcela.new()
-	p.etapa = Parcela.Etapa.LISTA_PARA_COSECHA
-	p.cultivo = _lulo
-	return p
+	return ParcelaDePrueba.madura(_lulo)
 
 
 func test_canasta_cosecha_y_agrega_al_inventario() -> void:
@@ -85,7 +84,7 @@ func test_canasta_cosecha_y_agrega_al_inventario() -> void:
 	assert_eq(canasta.nombre, "Canasta")
 	assert_true(canasta.usar(madura))
 	assert_eq(_inventario.cantidad_de(_lulo.item_cosecha), 3)
-	assert_eq(madura.etapa, Parcela.Etapa.FRUCTIFICACION)
+	assert_eq(madura.planta.indice_etapa, _lulo.indice_etapa_tras_cosecha)
 
 
 func test_canasta_no_hace_nada_si_la_parcela_no_esta_madura() -> void:
@@ -100,7 +99,7 @@ func test_canasta_con_inventario_lleno_no_cosecha() -> void:
 	var canasta := Canasta.new(lleno)
 	var madura := _parcela_madura()
 	assert_false(canasta.usar(madura))
-	assert_eq(madura.etapa, Parcela.Etapa.LISTA_PARA_COSECHA, "la planta conserva el fruto")
+	assert_true(madura.puede_cosechar(), "la planta conserva el fruto")
 	assert_eq(lleno.cantidad_de(_lulo.item_cosecha), 0)
 
 
@@ -114,7 +113,11 @@ func test_canasta_cosecha_si_cabe_en_una_pila_existente() -> void:
 
 func test_todas_las_herramientas_tienen_icono() -> void:
 	var herramientas: Array[Herramienta] = [
-		Azada.new(), BolsaSemillas.new(_lulo, _inventario), Regadera.new(), Canasta.new(_inventario)
+		Azada.new(),
+		BolsaSemillas.new(_lulo, _inventario),
+		Regadera.new(),
+		Canasta.new(_inventario),
+		Abono.new(_inventario, ABONO),
 	]
 	for herramienta in herramientas:
 		assert_not_null(herramienta.icono, herramienta.nombre)

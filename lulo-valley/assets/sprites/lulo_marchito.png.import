@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b6d57ajhpepja"
-path="res://.godot/imported/lulo_cosecha.png-2467967ba03edca9cc0df9dc37225c95.ctex"
+uid="uid://ctcmikop00jn3"
+path="res://.godot/imported/lulo_marchito.png-93a32590d90d1c245bf694f33c6d77b4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/lulo_cosecha.png"
-dest_files=["res://.godot/imported/lulo_cosecha.png-2467967ba03edca9cc0df9dc37225c95.ctex"]
+source_file="res://assets/sprites/lulo_marchito.png"
+dest_files=["res://.godot/imported/lulo_marchito.png-93a32590d90d1c245bf694f33c6d77b4.ctex"]
 
 [params]
 

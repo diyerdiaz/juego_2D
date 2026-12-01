@@ -1,0 +1,8 @@
+; VALOR PROVISIONAL E INVENTADO: la fertilidad inicial no es un dato agronómico real. Ver docs/datos-cultivo-lulo.md
+[gd_resource type="Resource" script_class="DatosSuelo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dominio/agricultura/datos_suelo.gd" id="1_suelo"]
+
+[resource]
+script = ExtResource("1_suelo")
+nutrientes_iniciales_suelo = 0.6

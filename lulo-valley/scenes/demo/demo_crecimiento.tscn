@@ -1,0 +1,80 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/presentacion/demo/demo_crecimiento.gd" id="1_demo"]
+[ext_resource type="Texture2D" path="res://assets/sprites/pasto.png" id="2_pasto"]
+[ext_resource type="PackedScene" path="res://scenes/agricultura/parcela.tscn" id="3_parcela"]
+
+[node name="DemoCrecimiento" type="Node2D"]
+script = ExtResource("1_demo")
+
+[node name="Fondo" type="Sprite2D" parent="."]
+texture_repeat = 2
+position = Vector2(-320, -240)
+texture = ExtResource("2_pasto")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 640, 480)
+
+[node name="ParcelaBienCuidada" parent="." instance=ExtResource("3_parcela")]
+position = Vector2(-40, 0)
+
+[node name="ParcelaDescuidada" parent="." instance=ExtResource("3_parcela")]
+position = Vector2(40, 0)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+zoom = Vector2(6, 6)
+
+[node name="Interfaz" type="CanvasLayer" parent="."]
+
+[node name="TituloBienCuidada" type="Label" parent="Interfaz"]
+offset_left = 40.0
+offset_top = 40.0
+offset_right = 440.0
+offset_bottom = 90.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 36
+text = "Bien cuidada"
+horizontal_alignment = 1
+
+[node name="TituloDescuidada" type="Label" parent="Interfaz"]
+offset_left = 520.0
+offset_top = 40.0
+offset_right = 920.0
+offset_bottom = 90.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 36
+text = "Descuidada"
+horizontal_alignment = 1
+
+[node name="EstadoBienCuidada" type="Label" parent="Interfaz"]
+offset_left = 40.0
+offset_top = 366.0
+offset_right = 440.0
+offset_bottom = 456.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+
+[node name="EstadoDescuidada" type="Label" parent="Interfaz"]
+offset_left = 520.0
+offset_top = 366.0
+offset_right = 920.0
+offset_bottom = 456.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+
+[node name="Narracion" type="Label" parent="Interfaz"]
+offset_left = 8.0
+offset_top = 484.0
+offset_right = 952.0
+offset_bottom = 532.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 24
+text = "Narración"
+horizontal_alignment = 1

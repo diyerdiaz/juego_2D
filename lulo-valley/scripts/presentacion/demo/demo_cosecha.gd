@@ -38,6 +38,7 @@ func _madurar(parcela: Parcela) -> void:
 	parcela.sembrar(cultivo)
 	while not parcela.puede_cosechar() and dia < MAX_DIAS:
 		parcela.regar()
+		parcela.abonar(Parcela.LLENO)
 		parcela.avanzar_dia()
 		dia += 1
 
@@ -67,7 +68,5 @@ func _repetir_hasta_el_rebrote(vista: ParcelaVista) -> void:
 	var dia: int = 0
 	while not vista.parcela.puede_cosechar() and dia < MAX_DIAS:
 		dia += 1
-		_jugador.seleccionar_herramienta(HERRAMIENTA_REGADERA)
-		await _esperar_libre()
-		_jugador.usar_herramienta()
+		await _cuidar_hoy(vista)
 		await _pasar_dia("7. La planta cosechada rebrota: riega y pasa el día %d" % dia)

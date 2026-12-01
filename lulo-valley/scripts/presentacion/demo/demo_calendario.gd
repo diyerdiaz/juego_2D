@@ -48,6 +48,7 @@ func _dejar_sembrada_y_regada(parcela: Parcela) -> void:
 	parcela.preparar()
 	parcela.sembrar(FabricaSelectorHerramientas.CULTIVO_INICIAL)
 	parcela.regar()
+	parcela.abonar(Parcela.LLENO)
 
 
 func _interactuar(mensaje: String) -> void:

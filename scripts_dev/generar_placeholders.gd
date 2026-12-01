@@ -23,6 +23,12 @@ const FLOR_MORADA := Color("9a5bd0")
 const FRUTO_VERDE := Color("7fc24a")
 const FRUTO_NARANJA := Color("f08a1c")
 const FRUTO_BORDE := Color("b85a0a")
+const TALLO_MARCHITO := Color("a8923a")
+const HOJA_MARCHITA := Color("c9b04a")
+const TALLO_MUERTO := Color("6b4a2a")
+const HOJA_SECA := Color("8a5a2e")
+const SACO := Color("c9a46a")
+const SACO_SOMBRA := Color("a07e48")
 const PIEL := Color("f0c8a0")
 const CAMISA := Color("3a6fc4")
 const PANTALON := Color("4a3a2a")
@@ -60,10 +66,13 @@ func _init() -> void:
 	_guardar("tierra_preparada_humeda", _tierra_surcos(TIERRA_HUMEDA, TIERRA_HUMEDA_SURCO))
 	_guardar("lulo_semilla", _semilla())
 	_guardar("lulo_germinacion", _germinacion())
-	_guardar("lulo_crecimiento", _crecimiento())
+	_guardar("lulo_plantula", _plantula())
+	_guardar("lulo_vegetativo", _crecimiento())
 	_guardar("lulo_floracion", _floracion())
 	_guardar("lulo_fructificacion", _fructificacion())
-	_guardar("lulo_cosecha", _cosecha())
+	_guardar("lulo_maduracion", _cosecha())
+	_guardar("lulo_marchito", _marchito())
+	_guardar("lulo_muerto", _muerto())
 	_guardar("jugador", _jugador())
 	_guardar("resaltado", _resaltado())
 	_guardar("icono_lulo", _icono_lulo())
@@ -71,6 +80,7 @@ func _init() -> void:
 	_guardar("icono_canasta", _icono_canasta())
 	_guardar("icono_azada", _icono_azada())
 	_guardar("icono_regadera", _icono_regadera())
+	_guardar("icono_abono", _icono_abono())
 	_guardar("casilla", _casilla())
 	_guardar("cama", _cama())
 	_guardar("casa_exterior", _casa_exterior())
@@ -171,6 +181,39 @@ func _crecimiento() -> Image:
 	_hojas(imagen, 18, 6)
 	_hojas(imagen, 12, 5)
 	_rect(imagen, 14, 10, 4, 2, HOJA)
+	return imagen
+
+
+func _plantula() -> Image:
+	var imagen := _imagen(TRANSPARENTE)
+	_tallo(imagen, 11)
+	_hojas(imagen, 19, 5)
+	_hojas(imagen, 14, 4)
+	_rect(imagen, 14, 16, 4, 2, HOJA)
+	return imagen
+
+
+func _marchito() -> Image:
+	var imagen := _imagen(TRANSPARENTE)
+	_rect(imagen, 15, 14, 2, 14, TALLO_MARCHITO)
+	_rect(imagen, 16, 11, 5, 2, TALLO_MARCHITO)
+	_rect(imagen, 20, 11, 2, 6, TALLO_MARCHITO)
+	_rect(imagen, 8, 18, 7, 2, HOJA_MARCHITA)
+	_rect(imagen, 8, 20, 2, 5, HOJA_MARCHITA)
+	_rect(imagen, 17, 20, 7, 2, HOJA_MARCHITA)
+	_rect(imagen, 22, 22, 2, 5, HOJA_MARCHITA)
+	_rect(imagen, 18, 8, 6, 2, HOJA_MARCHITA)
+	return imagen
+
+
+func _muerto() -> Image:
+	var imagen := _imagen(TRANSPARENTE)
+	_rect(imagen, 15, 20, 2, 8, TALLO_MUERTO)
+	_rect(imagen, 16, 18, 4, 2, TALLO_MUERTO)
+	_rect(imagen, 12, 24, 3, 1, TALLO_MUERTO)
+	_rect(imagen, 20, 24, 3, 1, HOJA_SECA)
+	_rect(imagen, 9, 26, 4, 2, HOJA_SECA)
+	_rect(imagen, 20, 26, 4, 2, HOJA_SECA)
 	return imagen
 
 
@@ -291,6 +334,17 @@ func _icono_regadera() -> Image:
 	_rect(imagen, 4, 13, 4, 2, METAL)
 	_rect(imagen, 9, 8, 10, 2, METAL)
 	_rect(imagen, 28, 21, 2, 4, AGUA)
+	return imagen
+
+
+func _icono_abono() -> Image:
+	var imagen := _imagen(TRANSPARENTE)
+	_rect(imagen, 8, 8, 16, 20, SACO)
+	_rect(imagen, 8, 8, 16, 3, SACO_SOMBRA)
+	_rect(imagen, 8, 25, 16, 3, SACO_SOMBRA)
+	_rect(imagen, 11, 5, 10, 4, SACO_SOMBRA)
+	_disco(imagen, 16, 18, 4, TALLO)
+	_disco(imagen, 16, 18, 2, HOJA)
 	return imagen
 
 

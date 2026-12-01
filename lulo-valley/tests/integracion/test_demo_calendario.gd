@@ -44,8 +44,8 @@ func test_la_demo_completa_entra_duerme_sale_y_la_planta_crece() -> void:
 	var vista := (demo.get_node("CampoCultivo") as CampoCultivo).get_child(0) as ParcelaVista
 	await wait_for_signal(demo.demo_terminada, 60.0)
 	assert_eq(EstadoJuego.calendario.dia, 2)
-	assert_eq(vista.parcela.etapa, Parcela.Etapa.GERMINACION)
-	assert_false(vista.parcela.humeda, "la tierra se secó")
+	assert_eq(vista.parcela.planta.edad_dias, 1)
+	assert_lt(vista.parcela.agua, 1.0, "la tierra se secó")
 	assert_false(get_tree().paused)
 	var jugador := demo.get_node("Jugador") as Jugador
 	assert_lt(jugador.global_position.x, 1000.0, "el jugador volvió al exterior")

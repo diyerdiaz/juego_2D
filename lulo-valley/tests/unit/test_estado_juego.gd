@@ -33,3 +33,8 @@ func test_estado_juego_esta_registrado_como_autoload_despues_del_bus() -> void:
 			autoloads.append(nombre.trim_prefix("autoload/"))
 	assert_true(autoloads.has("EstadoJuego"))
 	assert_gt(autoloads.find("EstadoJuego"), autoloads.find("BusEventos"))
+
+
+func test_la_partida_nueva_empieza_con_5_abonos() -> void:
+	var abono := load("res://datos/items/abono.tres") as DatosItem
+	assert_eq(EstadoJuego.inventario.cantidad_de(abono), 5)

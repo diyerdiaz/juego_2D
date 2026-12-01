@@ -10,6 +10,7 @@ const VELOCIDAD_DEMO: float = 60.0
 const HERRAMIENTA_AZADA: int = 0
 const HERRAMIENTA_SEMILLAS: int = 1
 const HERRAMIENTA_REGADERA: int = 2
+const HERRAMIENTA_ABONO: int = 4
 const MAX_DIAS: int = 40
 const TIEMPO_MAXIMO_CAMINATA: float = 3.0
 
@@ -37,7 +38,8 @@ func _ejecutar() -> void:
 	await _usar(HERRAMIENTA_AZADA, "2. Azada: prepara la tierra")
 	await _usar(HERRAMIENTA_SEMILLAS, "3. Semillas de lulo: siembra")
 	await _usar(HERRAMIENTA_REGADERA, "4. Regadera: la tierra se ve húmeda")
-	await _pasar_dia("5. Pasa el día: se seca y germina")
+	await _usar(HERRAMIENTA_ABONO, "5. Abono: nutrientes para la planta")
+	await _pasar_dia("6. Pasa el día: la semilla crece")
 	await _repetir_hasta_la_cosecha(vista)
 	await _narrar("Lista para cosechar", 1.5)
 	demo_terminada.emit()
@@ -47,16 +49,25 @@ func _ejecutar() -> void:
 
 func _repetir_hasta_la_cosecha(vista: ParcelaVista) -> void:
 	var dia: int = 1
-	while vista.parcela.etapa != Parcela.Etapa.LISTA_PARA_COSECHA and dia < MAX_DIAS:
+	while not vista.parcela.puede_cosechar() and dia < MAX_DIAS:
 		dia += 1
-		_jugador.seleccionar_herramienta(HERRAMIENTA_REGADERA)
-		await _esperar_libre()
-		_jugador.usar_herramienta()
+		await _cuidar_hoy(vista)
 		await _pasar_dia("Día %d: riega y pasa el día (%s)" % [dia, _nombre_etapa(vista)])
 
 
+func _cuidar_hoy(vista: ParcelaVista) -> void:
+	_jugador.seleccionar_herramienta(HERRAMIENTA_REGADERA)
+	await _esperar_libre()
+	_jugador.usar_herramienta()
+	var umbral: float = vista.parcela.cultivo.reglas_salud.umbral_nutrientes_bajos
+	if vista.parcela.nutrientes < umbral:
+		_jugador.seleccionar_herramienta(HERRAMIENTA_ABONO)
+		await _esperar_libre()
+		_jugador.usar_herramienta()
+
+
 func _nombre_etapa(vista: ParcelaVista) -> String:
-	return (Parcela.Etapa.find_key(vista.parcela.etapa) as String).capitalize()
+	return vista.parcela.planta.etapa().nombre
 
 
 func _caminar_hasta_la_parcela() -> void:

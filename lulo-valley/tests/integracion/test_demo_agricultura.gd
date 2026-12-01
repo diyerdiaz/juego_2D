@@ -32,4 +32,4 @@ func test_la_demo_completa_lleva_la_primera_parcela_hasta_la_cosecha() -> void:
 	assert_signal_emitted(demo, "demo_terminada")
 	var campo := demo.get_node("CampoCultivo") as CampoCultivo
 	var vista := campo.get_child(0) as ParcelaVista
-	assert_eq(vista.parcela.etapa, Parcela.Etapa.LISTA_PARA_COSECHA)
+	assert_true(vista.parcela.puede_cosechar())

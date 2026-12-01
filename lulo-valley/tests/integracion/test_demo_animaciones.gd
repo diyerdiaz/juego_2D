@@ -26,7 +26,7 @@ func test_la_demo_completa_camina_se_detiene_y_usa_la_azada() -> void:
 	assert_signal_emitted(demo, "demo_terminada")
 	var campo := demo.get_node("CampoCultivo") as CampoCultivo
 	var vista := campo.get_child(0) as ParcelaVista
-	assert_ne(vista.parcela.etapa, Parcela.Etapa.SIN_PREPARAR)
+	assert_eq(vista.parcela.suelo, Parcela.Suelo.PREPARADA)
 	var jugador := demo.get_node("Jugador") as Jugador
 	await wait_until(func() -> bool: return not jugador.movimiento_bloqueado, 2.0)
 	assert_false(jugador.movimiento_bloqueado)

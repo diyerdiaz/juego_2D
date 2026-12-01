@@ -52,9 +52,9 @@ func test_cantidad_es_el_numero_de_herramientas() -> void:
 	assert_eq(_selector.cantidad(), 3)
 
 
-func test_la_fabrica_crea_azada_semillas_regadera_y_canasta() -> void:
+func test_la_fabrica_crea_azada_semillas_regadera_canasta_y_abono() -> void:
 	var selector := FabricaSelectorHerramientas.crear(InventarioDePrueba.con_semillas())
-	assert_eq(selector.cantidad(), 4)
+	assert_eq(selector.cantidad(), 5)
 	assert_eq(selector.actual().nombre, "Azada")
 	selector.seleccionar(1)
 	assert_string_contains(selector.actual().nombre, "lulo")
@@ -63,3 +63,5 @@ func test_la_fabrica_crea_azada_semillas_regadera_y_canasta() -> void:
 	selector.seleccionar(3)
 	assert_eq(selector.actual().nombre, "Canasta")
 	assert_true(selector.actual() is Canasta)
+	selector.seleccionar(4)
+	assert_true(selector.actual() is Abono)

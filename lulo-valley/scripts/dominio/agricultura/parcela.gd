@@ -1,96 +1,108 @@
 class_name Parcela
 extends RefCounted
-## Estado y reglas de una parcela de cultivo. No conoce nodos ni al jugador.
+## Suelo de una parcela de cultivo: preparación, agua, nutrientes y la planta que contiene.
+## No conoce nodos ni al jugador.
 
 signal cambiada
 signal cosechada(cultivo: DatosCultivo, cantidad: int)
 
-enum Etapa {
-	SIN_PREPARAR,
-	PREPARADA,
-	SEMBRADA,
-	GERMINACION,
-	CRECIMIENTO,
-	FLORACION,
-	FRUCTIFICACION,
-	LISTA_PARA_COSECHA,
-}
+enum Suelo { SIN_PREPARAR, PREPARADA }
 
-const ETAPAS_DE_CULTIVO: int = 5
+const SUELO_BASE: DatosSuelo = preload("res://datos/agricultura/suelo_base.tres")
+const LLENO: float = 1.0
+const VACIO: float = 0.0
 
-var etapa: Etapa = Etapa.SIN_PREPARAR
-var humeda: bool = false
-var dias_en_etapa: int = 0
-var cultivo: DatosCultivo = null
+var suelo: Suelo = Suelo.SIN_PREPARAR
+var agua: float = VACIO
+var nutrientes: float = VACIO
+var planta: Planta = null
+
+var cultivo: DatosCultivo:
+	get:
+		return planta.cultivo if planta != null else null
+
+var _datos_suelo: DatosSuelo
+
+
+func _init(datos_suelo: DatosSuelo = SUELO_BASE) -> void:
+	_datos_suelo = datos_suelo
 
 
 func preparar() -> bool:
-	if etapa != Etapa.SIN_PREPARAR:
+	if suelo == Suelo.SIN_PREPARAR:
+		suelo = Suelo.PREPARADA
+		nutrientes = _datos_suelo.nutrientes_iniciales_suelo
+	elif planta != null and not planta.esta_viva():
+		planta = null
+	else:
 		return false
-	etapa = Etapa.PREPARADA
 	cambiada.emit()
 	return true
 
 
 func sembrar(nuevo_cultivo: DatosCultivo) -> bool:
-	if etapa != Etapa.PREPARADA or not _es_cultivo_valido(nuevo_cultivo):
+	if suelo != Suelo.PREPARADA or planta != null:
 		return false
-	cultivo = nuevo_cultivo
-	etapa = Etapa.SEMBRADA
-	dias_en_etapa = 0
+	if nuevo_cultivo == null or not nuevo_cultivo.es_valido():
+		return false
+	planta = Planta.new(nuevo_cultivo)
 	cambiada.emit()
 	return true
 
 
 func regar() -> bool:
-	if etapa == Etapa.SIN_PREPARAR or humeda:
+	if suelo == Suelo.SIN_PREPARAR or agua >= LLENO:
 		return false
-	humeda = true
+	agua = LLENO
 	cambiada.emit()
 	return true
 
 
+func abonar(cantidad: float) -> bool:
+	if suelo == Suelo.SIN_PREPARAR or cantidad <= VACIO or nutrientes >= LLENO:
+		return false
+	nutrientes = minf(LLENO, nutrientes + cantidad)
+	cambiada.emit()
+	return true
+
+
+func esta_humeda() -> bool:
+	if planta == null:
+		return agua > VACIO
+	return agua >= planta.etapa().agua_minima_para_crecer
+
+
 func puede_cosechar() -> bool:
-	return etapa == Etapa.LISTA_PARA_COSECHA and cultivo != null
+	return planta != null and planta.puede_cosechar()
 
 
 func cosechar() -> int:
 	if not puede_cosechar():
 		return 0
-	var cantidad: int = cultivo.rendimiento
-	etapa = cultivo.etapa_tras_cosecha
-	dias_en_etapa = 0
+	var cantidad: int = planta.cultivo.rendimiento
+	planta.reiniciar_tras_cosecha()
 	cambiada.emit()
-	cosechada.emit(cultivo, cantidad)
+	cosechada.emit(planta.cultivo, cantidad)
 	return cantidad
 
 
 func avanzar_dia() -> void:
-	var antes: Array[int] = [etapa, dias_en_etapa, int(humeda)]
-	if humeda and cultivo != null:
-		_sumar_dia()
-	humeda = false
-	if antes != [etapa, dias_en_etapa, int(humeda)]:
+	if planta == null:
+		return
+	var antes: Array[float] = _instantanea()
+	var consumo: ConsumoDiario = planta.avanzar_dia(agua, nutrientes)
+	agua = maxf(VACIO, agua - consumo.agua)
+	nutrientes = maxf(VACIO, nutrientes - consumo.nutrientes)
+	if antes != _instantanea():
 		cambiada.emit()
 
 
-func _es_cultivo_valido(candidato: DatosCultivo) -> bool:
-	return (
-		candidato != null
-		and candidato.dias_por_etapa.size() == ETAPAS_DE_CULTIVO
-		and candidato.etapa_tras_cosecha >= Etapa.SEMBRADA
-		and candidato.etapa_tras_cosecha <= Etapa.FRUCTIFICACION
-	)
-
-
-func _sumar_dia() -> void:
-	if etapa == Etapa.LISTA_PARA_COSECHA:
-		return
-	dias_en_etapa += 1
-	if dias_en_etapa >= _dias_de_etapa_actual():
-		etapa = (etapa + 1) as Etapa
-		dias_en_etapa = 0
-
-
-func _dias_de_etapa_actual() -> int:
-	return cultivo.dias_por_etapa[etapa - Etapa.SEMBRADA]
+func _instantanea() -> Array[float]:
+	return [
+		agua,
+		nutrientes,
+		planta.salud,
+		float(planta.indice_etapa),
+		float(planta.dias_en_etapa),
+		float(planta.estado),
+	]

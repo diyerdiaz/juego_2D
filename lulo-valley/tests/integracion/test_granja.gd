@@ -33,8 +33,9 @@ func test_cosechar_en_la_granja_sube_el_contador_y_llena_el_inventario_global() 
 	add_child_autofree(granja)
 	var vista := granja.get_node("CampoCultivo").get_child(0) as ParcelaVista
 	var lulo := EstadoJuego.CULTIVO_INICIAL
-	vista.parcela.etapa = Parcela.Etapa.LISTA_PARA_COSECHA
-	vista.parcela.cultivo = lulo
+	vista.parcela.preparar()
+	vista.parcela.sembrar(lulo)
+	vista.parcela.planta.indice_etapa = lulo.etapas.size() - 1
 	var jugador := granja.get_node("Jugador") as Jugador
 	jugador.position = vista.position + Vector2(-24, 0)
 	jugador.mirar_hacia(Vector2.RIGHT)

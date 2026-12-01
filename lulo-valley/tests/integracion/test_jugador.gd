@@ -58,15 +58,15 @@ func test_resalta_la_parcela_de_enfrente() -> void:
 func test_prepara_siembra_y_riega_con_usar_herramienta() -> void:
 	_jugador.seleccionar_herramienta(0)
 	assert_true(_jugador.usar_herramienta())
-	assert_eq(_vista.parcela.etapa, Parcela.Etapa.PREPARADA)
+	assert_eq(_vista.parcela.suelo, Parcela.Suelo.PREPARADA)
 	await _esperar_libre()
 	_jugador.seleccionar_herramienta(1)
 	assert_true(_jugador.usar_herramienta())
-	assert_eq(_vista.parcela.etapa, Parcela.Etapa.SEMBRADA)
+	assert_not_null(_vista.parcela.planta)
 	await _esperar_libre()
 	_jugador.seleccionar_herramienta(2)
 	assert_true(_jugador.usar_herramienta())
-	assert_true(_vista.parcela.humeda)
+	assert_true(_vista.parcela.esta_humeda())
 
 
 func test_siembra_descuenta_una_semilla_del_inventario() -> void:
@@ -79,12 +79,13 @@ func test_siembra_descuenta_una_semilla_del_inventario() -> void:
 
 
 func test_el_jugador_cosecha_una_parcela_madura_y_el_inventario_aumenta() -> void:
-	_vista.parcela.etapa = Parcela.Etapa.LISTA_PARA_COSECHA
-	_vista.parcela.cultivo = InventarioDePrueba.LULO
+	_vista.parcela.preparar()
+	_vista.parcela.sembrar(InventarioDePrueba.LULO)
+	_vista.parcela.planta.indice_etapa = InventarioDePrueba.LULO.etapas.size() - 1
 	_jugador.seleccionar_herramienta(3)
 	assert_true(_jugador.usar_herramienta())
 	assert_eq(_inventario.cantidad_de(InventarioDePrueba.LULO.item_cosecha), 3)
-	assert_eq(_vista.parcela.etapa, Parcela.Etapa.FRUCTIFICACION)
+	assert_eq(_vista.parcela.planta.indice_etapa, InventarioDePrueba.LULO.indice_etapa_tras_cosecha)
 
 
 func test_la_tecla_4_selecciona_la_canasta() -> void:
@@ -108,7 +109,7 @@ func test_la_accion_de_entrada_usa_la_herramienta() -> void:
 	evento.pressed = true
 	Input.parse_input_event(evento)
 	await wait_physics_frames(2)
-	assert_eq(_vista.parcela.etapa, Parcela.Etapa.PREPARADA)
+	assert_eq(_vista.parcela.suelo, Parcela.Suelo.PREPARADA)
 
 
 func test_emite_herramienta_cambiada() -> void:

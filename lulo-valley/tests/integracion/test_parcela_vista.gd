@@ -54,10 +54,13 @@ func test_regar_cambia_la_textura_del_suelo_a_humeda() -> void:
 	assert_eq(_suelo.texture, HUMEDA)
 
 
-func test_avanzar_el_dia_vuelve_a_secar_el_suelo() -> void:
+func test_el_suelo_vuelve_a_verse_seco_al_bajar_el_agua_del_minimo() -> void:
 	_lista_para_regar()
+	_vista.recibir_herramienta(BolsaSemillas.new(LULO, InventarioDePrueba.con_semillas()))
 	_vista.recibir_herramienta(Regadera.new())
-	BusEventos.dia_cambiado.emit()
+	assert_eq(_suelo.texture, HUMEDA)
+	_vista.parcela.agua = _vista.parcela.planta.etapa().agua_minima_para_crecer - 0.01
+	_vista.parcela.cambiada.emit()
 	assert_eq(_suelo.texture, SECA)
 
 
@@ -65,24 +68,38 @@ func test_recibir_herramienta_invalida_devuelve_false() -> void:
 	assert_false(_vista.recibir_herramienta(Regadera.new()))
 
 
-func test_la_planta_cambia_de_sprite_segun_la_etapa() -> void:
+func test_la_planta_muestra_la_textura_de_su_etapa_segun_los_datos() -> void:
 	_lista_para_regar()
 	_vista.recibir_herramienta(BolsaSemillas.new(LULO, InventarioDePrueba.con_semillas()))
 	assert_true(_planta.visible)
-	var textura_semilla: Texture2D = _planta.texture
-	_vista.recibir_herramienta(Regadera.new())
-	BusEventos.dia_cambiado.emit()
-	assert_ne(_planta.texture, textura_semilla, "germinación distinta de semilla")
+	for indice in LULO.etapas.size():
+		_vista.parcela.planta.indice_etapa = indice
+		_vista.parcela.cambiada.emit()
+		assert_eq(_planta.texture, LULO.etapas[indice].textura, "etapa %d" % indice)
 
 
-func test_el_dia_avanza_solo_en_parcelas_regadas() -> void:
+func test_la_planta_marchita_y_la_muerta_tienen_su_propio_aspecto() -> void:
+	_lista_para_regar()
+	_vista.recibir_herramienta(BolsaSemillas.new(LULO, InventarioDePrueba.con_semillas()))
+	var etapa: Texture2D = _planta.texture
+	_vista.parcela.planta.estado = Planta.Estado.MARCHITA
+	_vista.parcela.cambiada.emit()
+	assert_eq(_planta.texture, LULO.textura_marchita)
+	assert_ne(_planta.texture, etapa)
+	_vista.parcela.planta.estado = Planta.Estado.MUERTA
+	_vista.parcela.cambiada.emit()
+	assert_eq(_planta.texture, LULO.textura_muerta)
+
+
+func test_el_dia_hace_crecer_la_planta_regada_y_marchita_la_descuidada() -> void:
 	_lista_para_regar()
 	_vista.recibir_herramienta(BolsaSemillas.new(LULO, InventarioDePrueba.con_semillas()))
 	BusEventos.dia_cambiado.emit()
-	assert_eq(_vista.parcela.etapa, Parcela.Etapa.SEMBRADA)
+	assert_eq(_vista.parcela.planta.dias_en_etapa, 0)
+	assert_lt(_vista.parcela.planta.salud, LULO.reglas_salud.salud_maxima)
 	_vista.recibir_herramienta(Regadera.new())
 	BusEventos.dia_cambiado.emit()
-	assert_eq(_vista.parcela.etapa, Parcela.Etapa.GERMINACION)
+	assert_gt(_vista.parcela.planta.indice_etapa + _vista.parcela.planta.dias_en_etapa, 0)
 
 
 func test_fuera_del_arbol_ya_no_avanza_con_el_dia() -> void:
@@ -91,10 +108,10 @@ func test_fuera_del_arbol_ya_no_avanza_con_el_dia() -> void:
 	_vista.recibir_herramienta(Regadera.new())
 	remove_child(_vista)
 	BusEventos.dia_cambiado.emit()
-	assert_eq(_vista.parcela.etapa, Parcela.Etapa.SEMBRADA)
+	assert_eq(_vista.parcela.planta.edad_dias, 0)
 	add_child(_vista)
 	BusEventos.dia_cambiado.emit()
-	assert_eq(_vista.parcela.etapa, Parcela.Etapa.GERMINACION)
+	assert_eq(_vista.parcela.planta.edad_dias, 1)
 
 
 func _textos_flotantes() -> Array[TextoFlotante]:
@@ -106,8 +123,9 @@ func _textos_flotantes() -> Array[TextoFlotante]:
 
 
 func _madurar() -> void:
-	_vista.parcela.etapa = Parcela.Etapa.LISTA_PARA_COSECHA
-	_vista.parcela.cultivo = LULO
+	_vista.parcela.preparar()
+	_vista.parcela.sembrar(LULO)
+	_vista.parcela.planta.indice_etapa = LULO.etapas.size() - 1
 
 
 func test_al_cosechar_aparece_el_texto_flotante_sobre_la_parcela() -> void:
@@ -126,7 +144,17 @@ func test_sin_cosecha_no_hay_texto_flotante() -> void:
 	assert_eq(_textos_flotantes().size(), 0)
 
 
-func test_la_planta_cosechada_muestra_el_sprite_de_fructificacion() -> void:
+func test_la_planta_cosechada_muestra_la_textura_de_la_etapa_tras_la_cosecha() -> void:
 	_madurar()
 	_vista.recibir_herramienta(Canasta.new(InventarioDePrueba.con_semillas()))
-	assert_eq(_planta.texture, load("res://assets/sprites/lulo_fructificacion.png"))
+	assert_eq(_planta.texture, LULO.etapas[LULO.indice_etapa_tras_cosecha].textura)
+
+
+func test_azada_sobre_planta_muerta_la_quita_de_la_vista() -> void:
+	_lista_para_regar()
+	_vista.recibir_herramienta(BolsaSemillas.new(LULO, InventarioDePrueba.con_semillas()))
+	_vista.parcela.planta.estado = Planta.Estado.MUERTA
+	_vista.parcela.cambiada.emit()
+	assert_true(_planta.visible)
+	assert_true(_vista.recibir_herramienta(Azada.new()))
+	assert_false(_planta.visible)

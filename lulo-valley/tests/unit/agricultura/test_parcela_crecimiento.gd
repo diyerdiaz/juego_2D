@@ -1,94 +1,61 @@
 extends GutTest
 
 var _lulo: DatosCultivo
-var _parcela: Parcela
 
 
 func before_each() -> void:
 	_lulo = load("res://datos/cultivos/lulo.tres") as DatosCultivo
-	_parcela = Parcela.new()
 
 
-func _sembrada() -> Parcela:
-	var p := Parcela.new()
-	p.preparar()
-	p.sembrar(_lulo)
-	return p
+func _dias_cuidados(parcela: Parcela, dias: int) -> void:
+	for i in dias:
+		ParcelaDePrueba.cuidar_un_dia(parcela)
 
 
-func _regar_y_avanzar(p: Parcela) -> void:
-	p.regar()
-	p.avanzar_dia()
-
-
-func test_avanzar_dia_siempre_deja_seca() -> void:
-	_parcela.preparar()
-	_parcela.regar()
-	_parcela.avanzar_dia()
-	assert_false(_parcela.humeda)
-
-
-func test_sin_riego_no_crece() -> void:
-	var p := _sembrada()
-	for i in 10:
-		p.avanzar_dia()
-	assert_eq(p.etapa, Parcela.Etapa.SEMBRADA)
-	assert_eq(p.dias_en_etapa, 0)
-
-
-func test_regada_sin_cultivo_no_acumula_dias() -> void:
-	_parcela.preparar()
-	_parcela.regar()
-	_parcela.avanzar_dia()
-	assert_eq(_parcela.etapa, Parcela.Etapa.PREPARADA)
-	assert_eq(_parcela.dias_en_etapa, 0)
+func test_sin_riego_no_crece_y_la_planta_pierde_salud() -> void:
+	var parcela := ParcelaDePrueba.sembrada()
+	parcela.nutrientes = 1.0
+	parcela.avanzar_dia()
+	assert_eq(parcela.planta.indice_etapa, 0)
+	assert_eq(parcela.planta.dias_en_etapa, 0)
+	assert_lt(parcela.planta.salud, _lulo.reglas_salud.salud_maxima)
 
 
 func test_cumplir_los_dias_de_la_etapa_pasa_a_la_siguiente() -> void:
-	var p := _sembrada()
-	_regar_y_avanzar(p)
-	assert_eq(p.etapa, Parcela.Etapa.GERMINACION)
-	assert_eq(p.dias_en_etapa, 0)
+	var parcela := ParcelaDePrueba.sembrada()
+	_dias_cuidados(parcela, _lulo.etapas[0].duracion_dias)
+	assert_eq(parcela.planta.indice_etapa, 1)
+	assert_eq(parcela.planta.dias_en_etapa, 0)
 
 
-func test_dias_parciales_se_acumulan() -> void:
-	var p := _sembrada()
-	_regar_y_avanzar(p)
-	_regar_y_avanzar(p)
-	assert_eq(p.etapa, Parcela.Etapa.GERMINACION)
-	assert_eq(p.dias_en_etapa, 1)
+func test_ciclo_completo_en_la_parcela_con_los_dias_de_los_datos() -> void:
+	var parcela := ParcelaDePrueba.sembrada()
+	var total: int = ParcelaDePrueba.dias_hasta_madurar()
+	for dia in total:
+		assert_false(parcela.puede_cosechar(), "no debe estar lista antes del día %d" % total)
+		ParcelaDePrueba.cuidar_un_dia(parcela)
+	assert_true(parcela.puede_cosechar())
+	assert_eq(parcela.planta.estado, Planta.Estado.SANA)
 
 
-func test_ciclo_completo_con_los_dias_de_lulo() -> void:
-	var p := _sembrada()
-	var total: int = 0
-	for dias in _lulo.dias_por_etapa:
-		total += dias
-	for i in total:
-		assert_ne(p.etapa, Parcela.Etapa.LISTA_PARA_COSECHA)
-		_regar_y_avanzar(p)
-	assert_eq(p.etapa, Parcela.Etapa.LISTA_PARA_COSECHA)
+func test_la_planta_descuidada_muere_y_el_suelo_queda_con_la_planta_muerta() -> void:
+	var parcela := ParcelaDePrueba.sembrada()
+	var tope: int = 100
+	while parcela.planta.estado != Planta.Estado.MUERTA and tope > 0:
+		parcela.avanzar_dia()
+		tope -= 1
+	assert_eq(parcela.planta.estado, Planta.Estado.MUERTA)
+	assert_false(parcela.puede_cosechar())
 
 
-func test_lista_para_cosecha_es_etapa_final() -> void:
-	var p := _sembrada()
-	for i in 30:
-		_regar_y_avanzar(p)
-	assert_eq(p.etapa, Parcela.Etapa.LISTA_PARA_COSECHA)
-	assert_eq(p.dias_en_etapa, 0)
-
-
-func test_cambiada_se_emite_en_acciones_validas() -> void:
-	watch_signals(_parcela)
-	_parcela.preparar()
-	_parcela.sembrar(_lulo)
-	_parcela.regar()
-	_parcela.avanzar_dia()
-	assert_signal_emit_count(_parcela, "cambiada", 4)
-
-
-func test_cambiada_no_se_emite_en_acciones_invalidas() -> void:
-	watch_signals(_parcela)
-	_parcela.regar()
-	_parcela.sembrar(_lulo)
-	assert_signal_not_emitted(_parcela, "cambiada")
+func test_dos_parcelas_con_plantas_son_independientes() -> void:
+	var cuidada := ParcelaDePrueba.sembrada()
+	var descuidada := ParcelaDePrueba.sembrada()
+	_dias_cuidados(cuidada, 3)
+	for i in 3:
+		descuidada.avanzar_dia()
+	assert_eq(cuidada.planta.salud, _lulo.reglas_salud.salud_maxima)
+	assert_lt(descuidada.planta.salud, _lulo.reglas_salud.salud_maxima)
+	assert_eq(cuidada.planta.edad_dias, 3)
+	assert_ne(cuidada.planta, descuidada.planta)
+	assert_ne(cuidada.agua, descuidada.agua)

@@ -5,15 +5,6 @@ extends Area2D
 const SUELO_SIN_PREPARAR: Texture2D = preload("res://assets/sprites/tierra_sin_preparar.png")
 const SUELO_SECO: Texture2D = preload("res://assets/sprites/tierra_preparada_seca.png")
 const SUELO_HUMEDO: Texture2D = preload("res://assets/sprites/tierra_preparada_humeda.png")
-const PLANTAS: Dictionary[int, Texture2D] = {
-	Parcela.Etapa.SEMBRADA: preload("res://assets/sprites/lulo_semilla.png"),
-	Parcela.Etapa.GERMINACION: preload("res://assets/sprites/lulo_germinacion.png"),
-	Parcela.Etapa.CRECIMIENTO: preload("res://assets/sprites/lulo_crecimiento.png"),
-	Parcela.Etapa.FLORACION: preload("res://assets/sprites/lulo_floracion.png"),
-	Parcela.Etapa.FRUCTIFICACION: preload("res://assets/sprites/lulo_fructificacion.png"),
-	Parcela.Etapa.LISTA_PARA_COSECHA: preload("res://assets/sprites/lulo_cosecha.png"),
-}
-
 const ESCENA_TEXTO: PackedScene = preload("res://scenes/ui/texto_flotante.tscn")
 const DESPLAZAMIENTO_TEXTO: Vector2 = Vector2(0, -12)
 
@@ -57,11 +48,11 @@ func _mostrar_cosecha(cultivo: DatosCultivo, cantidad: int) -> void:
 
 func _actualizar_sprites() -> void:
 	_suelo.texture = _textura_suelo()
-	_planta.texture = PLANTAS.get(parcela.etapa) as Texture2D
+	_planta.texture = parcela.planta.textura() if parcela.planta != null else null
 	_planta.visible = _planta.texture != null
 
 
 func _textura_suelo() -> Texture2D:
-	if parcela.etapa == Parcela.Etapa.SIN_PREPARAR:
+	if parcela.suelo == Parcela.Suelo.SIN_PREPARAR:
 		return SUELO_SIN_PREPARAR
-	return SUELO_HUMEDO if parcela.humeda else SUELO_SECO
+	return SUELO_HUMEDO if parcela.esta_humeda() else SUELO_SECO

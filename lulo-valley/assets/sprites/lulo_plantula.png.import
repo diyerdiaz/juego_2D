@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c6ajqo8m2a5o4"
-path="res://.godot/imported/lulo_crecimiento.png-ed8821aa9fb034e549f645368a4922d3.ctex"
+uid="uid://pb6gaq2s6ysp"
+path="res://.godot/imported/lulo_plantula.png-d7964a59ef8ac5ff6566098d005c4457.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/lulo_crecimiento.png"
-dest_files=["res://.godot/imported/lulo_crecimiento.png-ed8821aa9fb034e549f645368a4922d3.ctex"]
+source_file="res://assets/sprites/lulo_plantula.png"
+dest_files=["res://.godot/imported/lulo_plantula.png-d7964a59ef8ac5ff6566098d005c4457.ctex"]
 
 [params]
 

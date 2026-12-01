@@ -1,0 +1,13 @@
+; VALORES PROVISIONALES E INVENTADOS: nombre, icono, tamaño de pila y nutrientes aportados son de juego, no datos agronómicos reales.
+[gd_resource type="Resource" script_class="DatosAbono" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/dominio/inventario/datos_abono.gd" id="1_datos"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icono_abono.png" id="2_icono"]
+
+[resource]
+script = ExtResource("1_datos")
+nutrientes_aportados = 0.5
+id = "abono"
+nombre = "Abono"
+icono = ExtResource("2_icono")
+max_pila = 99

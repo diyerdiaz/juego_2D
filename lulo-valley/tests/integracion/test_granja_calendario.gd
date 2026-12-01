@@ -86,7 +86,7 @@ func test_las_parcelas_conservan_su_estado_al_entrar_y_salir() -> void:
 	vista.parcela.preparar()
 	await _usar_puerta(_granja.get_node("Casa/Puerta") as Puerta, Vector2.UP)
 	await _usar_puerta(_granja.get_node("Interior/PuertaSalida") as Puerta, Vector2.DOWN)
-	assert_ne(vista.parcela.etapa, Parcela.Etapa.SIN_PREPARAR)
+	assert_ne(vista.parcela.suelo, Parcela.Suelo.SIN_PREPARAR)
 
 
 func test_dormir_dentro_de_la_casa_avanza_el_dia_y_las_parcelas() -> void:
@@ -103,7 +103,8 @@ func test_dormir_dentro_de_la_casa_avanza_el_dia_y_las_parcelas() -> void:
 	assert_true(_jugador.interactuar())
 	await wait_for_signal(_transicion.transicion_terminada, TIEMPO_ESPERA)
 	assert_eq(EstadoJuego.calendario.dia, 2)
-	assert_false(vista.parcela.humeda, "la tierra se secó al pasar el día")
+	var consumo: float = vista.parcela.planta.etapa().consumo_agua_diario
+	assert_almost_eq(vista.parcela.agua, 1.0 - consumo, 0.001, "la tierra se secó al pasar el día")
 	assert_eq(
 		(_granja.get_node("HUD/%EtiquetaCalendario") as Label).text, "Día 2 · 06:00 · Lluvias"
 	)

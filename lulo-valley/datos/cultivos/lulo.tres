@@ -1,16 +1,114 @@
-; VALORES PROVISIONALES E INVENTADOS: días por etapa, rendimiento y etapa tras la cosecha son de juego, no datos agronómicos reales.
-[gd_resource type="Resource" script_class="DatosCultivo" load_steps=4 format=3]
+; ============================================================================
+; TODOS LOS VALORES DE ESTE ARCHIVO SON PROVISIONALES E INVENTADOS (PROVISIONAL).
+; No son datos agronómicos reales: duraciones, consumos de agua y nutrientes,
+; umbrales y daños se ajustarán después con información agrícola confiable.
+; Qué significa cada campo: docs/datos-cultivo-lulo.md
+; ============================================================================
+[gd_resource type="Resource" script_class="DatosCultivo" load_steps=23 format=3]
 
-[ext_resource type="Script" path="res://scripts/dominio/agricultura/datos_cultivo.gd" id="1_datos"]
-[ext_resource type="Resource" path="res://datos/items/lulo.tres" id="2_item_lulo"]
-[ext_resource type="Resource" path="res://datos/items/semilla_lulo.tres" id="3_item_semilla"]
+[ext_resource type="Script" path="res://scripts/dominio/agricultura/datos_cultivo.gd" id="1_cultivo"]
+[ext_resource type="Script" path="res://scripts/dominio/agricultura/datos_etapa_cultivo.gd" id="2_etapa"]
+[ext_resource type="Script" path="res://scripts/dominio/agricultura/reglas_salud.gd" id="3_reglas"]
+[ext_resource type="Resource" path="res://datos/items/lulo.tres" id="4_item_lulo"]
+[ext_resource type="Resource" path="res://datos/items/semilla_lulo.tres" id="5_item_semilla"]
+[ext_resource type="Texture2D" path="res://assets/sprites/lulo_semilla.png" id="t_semilla"]
+[ext_resource type="Texture2D" path="res://assets/sprites/lulo_germinacion.png" id="t_germinacion"]
+[ext_resource type="Texture2D" path="res://assets/sprites/lulo_plantula.png" id="t_plantula"]
+[ext_resource type="Texture2D" path="res://assets/sprites/lulo_vegetativo.png" id="t_crecimiento_vegetativo"]
+[ext_resource type="Texture2D" path="res://assets/sprites/lulo_floracion.png" id="t_floracion"]
+[ext_resource type="Texture2D" path="res://assets/sprites/lulo_fructificacion.png" id="t_fructificacion"]
+[ext_resource type="Texture2D" path="res://assets/sprites/lulo_maduracion.png" id="t_maduracion"]
+[ext_resource type="Texture2D" path="res://assets/sprites/lulo_marchito.png" id="t_marchito"]
+[ext_resource type="Texture2D" path="res://assets/sprites/lulo_muerto.png" id="t_muerto"]
+
+[sub_resource type="Resource" id="etapa_semilla"]
+script = ExtResource("2_etapa")
+id = &"semilla"
+nombre = "Semilla"
+duracion_dias = 1
+textura = ExtResource("t_semilla")
+agua_minima_para_crecer = 0.2
+consumo_agua_diario = 0.25
+consumo_nutrientes_diario = 0.02
+
+[sub_resource type="Resource" id="etapa_germinacion"]
+script = ExtResource("2_etapa")
+id = &"germinacion"
+nombre = "Germinación"
+duracion_dias = 2
+textura = ExtResource("t_germinacion")
+agua_minima_para_crecer = 0.3
+consumo_agua_diario = 0.25
+consumo_nutrientes_diario = 0.03
+
+[sub_resource type="Resource" id="etapa_plantula"]
+script = ExtResource("2_etapa")
+id = &"plantula"
+nombre = "Plántula"
+duracion_dias = 2
+textura = ExtResource("t_plantula")
+agua_minima_para_crecer = 0.3
+consumo_agua_diario = 0.25
+consumo_nutrientes_diario = 0.04
+
+[sub_resource type="Resource" id="etapa_crecimiento_vegetativo"]
+script = ExtResource("2_etapa")
+id = &"crecimiento_vegetativo"
+nombre = "Crecimiento vegetativo"
+duracion_dias = 3
+textura = ExtResource("t_crecimiento_vegetativo")
+agua_minima_para_crecer = 0.3
+consumo_agua_diario = 0.3
+consumo_nutrientes_diario = 0.06
+
+[sub_resource type="Resource" id="etapa_floracion"]
+script = ExtResource("2_etapa")
+id = &"floracion"
+nombre = "Floración"
+duracion_dias = 2
+textura = ExtResource("t_floracion")
+agua_minima_para_crecer = 0.3
+consumo_agua_diario = 0.3
+consumo_nutrientes_diario = 0.08
+
+[sub_resource type="Resource" id="etapa_fructificacion"]
+script = ExtResource("2_etapa")
+id = &"fructificacion"
+nombre = "Fructificación"
+duracion_dias = 2
+textura = ExtResource("t_fructificacion")
+agua_minima_para_crecer = 0.3
+consumo_agua_diario = 0.3
+consumo_nutrientes_diario = 0.08
+
+[sub_resource type="Resource" id="etapa_maduracion"]
+script = ExtResource("2_etapa")
+id = &"maduracion"
+nombre = "Maduración"
+duracion_dias = 1
+textura = ExtResource("t_maduracion")
+agua_minima_para_crecer = 0.2
+consumo_agua_diario = 0.2
+consumo_nutrientes_diario = 0.04
+
+[sub_resource type="Resource" id="reglas_lulo"]
+script = ExtResource("3_reglas")
+salud_maxima = 10.0
+dano_por_dia_sin_agua = 2.0
+dano_por_dia_sin_nutrientes = 1.0
+umbral_nutrientes_bajos = 0.3
+recuperacion_diaria_bien_cuidada = 1.0
+umbral_marchita = 5.0
 
 [resource]
-script = ExtResource("1_datos")
+script = ExtResource("1_cultivo")
 id = "lulo"
 nombre = "Lulo"
-dias_por_etapa = Array[int]([1, 2, 3, 2, 2])
-item_cosecha = ExtResource("2_item_lulo")
-item_semilla = ExtResource("3_item_semilla")
+etapas = Array[ExtResource("2_etapa")]([SubResource("etapa_semilla"), SubResource("etapa_germinacion"), SubResource("etapa_plantula"), SubResource("etapa_crecimiento_vegetativo"), SubResource("etapa_floracion"), SubResource("etapa_fructificacion"), SubResource("etapa_maduracion")])
+indice_etapa_tras_cosecha = 5
+reglas_salud = SubResource("reglas_lulo")
+textura_marchita = ExtResource("t_marchito")
+textura_muerta = ExtResource("t_muerto")
+item_cosecha = ExtResource("4_item_lulo")
+item_semilla = ExtResource("5_item_semilla")
 rendimiento = 3
-etapa_tras_cosecha = 6

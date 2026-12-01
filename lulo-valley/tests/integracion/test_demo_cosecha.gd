@@ -39,6 +39,6 @@ func test_la_demo_completa_cosecha_siembra_y_vuelve_a_cosechar() -> void:
 	assert_eq(inventario.cantidad_de(LULO.item_semilla), 9, "una semilla sembrada")
 	var campo := demo.get_node("CampoCultivo") as CampoCultivo
 	var cosechada := campo.get_child(0) as ParcelaVista
-	assert_eq(cosechada.parcela.etapa, Parcela.Etapa.FRUCTIFICACION)
+	assert_eq(cosechada.parcela.planta.indice_etapa, LULO.indice_etapa_tras_cosecha)
 	var sembrada := campo.get_child(COLUMNAS_DEL_CAMPO) as ParcelaVista
 	assert_not_null(sembrada.parcela.cultivo)
