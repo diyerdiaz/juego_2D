@@ -13,7 +13,11 @@ var entrada_externa: Vector2 = Vector2.ZERO
 ## Mientras sea true el jugador no se desplaza (quien lo active debe soltarlo).
 var movimiento_bloqueado: bool = false
 
+var _entregado_a: Node2D = null
+var _control_previo: bool = true
+
 @onready var _zona: ZonaInteraccion = $ZonaInteraccion
+@onready var _colision: CollisionShape2D = $CollisionShape2D
 
 
 func _ready() -> void:
@@ -22,6 +26,8 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	if esta_entregado():
+		return
 	var entrada: Vector2 = _leer_entrada()
 	velocity = Vector2.ZERO if movimiento_bloqueado else entrada * velocidad
 	move_and_slide()
@@ -60,11 +66,11 @@ func configurar_selector(selector: SelectorHerramientas) -> void:
 
 
 func usar_herramienta() -> bool:
-	return not movimiento_bloqueado and _anunciar(_zona.usar_herramienta())
+	return not _no_puede_actuar() and _anunciar(_zona.usar_herramienta())
 
 
 func interactuar() -> bool:
-	return not movimiento_bloqueado and _anunciar(_zona.interactuar())
+	return not _no_puede_actuar() and _anunciar(_zona.interactuar())
 
 
 func seleccionar_herramienta(indice: int) -> void:
@@ -73,6 +79,38 @@ func seleccionar_herramienta(indice: int) -> void:
 
 func herramienta_actual() -> Herramienta:
 	return _zona.herramienta_actual()
+
+
+## Cede el control a otro nodo (una montura, un vehículo...): el jugador deja de leer
+## entrada, se oculta y no colisiona. Quien lo recibe es quien lo mueve.
+func entregar_control(a: Node2D) -> void:
+	if esta_entregado():
+		return
+	_entregado_a = a
+	_control_previo = control_manual
+	control_manual = false
+	entrada_externa = Vector2.ZERO
+	velocity = Vector2.ZERO
+	visible = false
+	_colision.disabled = true
+
+
+func recuperar_control(posicion: Vector2) -> void:
+	if not esta_entregado():
+		return
+	_entregado_a = null
+	control_manual = _control_previo
+	global_position = posicion
+	visible = true
+	_colision.disabled = false
+
+
+func esta_entregado() -> bool:
+	return _entregado_a != null
+
+
+func _no_puede_actuar() -> bool:
+	return movimiento_bloqueado or esta_entregado()
 
 
 func _anunciar(ejecutada: bool) -> bool:

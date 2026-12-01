@@ -149,7 +149,9 @@ func test_montado_no_se_usan_herramientas() -> void:
 	var vista := ESCENA_PARCELA.instantiate() as ParcelaVista
 	vista.position = Vector2(-72, 0)
 	add_child_autofree(vista)
-	_jugador.configurar_selector(FabricaSelectorHerramientas.crear(InventarioDePrueba.con_semillas()))
+	_jugador.configurar_selector(
+		FabricaSelectorHerramientas.crear(InventarioDePrueba.con_semillas())
+	)
 	_jugador.mirar_hacia(Vector2.LEFT)
 	_jugador.seleccionar_herramienta(0)
 	await wait_physics_frames(3)

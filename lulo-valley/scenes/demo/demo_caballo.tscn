@@ -1,0 +1,44 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/presentacion/demo/demo_caballo.gd" id="1_demo"]
+[ext_resource type="Texture2D" path="res://assets/sprites/pasto.png" id="2_pasto"]
+[ext_resource type="PackedScene" path="res://scenes/entidades/jugador.tscn" id="3_jugador"]
+[ext_resource type="PackedScene" path="res://scenes/entidades/caballo.tscn" id="4_caballo"]
+
+[node name="DemoCaballo" type="Node2D"]
+script = ExtResource("1_demo")
+
+[node name="Fondo" type="Sprite2D" parent="."]
+texture_repeat = 2
+position = Vector2(-1024, -768)
+texture = ExtResource("2_pasto")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 2048, 1536)
+
+[node name="Caballo" parent="." instance=ExtResource("4_caballo")]
+
+[node name="Jugador" parent="." instance=ExtResource("3_jugador")]
+position = Vector2(-110, 0)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+zoom = Vector2(4, 4)
+
+[node name="Narracion" type="CanvasLayer" parent="."]
+
+[node name="Texto" type="Label" parent="Narracion"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = -48.0
+offset_right = -8.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+text = "Narración"

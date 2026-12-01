@@ -1,0 +1,38 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/presentacion/objetos/caballo.gd" id="1_caballo"]
+[ext_resource type="Script" path="res://scripts/presentacion/objetos/zona_montura.gd" id="2_zona"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/caballo/caballo_frames.tres" id="3_frames"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_cuerpo"]
+size = Vector2(36, 12)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_zona"]
+size = Vector2(96, 64)
+
+[node name="Caballo" type="CharacterBody2D"]
+collision_layer = 8
+collision_mask = 1
+motion_mode = 1
+script = ExtResource("1_caballo")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("3_frames")
+animation = &"quieto_abajo"
+autoplay = "quieto_abajo"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 14)
+shape = SubResource("RectangleShape2D_cuerpo")
+
+[node name="ZonaMontura" type="Area2D" parent="." groups=["interactuables"]]
+collision_layer = 4
+collision_mask = 2
+script = ExtResource("2_zona")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ZonaMontura"]
+position = Vector2(0, 8)
+shape = SubResource("RectangleShape2D_zona")
+
+[node name="Temporizador" type="Timer" parent="."]
+wait_time = 3.0
