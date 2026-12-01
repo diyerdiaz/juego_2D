@@ -21,8 +21,10 @@ func test_la_demo_completa_lleva_la_primera_parcela_hasta_la_cosecha() -> void:
 	var demo := ESCENA.instantiate() as DemoAgricultura
 	demo.ritmo = 0.0
 	demo.salir_al_terminar = false
+	watch_signals(demo)
 	add_child_autofree(demo)
 	await wait_for_signal(demo.demo_terminada, 20.0)
+	assert_signal_emitted(demo, "demo_terminada")
 	var campo := demo.get_node("CampoCultivo") as CampoCultivo
 	var vista := campo.get_child(0) as ParcelaVista
 	assert_eq(vista.parcela.etapa, Parcela.Etapa.LISTA_PARA_COSECHA)

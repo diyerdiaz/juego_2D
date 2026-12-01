@@ -14,6 +14,7 @@ func before_each() -> void:
 	_jugador = ESCENA_JUGADOR.instantiate() as Jugador
 	_jugador.position = Vector2(-8, 16)
 	add_child_autofree(_jugador)
+	_jugador.configurar_selector(FabricaSelectorHerramientas.crear())
 	_jugador.mirar_hacia(Vector2.RIGHT)
 	await wait_physics_frames(3)
 
@@ -21,6 +22,7 @@ func before_each() -> void:
 func after_each() -> void:
 	Input.action_release("mover_derecha")
 	Input.action_release("mover_abajo")
+	Input.action_release("mover_izquierda")
 
 
 func test_configuracion_de_fisica() -> void:
@@ -91,3 +93,23 @@ func test_se_mueve_con_la_entrada_y_recuerda_la_direccion() -> void:
 	assert_eq(_jugador.direccion_mirada, Vector2.RIGHT)
 	await wait_physics_frames(2)
 	assert_eq(_jugador.direccion_mirada, Vector2.RIGHT, "recuerda la última dirección")
+
+
+func test_sin_selector_no_usa_herramienta() -> void:
+	var otro := ESCENA_JUGADOR.instantiate() as Jugador
+	otro.position = Vector2(-8, 16)
+	add_child_autofree(otro)
+	assert_false(otro.usar_herramienta())
+	assert_null(otro.herramienta_actual())
+
+
+func test_sin_control_manual_ignora_el_teclado_y_usa_la_entrada_externa() -> void:
+	_jugador.position = Vector2(-200, -200)
+	_jugador.control_manual = false
+	Input.action_press("mover_izquierda")
+	await wait_physics_frames(3)
+	assert_eq(_jugador.position, Vector2(-200, -200))
+	_jugador.entrada_externa = Vector2.RIGHT
+	await wait_physics_frames(3)
+	Input.action_release("mover_izquierda")
+	assert_gt(_jugador.position.x, -200.0)

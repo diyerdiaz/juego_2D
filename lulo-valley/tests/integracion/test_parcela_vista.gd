@@ -83,3 +83,15 @@ func test_el_dia_avanza_solo_en_parcelas_regadas() -> void:
 	_vista.recibir_herramienta(Regadera.new())
 	BusEventos.dia_cambiado.emit()
 	assert_eq(_vista.parcela.etapa, Parcela.Etapa.GERMINACION)
+
+
+func test_fuera_del_arbol_ya_no_avanza_con_el_dia() -> void:
+	_lista_para_regar()
+	_vista.recibir_herramienta(BolsaSemillas.new(LULO))
+	_vista.recibir_herramienta(Regadera.new())
+	remove_child(_vista)
+	BusEventos.dia_cambiado.emit()
+	assert_eq(_vista.parcela.etapa, Parcela.Etapa.SEMBRADA)
+	add_child(_vista)
+	BusEventos.dia_cambiado.emit()
+	assert_eq(_vista.parcela.etapa, Parcela.Etapa.GERMINACION)

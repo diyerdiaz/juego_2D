@@ -45,3 +45,17 @@ func test_seleccionar_la_misma_no_emite() -> void:
 	watch_signals(_selector)
 	_selector.seleccionar(0)
 	assert_signal_not_emitted(_selector, "herramienta_cambiada")
+
+
+func test_cantidad_es_el_numero_de_herramientas() -> void:
+	assert_eq(_selector.cantidad(), 3)
+
+
+func test_la_fabrica_crea_azada_semillas_y_regadera() -> void:
+	var selector := FabricaSelectorHerramientas.crear()
+	assert_eq(selector.cantidad(), 3)
+	assert_eq(selector.actual().nombre, "Azada")
+	selector.seleccionar(1)
+	assert_string_contains(selector.actual().nombre, "lulo")
+	selector.seleccionar(2)
+	assert_eq(selector.actual().nombre, "Regadera")
