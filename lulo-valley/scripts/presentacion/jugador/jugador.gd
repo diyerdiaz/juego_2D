@@ -3,12 +3,15 @@ extends CharacterBody2D
 ## Movimiento y orientación. El uso de herramientas lo delega a ZonaInteraccion.
 
 signal herramienta_cambiada(herramienta: Herramienta)
+signal herramienta_usada(direccion: Vector2)
 
 @export var velocidad: float = 120.0
 
 var direccion_mirada: Vector2 = Vector2.DOWN
 var control_manual: bool = true
 var entrada_externa: Vector2 = Vector2.ZERO
+## Mientras sea true el jugador no se desplaza (quien lo active debe soltarlo).
+var movimiento_bloqueado: bool = false
 
 @onready var _zona: ZonaInteraccion = $ZonaInteraccion
 
@@ -20,9 +23,9 @@ func _ready() -> void:
 
 func _physics_process(_delta: float) -> void:
 	var entrada: Vector2 = _leer_entrada()
-	velocity = entrada * velocidad
+	velocity = Vector2.ZERO if movimiento_bloqueado else entrada * velocidad
 	move_and_slide()
-	if entrada != Vector2.ZERO:
+	if entrada != Vector2.ZERO and not movimiento_bloqueado:
 		mirar_hacia(_eje_dominante(entrada))
 
 
@@ -57,11 +60,11 @@ func configurar_selector(selector: SelectorHerramientas) -> void:
 
 
 func usar_herramienta() -> bool:
-	return _zona.usar_herramienta()
+	return _anunciar(_zona.usar_herramienta())
 
 
 func interactuar() -> bool:
-	return _zona.interactuar()
+	return _anunciar(_zona.interactuar())
 
 
 func seleccionar_herramienta(indice: int) -> void:
@@ -70,6 +73,12 @@ func seleccionar_herramienta(indice: int) -> void:
 
 func herramienta_actual() -> Herramienta:
 	return _zona.herramienta_actual()
+
+
+func _anunciar(ejecutada: bool) -> bool:
+	if ejecutada:
+		herramienta_usada.emit(direccion_mirada)
+	return ejecutada
 
 
 func _seleccionar_por_tecla(evento: InputEvent) -> void:

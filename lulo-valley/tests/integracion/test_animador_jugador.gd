@@ -37,7 +37,7 @@ func test_moverse_reproduce_caminar_en_cada_direccion() -> void:
 	for direccion: Vector2 in casos:
 		_jugador.entrada_externa = direccion
 		await wait_physics_frames(3)
-		assert_eq(_sprite.animation, casos[direccion])
+		assert_eq(_sprite.animation, casos[direccion] as StringName)
 
 
 func test_al_detenerse_vuelve_a_quieto_en_la_misma_direccion() -> void:
@@ -50,7 +50,7 @@ func test_al_detenerse_vuelve_a_quieto_en_la_misma_direccion() -> void:
 
 func test_herramienta_usada_reproduce_usar_y_bloquea_el_movimiento() -> void:
 	_jugador.mirar_hacia(Vector2.UP)
-	_jugador.herramienta_usada.emit()
+	_jugador.herramienta_usada.emit(_jugador.direccion_mirada)
 	assert_eq(_sprite.animation, &"usar_arriba")
 	assert_true(_jugador.movimiento_bloqueado)
 	_jugador.entrada_externa = Vector2.RIGHT
@@ -61,7 +61,7 @@ func test_herramienta_usada_reproduce_usar_y_bloquea_el_movimiento() -> void:
 
 func test_al_terminar_usar_vuelve_a_quieto_y_libera_el_movimiento() -> void:
 	_jugador.mirar_hacia(Vector2.RIGHT)
-	_jugador.herramienta_usada.emit()
+	_jugador.herramienta_usada.emit(_jugador.direccion_mirada)
 	await wait_for_signal(_sprite.animation_finished, 2.0)
 	await wait_physics_frames(2)
 	assert_eq(_sprite.animation, &"quieto_derecha")
@@ -69,7 +69,7 @@ func test_al_terminar_usar_vuelve_a_quieto_y_libera_el_movimiento() -> void:
 
 
 func test_al_terminar_usar_con_entrada_vuelve_a_caminar() -> void:
-	_jugador.herramienta_usada.emit()
+	_jugador.herramienta_usada.emit(_jugador.direccion_mirada)
 	_jugador.entrada_externa = Vector2.DOWN
 	await wait_for_signal(_sprite.animation_finished, 2.0)
 	await wait_physics_frames(3)

@@ -15,7 +15,7 @@ func test_existen_todas_las_animaciones_con_sus_cuadros() -> void:
 		for dir in DIRECCIONES:
 			var nombre := StringName("%s_%s" % [anim, dir])
 			assert_true(FRAMES.has_animation(nombre), "falta %s" % nombre)
-			assert_eq(FRAMES.get_frame_count(nombre), CUADROS[anim], str(nombre))
+			assert_eq(FRAMES.get_frame_count(nombre), CUADROS[anim] as int, str(nombre))
 
 
 func test_quieto_y_caminar_hacen_bucle_y_usar_no() -> void:
