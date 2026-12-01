@@ -90,6 +90,38 @@ func test_usar_una_herramienta_sobre_una_parcela_emite_la_senal() -> void:
 	assert_eq(_sprite.animation, &"usar_abajo")
 
 
+func test_sin_animacion_de_usar_no_se_bloquea_el_movimiento() -> void:
+	var frames := _sprite.sprite_frames.duplicate() as SpriteFrames
+	frames.remove_animation(&"usar_abajo")
+	_sprite.sprite_frames = frames
+	_jugador.herramienta_usada.emit(Vector2.DOWN)
+	assert_false(_jugador.movimiento_bloqueado)
+
+
+func test_mientras_esta_bloqueado_no_se_puede_repetir_la_accion() -> void:
+	var vista := ESCENA_PARCELA.instantiate() as ParcelaVista
+	vista.position = Vector2(0, 24)
+	add_child_autofree(vista)
+	_jugador.configurar_selector(
+		FabricaSelectorHerramientas.crear(InventarioDePrueba.con_semillas())
+	)
+	await wait_physics_frames(3)
+	assert_true(_jugador.usar_herramienta())
+	assert_true(_jugador.movimiento_bloqueado)
+	assert_false(_jugador.usar_herramienta())
+	assert_false(_jugador.interactuar())
+
+
+func test_dos_usos_seguidos_terminan_liberando_el_movimiento() -> void:
+	_jugador.herramienta_usada.emit(Vector2.DOWN)
+	_jugador.herramienta_usada.emit(Vector2.DOWN)
+	assert_true(_jugador.movimiento_bloqueado)
+	await wait_until(func() -> bool: return not _jugador.movimiento_bloqueado, 2.0)
+	await wait_physics_frames(2)
+	assert_false(_jugador.movimiento_bloqueado)
+	assert_eq(_sprite.animation, &"quieto_abajo")
+
+
 func test_sin_objetivo_no_se_emite_herramienta_usada() -> void:
 	watch_signals(_jugador)
 	_jugador.usar_herramienta()
