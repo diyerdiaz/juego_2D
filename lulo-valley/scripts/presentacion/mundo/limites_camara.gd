@@ -9,6 +9,9 @@ const SIN_LIMITE: int = 10000000
 @export var camara: Camera2D
 @export var limites: Rect2i
 
+var _dentro: bool = false
+var _inicializado: bool = false
+
 
 func _ready() -> void:
 	_actualizar()
@@ -20,6 +23,10 @@ func _process(_delta: float) -> void:
 
 func _actualizar() -> void:
 	var dentro: bool = limites.has_point(Vector2i(jugador.global_position))
+	if _inicializado and dentro == _dentro:
+		return
+	_inicializado = true
+	_dentro = dentro
 	var activos: Rect2i = limites if dentro else _sin_limites()
 	camara.limit_left = activos.position.x
 	camara.limit_top = activos.position.y

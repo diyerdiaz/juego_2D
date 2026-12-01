@@ -20,6 +20,9 @@ var colocaciones: Array[ColocacionBosque] = []
 
 
 func _ready() -> void:
+	assert(escena_arbol != null, "Bosque necesita escena_arbol")
+	assert(escena_arbusto != null, "Bosque necesita escena_arbusto")
+	assert(escena_roca != null, "Bosque necesita escena_roca")
 	y_sort_enabled = true
 	colocaciones = _crear_plano().generar()
 	for colocacion: ColocacionBosque in colocaciones:

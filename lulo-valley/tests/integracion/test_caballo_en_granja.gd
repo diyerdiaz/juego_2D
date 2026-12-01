@@ -3,7 +3,8 @@ extends GutTest
 const ESCENA: PackedScene = preload("res://scenes/mundo/granja.tscn")
 const CAPA_MUROS: int = 1
 const FRAMES_GALOPE: int = 240
-const FRAMES_TRAMO: int = 40
+const ESPERA_ANIMACION: float = 2.0
+const TOPE_CUADROS: int = 600
 const MARGEN_FUERA_DE_CERCA: float = 64.0
 
 
@@ -45,6 +46,15 @@ func _montar(granja: Node2D) -> Caballo:
 func _galopar(caballo: Caballo, direccion: Vector2, cuadros: int) -> void:
 	caballo.entrada_externa = direccion
 	await wait_physics_frames(cuadros)
+	caballo.entrada_externa = Vector2.ZERO
+
+
+func _galopar_hasta_x(caballo: Caballo, x: float) -> void:
+	caballo.entrada_externa = Vector2.RIGHT
+	for _i in TOPE_CUADROS:
+		if caballo.global_position.x >= x:
+			break
+		await wait_physics_frames(1)
 	caballo.entrada_externa = Vector2.ZERO
 
 
@@ -99,15 +109,15 @@ func test_montado_sale_por_el_porton_y_galopa_por_el_sendero_sin_atascarse() -> 
 	var caballo: Caballo = await _montar(granja)
 	var cerramiento := granja.get_node("Cerramiento") as Cerramiento
 	var este: float = MedidasMundo.a_pixeles(cerramiento.area).end.x
-	await _galopar(caballo, Vector2.RIGHT, FRAMES_GALOPE / 2)
-	assert_gt(caballo.global_position.x, este + MARGEN_FUERA_DE_CERCA, "salió por el portón")
+	await _galopar_hasta_x(caballo, este + MARGEN_FUERA_DE_CERCA)
+	assert_gt(caballo.global_position.x, este + MARGEN_FUERA_DE_CERCA - 1.0, "salió por el portón")
 	var sendero := granja.get_node("Sendero") as Sendero
 	var columna: float = (sendero.tramos.back() as Rect2i).get_center().x * 32.0
-	await _galopar(caballo, Vector2.RIGHT, FRAMES_TRAMO)
+	await _galopar_hasta_x(caballo, columna)
 	var y_antes: float = caballo.global_position.y
 	await _galopar(caballo, Vector2.UP, FRAMES_GALOPE / 2)
 	assert_lt(caballo.global_position.y, y_antes - 128.0, "sube por el sendero hacia el bosque")
-	assert_gt(caballo.global_position.x, columna - 64.0)
+	assert_almost_eq(caballo.global_position.x, columna, 24.0, "sigue en el sendero")
 
 
 func test_al_desmontar_el_jugador_recupera_el_control() -> void:
@@ -119,6 +129,7 @@ func test_al_desmontar_el_jugador_recupera_el_control() -> void:
 	assert_false(jugador.esta_entregado())
 	assert_true(jugador.visible)
 	assert_false(caballo.tiene_jinete())
+	await wait_until(func() -> bool: return not jugador.movimiento_bloqueado, ESPERA_ANIMACION)
 	jugador.entrada_externa = Vector2.LEFT
 	var antes: float = jugador.global_position.x
 	await wait_physics_frames(10)

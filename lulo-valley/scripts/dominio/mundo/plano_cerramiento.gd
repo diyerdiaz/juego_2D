@@ -27,11 +27,19 @@ func tramos() -> Array[TramoCerca]:
 
 
 ## El índice se cuenta sin esquinas, desde la izquierda (lados horizontales) o desde arriba.
+## Si el portón no cabe en el lado se recorta para no pisar esquinas ni salirse.
 func baldosas_porton() -> Array[Vector2i]:
 	var baldosas: Array[Vector2i] = []
-	for paso in ancho_porton:
-		baldosas.append(_baldosa_del_lado(inicio_porton + paso + 1))
+	var ancho: int = clampi(ancho_porton, 0, _baldosas_sin_esquinas())
+	var inicio: int = clampi(inicio_porton, 0, _baldosas_sin_esquinas() - ancho)
+	for paso in ancho:
+		baldosas.append(_baldosa_del_lado(inicio + paso + 1))
 	return baldosas
+
+
+func _baldosas_sin_esquinas() -> int:
+	var horizontal: bool = lado_porton in [Lado.ARRIBA, Lado.ABAJO]
+	return maxi((area.size.x if horizontal else area.size.y) - 2, 0)
 
 
 func _baldosa_del_lado(indice: int) -> Vector2i:

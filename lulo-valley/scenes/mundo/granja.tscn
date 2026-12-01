@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://scripts/presentacion/mundo/enlace_jugador_hud.gd" id="9_enlace"]
 [ext_resource type="Texture2D" path="res://assets/sprites/pasto.png" id="2_pasto"]
@@ -20,6 +20,7 @@
 [ext_resource type="PackedScene" path="res://scenes/objetos/arbol.tscn" id="22_arbol"]
 [ext_resource type="PackedScene" path="res://scenes/objetos/arbusto.tscn" id="23_arbusto"]
 [ext_resource type="PackedScene" path="res://scenes/objetos/roca.tscn" id="24_roca"]
+[ext_resource type="PackedScene" path="res://scenes/entidades/caballo.tscn" id="26_caballo"]
 [ext_resource type="Script" path="res://scripts/presentacion/mundo/limites_camara.gd" id="25_limites"]
 
 [node name="Granja" type="Node2D"]
@@ -74,6 +75,10 @@ sendero = NodePath("../Sendero")
 escena_arbol = ExtResource("22_arbol")
 escena_arbusto = ExtResource("23_arbusto")
 escena_roca = ExtResource("24_roca")
+
+[node name="Caballo" parent="." instance=ExtResource("26_caballo")]
+position = Vector2(130, -50)
+vagar = false
 
 [node name="Jugador" parent="." instance=ExtResource("4_jugador")]
 position = Vector2(-48, 16)
