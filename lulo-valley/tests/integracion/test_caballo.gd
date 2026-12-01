@@ -173,3 +173,51 @@ func test_pulsar_interactuar_montado_desmonta() -> void:
 	evento.pressed = true
 	_caballo._unhandled_input(evento)
 	assert_false(_caballo.tiene_jinete())
+
+
+func _crear_muro(posicion: Vector2, tamano: Vector2) -> void:
+	var muro := StaticBody2D.new()
+	muro.collision_layer = 1
+	var forma := CollisionShape2D.new()
+	var caja := RectangleShape2D.new()
+	caja.size = tamano
+	forma.shape = caja
+	muro.add_child(forma)
+	muro.position = posicion
+	add_child_autofree(muro)
+
+
+func test_si_el_jugador_recupera_el_control_por_fuera_el_caballo_lo_suelta() -> void:
+	await _montar()
+	_jugador.recuperar_control(Vector2(100, 0))
+	assert_false(_caballo.tiene_jinete())
+	_caballo.entrada_externa = Vector2.RIGHT
+	await wait_physics_frames(10)
+	assert_eq(_jugador.global_position, Vector2(100, 0))
+	assert_ne(_jugador.global_position, _caballo.global_position)
+
+
+func test_desmontar_sin_ningun_hueco_conserva_al_jinete() -> void:
+	await _montar()
+	_crear_muro(Vector2.ZERO, Vector2(400, 400))
+	await wait_physics_frames(2)
+	assert_false(_caballo.desmontar())
+	assert_true(_caballo.tiene_jinete())
+	assert_true(_jugador.esta_entregado())
+
+
+func test_desmontar_usa_otra_direccion_o_mas_lejos_si_lo_cercano_esta_ocupado() -> void:
+	await _montar()
+	_crear_muro(Vector2(0, 0), Vector2(70, 70))
+	await wait_physics_frames(2)
+	assert_true(_caballo.desmontar())
+	assert_gt(_jugador.global_position.distance_to(_caballo.global_position), 34.0)
+
+
+func test_montado_no_atraviesa_un_muro() -> void:
+	_crear_muro(Vector2(60, 0), Vector2(16, 200))
+	await wait_physics_frames(2)
+	await _montar()
+	_caballo.entrada_externa = Vector2.RIGHT
+	await wait_physics_frames(40)
+	assert_lt(_caballo.global_position.x, 40.0)
