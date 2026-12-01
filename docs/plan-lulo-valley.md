@@ -19,7 +19,7 @@ Especificación base: `docs/guia-artnati.md` (guía juegos.artnati.org). Si este
 | Originalidad | Usamos mecánicas genéricas del género. **No se copian** nombres, interfaz, sistemas exclusivos, arte ni música de ningún juego concreto. La identidad propia sale del lulo, del clima andino y de la cultura colombiana. |
 
 ### Qué tiene de especial este género (y qué condiciona la arquitectura)
-1. **Estado persistente por baldosa.** Cada parcela recuerda si está labrada, regada o sembrada y en qué etapa va el cultivo. Puede haber miles de parcelas, así que **no se crea un nodo por parcela**: se usa un diccionario `Vector2i → EstadoParcela` y se pinta en un `TileMapLayer`.
+1. **Estado persistente por parcela.** Cada parcela recuerda si está labrada, regada o sembrada y en qué etapa va el cultivo. **Decisión (2026-12-01, a petición del usuario):** cada parcela es su propia escena (`parcela.tscn`, Area2D) y contiene su objeto de dominio `Parcela`, que administra su estado. Es válido para campos de cientos de parcelas. Si se necesitan miles (riesgo R3), se migra a un diccionario `Vector2i → Parcela` + `TileMapLayer`, sin tocar el dominio.
 2. **El tiempo manda.** El cultivo crece por días de juego, no por fotogramas. El crecimiento se calcula **una vez al cambiar de día** (por evento) y no en cada fotograma.
 3. **Economía y datos.** Precios, tiempos de crecimiento y rendimientos se definen como **datos** (archivos `.tres`), no dentro del código. Así se equilibra el juego sin programar.
 4. **Guardado robusto.** Una partida de granja dura horas: el guardado debe tener versión y validarse.
