@@ -12,7 +12,7 @@ Contexto fijo para cualquier asistente de IA. Léelo antes de escribir código. 
 - `move_and_slide(velocity)` con argumento: usar `velocity = ...` y `move_and_slide()` sin argumentos.
 - `yield` (usar `await`), `connect("senal", obj, "metodo")` (usar `senal.connect(callable)`), `NetworkedMultiplayerENet`.
 - `get_node("/root/...")`: se comunica con señales y con los autoloads declarados.
-- Nodos por parcela de cultivo: el estado vive en un `Dictionary[Vector2i, EstadoParcela]` y se pinta en un `TileMapLayer`.
+- Lógica de cultivo en el jugador: cada parcela es su propia escena (`parcela.tscn`) con su `Parcela` de dominio, y el jugador solo llama a `recibir_herramienta()`.
 
 ## Convenciones
 - Archivos y carpetas en `snake_case` minúsculas (Linux distingue mayúsculas). Un archivo por clase.
