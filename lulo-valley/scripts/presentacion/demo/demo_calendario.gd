@@ -19,12 +19,15 @@ const FRAMES_DE_AJUSTE: int = 3
 func _ready() -> void:
 	super()
 	_reloj.multiplicador = multiplicador_reloj
+	_reloj.process_mode = Node.PROCESS_MODE_DISABLED
 
 
 func _ejecutar() -> void:
 	var vista := _campo.get_child(0) as ParcelaVista
 	_dejar_sembrada_y_regada(vista.parcela)
+	_reloj.process_mode = Node.PROCESS_MODE_INHERIT
 	await _narrar("1. Amanece: el reloj corre (acelerado solo en la demo)", 1.2)
+	_reloj.process_mode = Node.PROCESS_MODE_DISABLED
 	await _ir_a(PUNTO_PUERTA)
 	await _interactuar("2. E en la puerta: entra a la casa")
 	await _ir_a(_interior.position + PUNTO_CAMA)
@@ -50,8 +53,8 @@ func _dejar_sembrada_y_regada(parcela: Parcela) -> void:
 func _interactuar(mensaje: String) -> void:
 	await _narrar(mensaje, 0.5)
 	await _esperar_frames_de_fisica()
-	_jugador.interactuar()
-	await _transicion.transicion_terminada
+	if _jugador.interactuar():
+		await _transicion.transicion_terminada
 	await _esperar(0.4)
 
 

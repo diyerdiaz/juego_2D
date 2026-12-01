@@ -44,6 +44,7 @@ func dormir() -> void:
 	dia_terminado.emit(dia_que_termina)
 
 
+@warning_ignore("integer_division")
 func temporada() -> Temporada:
 	var indice: int = ((dia - 1) / DIAS_POR_TEMPORADA) % Temporada.size()
 	return indice as Temporada
@@ -53,6 +54,7 @@ func nombre_temporada() -> String:
 	return NOMBRES_TEMPORADA[temporada()]
 
 
+@warning_ignore("integer_division")
 func texto_hora() -> String:
 	var horas: int = (minutos_del_dia / MINUTOS_POR_HORA) % HORAS_POR_DIA
 	return "%02d:%02d" % [horas, minutos_del_dia % MINUTOS_POR_HORA]
