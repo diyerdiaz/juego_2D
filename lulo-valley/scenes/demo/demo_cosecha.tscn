@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/demo/demo_agricultura.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/presentacion/demo/demo_cosecha.gd" id="2_demo"]
+
+[node name="DemoCosecha" instance=ExtResource("1_base")]
+script = ExtResource("2_demo")
+
+[node name="Camera2D" parent="." index="3"]
+position = Vector2(96, 48)

@@ -15,7 +15,7 @@ const PLANTAS: Dictionary[int, Texture2D] = {
 }
 
 const ESCENA_TEXTO: PackedScene = preload("res://scenes/ui/texto_flotante.tscn")
-const DESPLAZAMIENTO_TEXTO: Vector2 = Vector2(0, -20)
+const DESPLAZAMIENTO_TEXTO: Vector2 = Vector2(0, -12)
 
 var parcela: Parcela = Parcela.new()
 
