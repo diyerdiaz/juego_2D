@@ -8,6 +8,6 @@ extends Node
 
 
 func _ready() -> void:
-	jugador.configurar_selector(FabricaSelectorHerramientas.crear())
+	jugador.configurar_selector(FabricaSelectorHerramientas.crear(EstadoJuego.inventario))
 	jugador.herramienta_cambiada.connect(hud.mostrar_herramienta)
 	hud.mostrar_herramienta(jugador.herramienta_actual())

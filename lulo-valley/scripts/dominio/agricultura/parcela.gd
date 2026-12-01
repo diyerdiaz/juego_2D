@@ -3,6 +3,7 @@ extends RefCounted
 ## Estado y reglas de una parcela de cultivo. No conoce nodos ni al jugador.
 
 signal cambiada
+signal cosechada(cultivo: DatosCultivo, cantidad: int)
 
 enum Etapa {
 	SIN_PREPARAR,
@@ -56,10 +57,12 @@ func puede_cosechar() -> bool:
 func cosechar() -> int:
 	if not puede_cosechar():
 		return 0
+	var cantidad: int = cultivo.rendimiento
 	etapa = cultivo.etapa_tras_cosecha
 	dias_en_etapa = 0
 	cambiada.emit()
-	return cultivo.rendimiento
+	cosechada.emit(cultivo, cantidad)
+	return cantidad
 
 
 func avanzar_dia() -> void:

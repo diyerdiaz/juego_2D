@@ -79,3 +79,17 @@ func test_sin_riego_no_vuelve_a_dar_fruto() -> void:
 	for i in 10:
 		p.avanzar_dia()
 	assert_eq(p.etapa, Parcela.Etapa.FRUCTIFICACION)
+
+
+func test_cosechar_emite_cosechada_con_el_cultivo_y_la_cantidad() -> void:
+	var p := _madura()
+	watch_signals(p)
+	p.cosechar()
+	assert_signal_emitted_with_parameters(p, "cosechada", [_lulo, 3])
+
+
+func test_cosechar_sin_madurar_no_emite_cosechada() -> void:
+	var p := Parcela.new()
+	watch_signals(p)
+	p.cosechar()
+	assert_signal_not_emitted(p, "cosechada")

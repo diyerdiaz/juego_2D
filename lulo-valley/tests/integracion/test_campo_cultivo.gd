@@ -55,7 +55,7 @@ func test_el_dia_cambiado_avanza_las_parcelas_regadas() -> void:
 	var vistas := _parcelas(campo)
 	for vista in vistas:
 		vista.recibir_herramienta(Azada.new())
-		vista.recibir_herramienta(BolsaSemillas.new(lulo))
+		vista.recibir_herramienta(BolsaSemillas.new(lulo, InventarioDePrueba.con_semillas()))
 	vistas[0].recibir_herramienta(Regadera.new())
 	BusEventos.dia_cambiado.emit()
 	assert_eq(vistas[0].parcela.etapa, Parcela.Etapa.GERMINACION)

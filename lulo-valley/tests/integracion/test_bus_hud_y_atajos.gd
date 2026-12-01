@@ -9,7 +9,9 @@ func test_bus_eventos_declara_dia_cambiado() -> void:
 
 
 func test_las_acciones_de_entrada_existen() -> void:
-	for accion: String in ["herramienta_1", "herramienta_2", "herramienta_3", "debug_avanzar_dia"]:
+	for accion: String in [
+		"herramienta_1", "herramienta_2", "herramienta_3", "herramienta_4", "debug_avanzar_dia"
+	]:
 		assert_true(InputMap.has_action(accion), accion)
 
 
@@ -31,3 +33,26 @@ func test_f2_emite_dia_cambiado_en_debug() -> void:
 	Input.parse_input_event(evento)
 	await wait_process_frames(2)
 	assert_signal_emitted(BusEventos, "dia_cambiado")
+
+
+func test_hud_muestra_el_icono_de_la_herramienta_activa() -> void:
+	var hud := ESCENA_HUD.instantiate() as Hud
+	add_child_autofree(hud)
+	hud.mostrar_herramienta(Canasta.new(Inventario.new()))
+	var icono := hud.get_node("%IconoHerramienta") as TextureRect
+	assert_not_null(icono.texture)
+	assert_eq(icono.texture, Canasta.new(Inventario.new()).icono)
+
+
+func test_hud_muestra_los_contadores_de_semillas_y_lulos() -> void:
+	var lulo := load("res://datos/cultivos/lulo.tres") as DatosCultivo
+	var inventario := InventarioDePrueba.con_semillas()
+	var hud := ESCENA_HUD.instantiate() as Hud
+	add_child_autofree(hud)
+	hud.configurar_contadores(inventario, lulo.item_semilla, lulo.item_cosecha)
+	assert_eq((hud.get_node("%CantidadSemillas") as Label).text, "10")
+	assert_eq((hud.get_node("%CantidadLulos") as Label).text, "0")
+	inventario.agregar(lulo.item_cosecha, 3)
+	inventario.quitar(lulo.item_semilla, 1)
+	assert_eq((hud.get_node("%CantidadSemillas") as Label).text, "9")
+	assert_eq((hud.get_node("%CantidadLulos") as Label).text, "3")

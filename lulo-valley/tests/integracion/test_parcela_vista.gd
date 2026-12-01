@@ -67,7 +67,7 @@ func test_recibir_herramienta_invalida_devuelve_false() -> void:
 
 func test_la_planta_cambia_de_sprite_segun_la_etapa() -> void:
 	_lista_para_regar()
-	_vista.recibir_herramienta(BolsaSemillas.new(LULO))
+	_vista.recibir_herramienta(BolsaSemillas.new(LULO, InventarioDePrueba.con_semillas()))
 	assert_true(_planta.visible)
 	var textura_semilla: Texture2D = _planta.texture
 	_vista.recibir_herramienta(Regadera.new())
@@ -77,7 +77,7 @@ func test_la_planta_cambia_de_sprite_segun_la_etapa() -> void:
 
 func test_el_dia_avanza_solo_en_parcelas_regadas() -> void:
 	_lista_para_regar()
-	_vista.recibir_herramienta(BolsaSemillas.new(LULO))
+	_vista.recibir_herramienta(BolsaSemillas.new(LULO, InventarioDePrueba.con_semillas()))
 	BusEventos.dia_cambiado.emit()
 	assert_eq(_vista.parcela.etapa, Parcela.Etapa.SEMBRADA)
 	_vista.recibir_herramienta(Regadera.new())
@@ -87,7 +87,7 @@ func test_el_dia_avanza_solo_en_parcelas_regadas() -> void:
 
 func test_fuera_del_arbol_ya_no_avanza_con_el_dia() -> void:
 	_lista_para_regar()
-	_vista.recibir_herramienta(BolsaSemillas.new(LULO))
+	_vista.recibir_herramienta(BolsaSemillas.new(LULO, InventarioDePrueba.con_semillas()))
 	_vista.recibir_herramienta(Regadera.new())
 	remove_child(_vista)
 	BusEventos.dia_cambiado.emit()
@@ -95,3 +95,38 @@ func test_fuera_del_arbol_ya_no_avanza_con_el_dia() -> void:
 	add_child(_vista)
 	BusEventos.dia_cambiado.emit()
 	assert_eq(_vista.parcela.etapa, Parcela.Etapa.GERMINACION)
+
+
+func _textos_flotantes() -> Array[TextoFlotante]:
+	var textos: Array[TextoFlotante] = []
+	for hijo in _vista.get_children():
+		if hijo is TextoFlotante:
+			textos.append(hijo as TextoFlotante)
+	return textos
+
+
+func _madurar() -> void:
+	_vista.parcela.etapa = Parcela.Etapa.LISTA_PARA_COSECHA
+	_vista.parcela.cultivo = LULO
+
+
+func test_al_cosechar_aparece_el_texto_flotante_sobre_la_parcela() -> void:
+	_madurar()
+	assert_true(_vista.recibir_herramienta(Canasta.new(InventarioDePrueba.con_semillas())))
+	var textos := _textos_flotantes()
+	assert_eq(textos.size(), 1)
+	assert_eq(textos[0].texto(), "+3 lulo")
+
+
+func test_sin_cosecha_no_hay_texto_flotante() -> void:
+	_madurar()
+	var lleno := Inventario.new(1)
+	lleno.agregar(LULO.item_semilla, 1)
+	_vista.recibir_herramienta(Canasta.new(lleno))
+	assert_eq(_textos_flotantes().size(), 0)
+
+
+func test_la_planta_cosechada_muestra_el_sprite_de_fructificacion() -> void:
+	_madurar()
+	_vista.recibir_herramienta(Canasta.new(InventarioDePrueba.con_semillas()))
+	assert_eq(_planta.texture, load("res://assets/sprites/lulo_fructificacion.png"))

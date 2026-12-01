@@ -5,6 +5,7 @@ const ESCENA_PARCELA: PackedScene = preload("res://scenes/agricultura/parcela.ts
 
 var _jugador: Jugador
 var _vista: ParcelaVista
+var _inventario: Inventario
 
 
 func before_each() -> void:
@@ -14,7 +15,8 @@ func before_each() -> void:
 	_jugador = ESCENA_JUGADOR.instantiate() as Jugador
 	_jugador.position = Vector2(-8, 16)
 	add_child_autofree(_jugador)
-	_jugador.configurar_selector(FabricaSelectorHerramientas.crear())
+	_inventario = InventarioDePrueba.con_semillas()
+	_jugador.configurar_selector(FabricaSelectorHerramientas.crear(_inventario))
 	_jugador.mirar_hacia(Vector2.RIGHT)
 	await wait_physics_frames(3)
 
@@ -59,6 +61,32 @@ func test_prepara_siembra_y_riega_con_usar_herramienta() -> void:
 	_jugador.seleccionar_herramienta(2)
 	assert_true(_jugador.usar_herramienta())
 	assert_true(_vista.parcela.humeda)
+
+
+func test_siembra_descuenta_una_semilla_del_inventario() -> void:
+	_jugador.seleccionar_herramienta(0)
+	_jugador.usar_herramienta()
+	_jugador.seleccionar_herramienta(1)
+	_jugador.usar_herramienta()
+	assert_eq(_inventario.cantidad_de(_vista.parcela.cultivo.item_semilla), 9)
+
+
+func test_el_jugador_cosecha_una_parcela_madura_y_el_inventario_aumenta() -> void:
+	_vista.parcela.etapa = Parcela.Etapa.LISTA_PARA_COSECHA
+	_vista.parcela.cultivo = InventarioDePrueba.LULO
+	_jugador.seleccionar_herramienta(3)
+	assert_true(_jugador.usar_herramienta())
+	assert_eq(_inventario.cantidad_de(InventarioDePrueba.LULO.item_cosecha), 3)
+	assert_eq(_vista.parcela.etapa, Parcela.Etapa.FRUCTIFICACION)
+
+
+func test_la_tecla_4_selecciona_la_canasta() -> void:
+	var evento := InputEventAction.new()
+	evento.action = "herramienta_4"
+	evento.pressed = true
+	Input.parse_input_event(evento)
+	await wait_physics_frames(2)
+	assert_eq(_jugador.herramienta_actual().nombre, "Canasta")
 
 
 func test_usar_herramienta_sin_parcela_enfrente_devuelve_false() -> void:

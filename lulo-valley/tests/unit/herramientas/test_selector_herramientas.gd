@@ -5,7 +5,8 @@ var _selector: SelectorHerramientas
 
 func before_each() -> void:
 	var lulo := load("res://datos/cultivos/lulo.tres") as DatosCultivo
-	var herramientas: Array[Herramienta] = [Azada.new(), BolsaSemillas.new(lulo), Regadera.new()]
+	var bolsa := BolsaSemillas.new(lulo, InventarioDePrueba.con_semillas())
+	var herramientas: Array[Herramienta] = [Azada.new(), bolsa, Regadera.new()]
 	_selector = SelectorHerramientas.new(herramientas)
 
 
@@ -51,11 +52,14 @@ func test_cantidad_es_el_numero_de_herramientas() -> void:
 	assert_eq(_selector.cantidad(), 3)
 
 
-func test_la_fabrica_crea_azada_semillas_y_regadera() -> void:
-	var selector := FabricaSelectorHerramientas.crear()
-	assert_eq(selector.cantidad(), 3)
+func test_la_fabrica_crea_azada_semillas_regadera_y_canasta() -> void:
+	var selector := FabricaSelectorHerramientas.crear(InventarioDePrueba.con_semillas())
+	assert_eq(selector.cantidad(), 4)
 	assert_eq(selector.actual().nombre, "Azada")
 	selector.seleccionar(1)
 	assert_string_contains(selector.actual().nombre, "lulo")
 	selector.seleccionar(2)
 	assert_eq(selector.actual().nombre, "Regadera")
+	selector.seleccionar(3)
+	assert_eq(selector.actual().nombre, "Canasta")
+	assert_true(selector.actual() is Canasta)
