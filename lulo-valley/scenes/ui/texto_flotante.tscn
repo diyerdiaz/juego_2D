@@ -1,0 +1,20 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/presentacion/ui/texto_flotante.gd" id="1_texto"]
+
+[node name="TextoFlotante" type="Node2D"]
+z_index = 10
+script = ExtResource("1_texto")
+
+[node name="Etiqueta" type="Label" parent="."]
+offset_left = -32.0
+offset_top = -8.0
+offset_right = 32.0
+offset_bottom = 8.0
+theme_override_colors/font_color = Color(1, 0.95, 0.6, 1)
+theme_override_colors/font_outline_color = Color(0.15, 0.1, 0.05, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 10
+text = "+1"
+horizontal_alignment = 1
+vertical_alignment = 1

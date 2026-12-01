@@ -2,12 +2,15 @@ class_name Canasta
 extends Herramienta
 ## Cosecha una parcela madura y guarda el fruto, solo si el inventario tiene espacio.
 
+const ICONO: Texture2D = preload("res://assets/sprites/icono_canasta.png")
+
 var _inventario: Inventario
 
 
 func _init(inventario: Inventario) -> void:
 	_inventario = inventario
 	nombre = "Canasta"
+	icono = ICONO
 
 
 func usar(parcela: Parcela) -> bool:

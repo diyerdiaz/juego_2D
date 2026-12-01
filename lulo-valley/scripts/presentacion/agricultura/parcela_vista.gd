@@ -14,6 +14,9 @@ const PLANTAS: Dictionary[int, Texture2D] = {
 	Parcela.Etapa.LISTA_PARA_COSECHA: preload("res://assets/sprites/lulo_cosecha.png"),
 }
 
+const ESCENA_TEXTO: PackedScene = preload("res://scenes/ui/texto_flotante.tscn")
+const DESPLAZAMIENTO_TEXTO: Vector2 = Vector2(0, -20)
+
 var parcela: Parcela = Parcela.new()
 
 @onready var _suelo: Sprite2D = $Suelo
@@ -33,6 +36,7 @@ func _exit_tree() -> void:
 
 func _ready() -> void:
 	parcela.cambiada.connect(_actualizar_sprites)
+	parcela.cosechada.connect(_mostrar_cosecha)
 	_actualizar_sprites()
 
 
@@ -42,6 +46,13 @@ func recibir_herramienta(herramienta: Herramienta) -> bool:
 
 func resaltar(activo: bool) -> void:
 	_resaltado.visible = activo
+
+
+func _mostrar_cosecha(cultivo: DatosCultivo, cantidad: int) -> void:
+	var texto := ESCENA_TEXTO.instantiate() as TextoFlotante
+	texto.position = DESPLAZAMIENTO_TEXTO
+	add_child(texto)
+	texto.mostrar("+%d %s" % [cantidad, cultivo.item_cosecha.nombre.to_lower()])
 
 
 func _actualizar_sprites() -> void:

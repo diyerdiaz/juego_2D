@@ -10,6 +10,7 @@ func _init(datos_cultivo: DatosCultivo, inventario: Inventario) -> void:
 	cultivo = datos_cultivo
 	_inventario = inventario
 	nombre = "Semillas de %s" % datos_cultivo.nombre.to_lower()
+	icono = datos_cultivo.item_semilla.icono
 
 
 func usar(parcela: Parcela) -> bool:

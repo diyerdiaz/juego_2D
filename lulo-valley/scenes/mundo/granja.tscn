@@ -1,10 +1,11 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/presentacion/mundo/enlace_jugador_hud.gd" id="9_enlace"]
 [ext_resource type="Texture2D" path="res://assets/sprites/pasto.png" id="2_pasto"]
 [ext_resource type="PackedScene" path="res://scenes/agricultura/campo_cultivo.tscn" id="3_campo"]
 [ext_resource type="PackedScene" path="res://scenes/entidades/jugador.tscn" id="4_jugador"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="5_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/inventario_ui.tscn" id="10_inventario"]
 [ext_resource type="Script" path="res://scripts/presentacion/depuracion/atajos_depuracion.gd" id="6_atajos"]
 
 [node name="Granja" type="Node2D"]
@@ -31,7 +32,12 @@ position_smoothing_enabled = true
 [node name="AtajosDepuracion" type="Node" parent="."]
 script = ExtResource("6_atajos")
 
-[node name="EnlaceJugadorHud" type="Node" parent="." node_paths=PackedStringArray("jugador", "hud")]
+[node name="CapaInventario" type="CanvasLayer" parent="."]
+
+[node name="InventarioUi" parent="CapaInventario" instance=ExtResource("10_inventario")]
+
+[node name="EnlaceJugadorHud" type="Node" parent="." node_paths=PackedStringArray("jugador", "hud", "inventario_ui")]
 script = ExtResource("9_enlace")
 jugador = NodePath("../Jugador")
 hud = NodePath("../HUD")
+inventario_ui = NodePath("../CapaInventario/InventarioUi")
