@@ -11,6 +11,10 @@ func _init(herramientas: Array[Herramienta]) -> void:
 	_herramientas = herramientas
 
 
+func cantidad() -> int:
+	return _herramientas.size()
+
+
 func actual() -> Herramienta:
 	return _herramientas[_indice]
 

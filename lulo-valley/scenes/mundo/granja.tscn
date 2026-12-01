@@ -1,6 +1,6 @@
 [gd_scene load_steps=7 format=3]
 
-[ext_resource type="Script" path="res://scripts/presentacion/mundo/granja.gd" id="1_granja"]
+[ext_resource type="Script" path="res://scripts/presentacion/mundo/enlace_jugador_hud.gd" id="9_enlace"]
 [ext_resource type="Texture2D" path="res://assets/sprites/pasto.png" id="2_pasto"]
 [ext_resource type="PackedScene" path="res://scenes/agricultura/campo_cultivo.tscn" id="3_campo"]
 [ext_resource type="PackedScene" path="res://scenes/entidades/jugador.tscn" id="4_jugador"]
@@ -8,7 +8,6 @@
 [ext_resource type="Script" path="res://scripts/presentacion/depuracion/atajos_depuracion.gd" id="6_atajos"]
 
 [node name="Granja" type="Node2D"]
-script = ExtResource("1_granja")
 
 [node name="Fondo" type="Sprite2D" parent="."]
 texture_repeat = 2
@@ -31,3 +30,8 @@ position_smoothing_enabled = true
 
 [node name="AtajosDepuracion" type="Node" parent="."]
 script = ExtResource("6_atajos")
+
+[node name="EnlaceJugadorHud" type="Node" parent="." node_paths=PackedStringArray("jugador", "hud")]
+script = ExtResource("9_enlace")
+jugador = NodePath("../Jugador")
+hud = NodePath("../HUD")

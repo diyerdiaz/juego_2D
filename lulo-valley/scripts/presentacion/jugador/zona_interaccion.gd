@@ -7,17 +7,12 @@ signal herramienta_cambiada(herramienta: Herramienta)
 
 const DISTANCIA: float = 24.0
 const GRUPO_PARCELAS: StringName = &"parcelas"
-const CULTIVO_INICIAL: DatosCultivo = preload("res://datos/cultivos/lulo.tres")
-
-var _selector: SelectorHerramientas
+var _selector: SelectorHerramientas = null
 var _resaltada: Area2D = null
 
 
-func _init() -> void:
-	var herramientas: Array[Herramienta] = [
-		Azada.new(), BolsaSemillas.new(CULTIVO_INICIAL), Regadera.new()
-	]
-	_selector = SelectorHerramientas.new(herramientas)
+func configurar(selector: SelectorHerramientas) -> void:
+	_selector = selector
 	_selector.herramienta_cambiada.connect(herramienta_cambiada.emit)
 
 
@@ -31,25 +26,32 @@ func apuntar(direccion: Vector2) -> void:
 
 func usar_herramienta() -> bool:
 	var objetivo: Area2D = _objetivo()
-	if objetivo == null:
+	if objetivo == null or _selector == null:
 		return false
 	return objetivo.call("recibir_herramienta", _selector.actual()) as bool
 
 
 func seleccionar(indice: int) -> void:
-	_selector.seleccionar(indice)
+	if _selector != null:
+		_selector.seleccionar(indice)
 
 
 func siguiente() -> void:
-	_selector.siguiente()
+	if _selector != null:
+		_selector.siguiente()
 
 
 func anterior() -> void:
-	_selector.anterior()
+	if _selector != null:
+		_selector.anterior()
 
 
 func herramienta_actual() -> Herramienta:
-	return _selector.actual()
+	return null if _selector == null else _selector.actual()
+
+
+func cantidad_herramientas() -> int:
+	return 0 if _selector == null else _selector.cantidad()
 
 
 func _objetivo() -> Area2D:

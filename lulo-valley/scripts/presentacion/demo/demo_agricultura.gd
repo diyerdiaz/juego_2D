@@ -11,6 +11,7 @@ const HERRAMIENTA_AZADA: int = 0
 const HERRAMIENTA_SEMILLAS: int = 1
 const HERRAMIENTA_REGADERA: int = 2
 const MAX_DIAS: int = 40
+const TIEMPO_MAXIMO_CAMINATA: float = 3.0
 
 @export var ritmo: float = 1.0
 @export var ejecutar_al_iniciar: bool = true
@@ -18,15 +19,13 @@ const MAX_DIAS: int = 40
 
 @onready var _jugador: Jugador = $Jugador
 @onready var _campo: CampoCultivo = $CampoCultivo
-@onready var _hud: Hud = $HUD
 @onready var _texto: Label = $Narracion/Texto
 
 
 func _ready() -> void:
 	_jugador.position = POSICION_INICIAL
 	_jugador.velocidad = VELOCIDAD_DEMO
-	_jugador.herramienta_cambiada.connect(_hud.mostrar_herramienta)
-	_hud.mostrar_herramienta(_jugador.herramienta_actual())
+	_jugador.control_manual = false
 	if ejecutar_al_iniciar:
 		_ejecutar.call_deferred()
 
@@ -60,10 +59,12 @@ func _nombre_etapa(vista: ParcelaVista) -> String:
 
 
 func _caminar_hasta_la_parcela() -> void:
-	Input.action_press("mover_derecha")
-	while _jugador.position.x < PUNTO_DE_PARADA_X:
+	var restante: float = TIEMPO_MAXIMO_CAMINATA
+	_jugador.entrada_externa = Vector2.RIGHT
+	while _jugador.position.x < PUNTO_DE_PARADA_X and restante > 0.0:
 		await get_tree().physics_frame
-	Input.action_release("mover_derecha")
+		restante -= get_physics_process_delta_time()
+	_jugador.entrada_externa = Vector2.ZERO
 	await _esperar(0.6)
 
 

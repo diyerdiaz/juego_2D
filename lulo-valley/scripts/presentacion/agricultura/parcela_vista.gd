@@ -21,9 +21,18 @@ var parcela: Parcela = Parcela.new()
 @onready var _resaltado: Sprite2D = $Resaltado
 
 
+func _enter_tree() -> void:
+	if not BusEventos.dia_cambiado.is_connected(parcela.avanzar_dia):
+		BusEventos.dia_cambiado.connect(parcela.avanzar_dia)
+
+
+func _exit_tree() -> void:
+	if BusEventos.dia_cambiado.is_connected(parcela.avanzar_dia):
+		BusEventos.dia_cambiado.disconnect(parcela.avanzar_dia)
+
+
 func _ready() -> void:
 	parcela.cambiada.connect(_actualizar_sprites)
-	BusEventos.dia_cambiado.connect(parcela.avanzar_dia)
 	_actualizar_sprites()
 
 

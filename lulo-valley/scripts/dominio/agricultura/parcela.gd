@@ -15,6 +15,8 @@ enum Etapa {
 	LISTA_PARA_COSECHA,
 }
 
+const ETAPAS_DE_CULTIVO: int = 5
+
 var etapa: Etapa = Etapa.SIN_PREPARAR
 var humeda: bool = false
 var dias_en_etapa: int = 0
@@ -30,7 +32,7 @@ func preparar() -> bool:
 
 
 func sembrar(nuevo_cultivo: DatosCultivo) -> bool:
-	if etapa != Etapa.PREPARADA or nuevo_cultivo == null:
+	if etapa != Etapa.PREPARADA or not _es_cultivo_valido(nuevo_cultivo):
 		return false
 	cultivo = nuevo_cultivo
 	etapa = Etapa.SEMBRADA
@@ -48,10 +50,16 @@ func regar() -> bool:
 
 
 func avanzar_dia() -> void:
+	var antes: Array[int] = [etapa, dias_en_etapa, int(humeda)]
 	if humeda and cultivo != null:
 		_sumar_dia()
 	humeda = false
-	cambiada.emit()
+	if antes != [etapa, dias_en_etapa, int(humeda)]:
+		cambiada.emit()
+
+
+func _es_cultivo_valido(candidato: DatosCultivo) -> bool:
+	return candidato != null and candidato.dias_por_etapa.size() == ETAPAS_DE_CULTIVO
 
 
 func _sumar_dia() -> void:

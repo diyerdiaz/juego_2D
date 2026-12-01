@@ -7,6 +7,8 @@ signal herramienta_cambiada(herramienta: Herramienta)
 @export var velocidad: float = 120.0
 
 var direccion_mirada: Vector2 = Vector2.DOWN
+var control_manual: bool = true
+var entrada_externa: Vector2 = Vector2.ZERO
 
 @onready var _zona: ZonaInteraccion = $ZonaInteraccion
 
@@ -17,16 +19,22 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	var entrada: Vector2 = Input.get_vector(
-		"mover_izquierda", "mover_derecha", "mover_arriba", "mover_abajo"
-	)
+	var entrada: Vector2 = _leer_entrada()
 	velocity = entrada * velocidad
 	move_and_slide()
 	if entrada != Vector2.ZERO:
 		mirar_hacia(_eje_dominante(entrada))
 
 
+func _leer_entrada() -> Vector2:
+	if not control_manual:
+		return entrada_externa
+	return Input.get_vector("mover_izquierda", "mover_derecha", "mover_arriba", "mover_abajo")
+
+
 func _unhandled_input(evento: InputEvent) -> void:
+	if not control_manual:
+		return
 	if evento.is_action_pressed("usar_herramienta"):
 		usar_herramienta()
 	elif evento.is_action_pressed("herramienta_siguiente"):
@@ -42,6 +50,10 @@ func mirar_hacia(direccion: Vector2) -> void:
 	_zona.apuntar(direccion)
 
 
+func configurar_selector(selector: SelectorHerramientas) -> void:
+	_zona.configurar(selector)
+
+
 func usar_herramienta() -> bool:
 	return _zona.usar_herramienta()
 
@@ -55,7 +67,7 @@ func herramienta_actual() -> Herramienta:
 
 
 func _seleccionar_por_tecla(evento: InputEvent) -> void:
-	for indice in 3:
+	for indice in _zona.cantidad_herramientas():
 		if evento.is_action_pressed("herramienta_%d" % (indice + 1)):
 			seleccionar_herramienta(indice)
 
