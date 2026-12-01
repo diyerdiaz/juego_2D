@@ -77,3 +77,30 @@ func test_el_porton_en_horizontal_cuenta_desde_la_izquierda() -> void:
 		Vector2i(AREA.position.x + 3, fila), Vector2i(AREA.position.x + 4, fila)
 	]
 	assert_eq(plano.baldosas_porton(), esperado)
+
+
+func _es_esquina(baldosa: Vector2i) -> bool:
+	var en_columna: bool = baldosa.x in [AREA.position.x, AREA.end.x - 1]
+	var en_fila: bool = baldosa.y in [AREA.position.y, AREA.end.y - 1]
+	return en_columna and en_fila
+
+
+func _comprobar_porton_valido(lado: PlanoCerramiento.Lado, inicio: int, ancho: int) -> void:
+	var porton: Array[Vector2i] = _plano(lado, inicio, ancho).baldosas_porton()
+	assert_gt(porton.size(), 0, "queda algún hueco")
+	for baldosa: Vector2i in porton:
+		assert_false(_es_esquina(baldosa), "no pisa una esquina %s" % baldosa)
+		assert_true(AREA.has_point(baldosa))
+
+
+func test_un_porton_que_se_sale_del_lado_se_recorta_sin_pisar_esquinas() -> void:
+	for lado: PlanoCerramiento.Lado in PlanoCerramiento.Lado.values():
+		_comprobar_porton_valido(lado, 100, 2)
+		_comprobar_porton_valido(lado, -5, 2)
+		_comprobar_porton_valido(lado, 0, 99)
+
+
+func test_un_porton_valido_no_cambia_al_recortar() -> void:
+	var porton: Array[Vector2i] = _plano(PlanoCerramiento.Lado.ABAJO, 1, 2).baldosas_porton()
+	var fila: int = AREA.end.y - 1
+	assert_eq(porton, [Vector2i(AREA.position.x + 2, fila), Vector2i(AREA.position.x + 3, fila)])

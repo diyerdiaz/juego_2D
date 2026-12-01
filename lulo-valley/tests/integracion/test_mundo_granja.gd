@@ -2,7 +2,7 @@ extends GutTest
 
 const ESCENA: PackedScene = preload("res://scenes/mundo/granja.tscn")
 const FRAMES_CAMINATA: int = 90
-const LADO: int = 32
+const LADO: int = MedidasMundo.LADO_BALDOSA
 const SIN_LIMITE: int = -10000000
 
 
@@ -31,14 +31,10 @@ func _caminar(granja: Node2D, desde: Vector2, direccion: Vector2) -> Vector2:
 	return jugador.global_position
 
 
-func _en_pixeles(area: Rect2i) -> Rect2i:
-	return Rect2i(area.position * LADO, area.size * LADO)
-
-
 func test_el_jugador_no_atraviesa_la_cerca_del_sur() -> void:
 	var granja := _granja()
 	var cerramiento := granja.get_node("Cerramiento") as Cerramiento
-	var borde_sur: int = _en_pixeles(cerramiento.area).end.y - LADO
+	var borde_sur: int = MedidasMundo.a_pixeles(cerramiento.area).end.y - LADO
 	var final: Vector2 = await _caminar(granja, Vector2(48, 100), Vector2.DOWN)
 	assert_lt(final.y, borde_sur, "la cerca lo detiene")
 	assert_gt(final.y, 100.0, "pero sí avanzó hasta ella")
@@ -47,7 +43,7 @@ func test_el_jugador_no_atraviesa_la_cerca_del_sur() -> void:
 func test_el_jugador_no_atraviesa_la_cerca_del_este_fuera_del_porton() -> void:
 	var granja := _granja()
 	var cerramiento := granja.get_node("Cerramiento") as Cerramiento
-	var borde_este: int = _en_pixeles(cerramiento.area).end.x - LADO
+	var borde_este: int = MedidasMundo.a_pixeles(cerramiento.area).end.x - LADO
 	var final: Vector2 = await _caminar(granja, Vector2(200, 80), Vector2.RIGHT)
 	assert_lt(final.x, borde_este)
 
@@ -57,7 +53,7 @@ func test_el_jugador_sale_por_el_porton() -> void:
 	var cerramiento := granja.get_node("Cerramiento") as Cerramiento
 	var porton: Array[Vector2i] = cerramiento.baldosas_porton()
 	var fila: float = MedidasMundo.centro_de(porton[0]).y + LADO / 2.0
-	var borde_este: int = _en_pixeles(cerramiento.area).end.x
+	var borde_este: int = MedidasMundo.a_pixeles(cerramiento.area).end.x
 	var final: Vector2 = await _caminar(granja, Vector2(200, fila), Vector2.RIGHT)
 	assert_gt(final.x, borde_este + LADO, "cruzó la línea de la cerca")
 
@@ -122,7 +118,7 @@ func test_los_limites_cubren_cerca_bosques_y_el_fondo() -> void:
 	var limites: Rect2i = (granja.get_node("LimitesCamara") as LimitesCamara).limites
 	for nombre: String in ["Cerramiento", "BosqueNorte", "BosqueEste"]:
 		var area: Rect2i = (granja.get_node(nombre) as Node).get("area")
-		assert_true(limites.encloses(_en_pixeles(area)), nombre)
+		assert_true(limites.encloses(MedidasMundo.a_pixeles(area)), nombre)
 	var fondo := granja.get_node("Fondo") as Sprite2D
 	assert_eq(Vector2i(fondo.position), limites.position)
 	assert_eq(Vector2i(fondo.region_rect.size), limites.size)
@@ -136,3 +132,34 @@ func test_en_el_interior_la_camara_se_libera_de_los_limites() -> void:
 	await wait_process_frames(2)
 	assert_eq(camara.limit_left, SIN_LIMITE)
 	assert_eq(camara.limit_bottom, -SIN_LIMITE)
+
+
+func test_el_lado_del_porton_es_el_este() -> void:
+	var granja := _granja()
+	var cerramiento := granja.get_node("Cerramiento") as Cerramiento
+	assert_eq(cerramiento.lado_porton, PlanoCerramiento.Lado.DERECHA)
+
+
+func test_el_interior_de_la_casa_queda_fuera_de_los_limites() -> void:
+	var granja := _granja()
+	var limites: Rect2i = (granja.get_node("LimitesCamara") as LimitesCamara).limites
+	var interior := granja.get_node("Interior") as Node2D
+	assert_false(limites.has_point(Vector2i(interior.global_position)))
+
+
+func test_los_limites_solo_se_reasignan_al_cambiar_de_zona() -> void:
+	var granja := _granja()
+	var camara := granja.get_node("Jugador/Camera2D") as Camera2D
+	await wait_process_frames(2)
+	camara.limit_left = 7
+	await wait_process_frames(2)
+	assert_eq(camara.limit_left, 7, "sin cambio de zona no se reasigna")
+	var jugador := granja.get_node("Jugador") as Jugador
+	jugador.global_position = (granja.get_node("Interior") as Node2D).global_position
+	await wait_process_frames(2)
+	assert_eq(camara.limit_left, SIN_LIMITE)
+	jugador.global_position = Vector2.ZERO
+	await wait_process_frames(2)
+	assert_eq(
+		camara.limit_left, (granja.get_node("LimitesCamara") as LimitesCamara).limites.position.x
+	)

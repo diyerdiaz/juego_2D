@@ -69,3 +69,14 @@ func test_el_porton_abierto_se_dibuja_sin_colision() -> void:
 
 func test_los_tramos_estan_ordenados_por_profundidad() -> void:
 	assert_true(_cerramiento().y_sort_enabled)
+
+
+func test_consultar_tramos_y_porton_antes_de_entrar_al_arbol_no_falla() -> void:
+	var cerramiento := Cerramiento.new()
+	cerramiento.area = AREA
+	cerramiento.lado_porton = PlanoCerramiento.Lado.ABAJO
+	cerramiento.inicio_porton = 1
+	cerramiento.ancho_porton = 2
+	autofree(cerramiento)
+	assert_eq(cerramiento.cantidad_de_tramos(), 2 * (AREA.size.x + AREA.size.y) - 4 - 2)
+	assert_eq(cerramiento.baldosas_porton().size(), 2)
