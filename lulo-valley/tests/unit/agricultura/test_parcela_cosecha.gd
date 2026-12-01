@@ -93,3 +93,18 @@ func test_cosechar_sin_madurar_no_emite_cosechada() -> void:
 	watch_signals(p)
 	p.cosechar()
 	assert_signal_not_emitted(p, "cosechada")
+
+
+func test_no_siembra_un_cultivo_con_etapa_tras_cosecha_fuera_de_rango() -> void:
+	var fuera_de_rango: Array[int] = [
+		Parcela.Etapa.PREPARADA,
+		Parcela.Etapa.LISTA_PARA_COSECHA,
+		99,
+	]
+	for etapa in fuera_de_rango:
+		var cultivo := _lulo.duplicate() as DatosCultivo
+		cultivo.etapa_tras_cosecha = etapa as Parcela.Etapa
+		var p := Parcela.new()
+		p.preparar()
+		assert_false(p.sembrar(cultivo), "etapa %d" % etapa)
+		assert_eq(p.etapa, Parcela.Etapa.PREPARADA)

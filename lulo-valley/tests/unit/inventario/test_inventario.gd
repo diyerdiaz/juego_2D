@@ -149,3 +149,11 @@ func test_no_emite_cambiado_si_no_cambia_nada() -> void:
 	pequeno.agregar(_semilla, 1)
 	pequeno.quitar(_lulo, 1)
 	assert_signal_not_emitted(pequeno, "cambiado")
+
+
+func test_rechaza_items_con_pila_maxima_menor_que_1() -> void:
+	var invalido := _crear_item("roto", 0)
+	assert_false(_inventario.puede_agregar(invalido, 1))
+	assert_eq(_inventario.agregar(invalido, 5), 5)
+	assert_eq(_inventario.cantidad_de(invalido), 0)
+	assert_null(_inventario.espacio(0))

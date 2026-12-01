@@ -3,7 +3,12 @@ extends GutTest
 const ESCENA: PackedScene = preload("res://scenes/demo/demo_agricultura.tscn")
 
 
+func before_each() -> void:
+	EstadoJuego.nueva_partida()
+
+
 func after_each() -> void:
+	EstadoJuego.nueva_partida()
 	Input.action_release("mover_derecha")
 
 
