@@ -3,3 +3,5 @@ extends Node
 
 @warning_ignore("unused_signal")
 signal dia_cambiado
+@warning_ignore("unused_signal")
+signal dormir_solicitado

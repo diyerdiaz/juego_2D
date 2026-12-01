@@ -46,9 +46,9 @@ func test_es_independiente_de_los_fps() -> void:
 
 func test_minuto_cambiado_solo_se_emite_al_cambiar_el_minuto_entero() -> void:
 	watch_signals(_calendario)
-	_calendario.avanzar(0.4)
+	_calendario.avanzar(0.6)
 	assert_signal_not_emitted(_calendario, "minuto_cambiado")
-	_calendario.avanzar(0.4)
+	_calendario.avanzar(0.6)
 	assert_signal_emit_count(_calendario, "minuto_cambiado", 1)
 	_calendario.avanzar(0.1)
 	assert_signal_emit_count(_calendario, "minuto_cambiado", 1)

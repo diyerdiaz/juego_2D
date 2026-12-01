@@ -1,0 +1,65 @@
+class_name Calendario
+extends RefCounted
+## Reloj y días del juego. Sin nodos: quien lo use le entrega el tiempo real con `avanzar`.
+
+signal minuto_cambiado
+signal dia_terminado(dia_que_termina: int)
+signal hora_limite_alcanzada
+
+enum Temporada { LLUVIAS, SECA }
+
+const MINUTOS_JUEGO_POR_SEGUNDO_REAL: float = 1.0
+const MINUTOS_POR_HORA: int = 60
+const HORAS_POR_DIA: int = 24
+const MINUTOS_INICIO_DIA: int = 6 * MINUTOS_POR_HORA
+const MINUTOS_HORA_LIMITE: int = 26 * MINUTOS_POR_HORA
+const DIAS_POR_TEMPORADA: int = 14
+const NOMBRES_TEMPORADA: Dictionary[int, String] = {
+	Temporada.LLUVIAS: "Lluvias",
+	Temporada.SECA: "Seca",
+}
+
+var dia: int = 1
+var minutos_del_dia: int = MINUTOS_INICIO_DIA
+
+var _minutos_exactos: float = MINUTOS_INICIO_DIA
+var _hora_limite_emitida: bool = false
+
+
+func avanzar(segundos_reales: float) -> void:
+	_minutos_exactos += segundos_reales * MINUTOS_JUEGO_POR_SEGUNDO_REAL
+	var entero: int = floori(_minutos_exactos)
+	if entero != minutos_del_dia:
+		minutos_del_dia = entero
+		minuto_cambiado.emit()
+	_vigilar_hora_limite()
+
+
+func dormir() -> void:
+	var dia_que_termina: int = dia
+	dia += 1
+	_minutos_exactos = MINUTOS_INICIO_DIA
+	minutos_del_dia = MINUTOS_INICIO_DIA
+	_hora_limite_emitida = false
+	dia_terminado.emit(dia_que_termina)
+
+
+func temporada() -> Temporada:
+	var indice: int = ((dia - 1) / DIAS_POR_TEMPORADA) % Temporada.size()
+	return indice as Temporada
+
+
+func nombre_temporada() -> String:
+	return NOMBRES_TEMPORADA[temporada()]
+
+
+func texto_hora() -> String:
+	var horas: int = (minutos_del_dia / MINUTOS_POR_HORA) % HORAS_POR_DIA
+	return "%02d:%02d" % [horas, minutos_del_dia % MINUTOS_POR_HORA]
+
+
+func _vigilar_hora_limite() -> void:
+	if _hora_limite_emitida or minutos_del_dia < MINUTOS_HORA_LIMITE:
+		return
+	_hora_limite_emitida = true
+	hora_limite_alcanzada.emit()
