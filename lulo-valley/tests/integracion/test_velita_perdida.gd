@@ -2,6 +2,10 @@ extends GutTest
 
 const ESCENA: PackedScene = preload("res://scenes/eventos/velita_perdida.tscn")
 const CAPA_INTERACTUABLES: int = 4
+const CAPA_JUGADOR: int = 2
+## El jugador pasa cerca, sin tener que pararse justo encima ni mirarla de frente.
+const DESFASE_PASO_CERCANO: Vector2 = Vector2(14, -4)
+const ANCHO_MINIMO_ZONA: float = 32.0
 
 var _velita: VelitaPerdida
 
@@ -56,3 +60,40 @@ func test_cada_color_usa_su_propio_grupo_de_cuadros() -> void:
 		var sprite := otra.get_node("Sprite2D") as Sprite2D
 		var inicio: int = indice * Velita.CUADROS_POR_COLOR
 		assert_between(sprite.frame, inicio + 1, inicio + Velita.CUADROS_POR_COLOR - 1)
+
+
+func test_el_jugador_la_recoge_con_solo_pasarle_por_encima() -> void:
+	watch_signals(_velita)
+	var cuerpo := CharacterBody2D.new()
+	cuerpo.collision_layer = CAPA_JUGADOR
+	cuerpo.collision_mask = 0
+	var forma := CollisionShape2D.new()
+	var caja := RectangleShape2D.new()
+	caja.size = Vector2(12, 10)
+	forma.shape = caja
+	cuerpo.add_child(forma)
+	cuerpo.position = _velita.position + DESFASE_PASO_CERCANO
+	add_child_autofree(cuerpo)
+	await wait_physics_frames(3)
+	assert_signal_emit_count(_velita, "recogida", 1)
+
+
+func test_un_cuerpo_que_no_es_el_jugador_no_la_recoge() -> void:
+	watch_signals(_velita)
+	var cuerpo := StaticBody2D.new()
+	cuerpo.collision_layer = 1
+	var forma := CollisionShape2D.new()
+	var caja := RectangleShape2D.new()
+	caja.size = Vector2(12, 10)
+	forma.shape = caja
+	cuerpo.add_child(forma)
+	cuerpo.position = _velita.position
+	add_child_autofree(cuerpo)
+	await wait_physics_frames(3)
+	assert_signal_emit_count(_velita, "recogida", 0)
+
+
+func test_la_zona_para_recogerla_es_amplia() -> void:
+	var forma := (_velita.get_node("CollisionShape2D") as CollisionShape2D).shape
+	var rect: Rect2 = forma.get_rect()
+	assert_gte(minf(rect.size.x, rect.size.y), ANCHO_MINIMO_ZONA)
