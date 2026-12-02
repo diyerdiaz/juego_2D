@@ -36,9 +36,27 @@ func _init() -> void:
 		for cuadro: int in datos["cuadros"] as int:
 			var imagen: Image = _cuadro(datos["anim"] as String, datos["dir"] as String, cuadro)
 			hoja.blit_rect(imagen, Rect2i(0, 0, LADO, LADO), Vector2i(cuadro * LADO, fila * LADO))
-	print("PNG: ", error_string(hoja.save_png(RUTA_HOJA)))
+	print("PNG: ", error_string(hoja.save_png(_ruta_hoja())))
 	print("Frames: ", error_string(_guardar_frames(filas)))
 	quit()
+
+
+## Rutas de salida: las variantes de ropa las sobrescriben.
+func _ruta_hoja() -> String:
+	return RUTA_HOJA
+
+
+func _ruta_frames() -> String:
+	return RUTA_FRAMES
+
+
+## Ganchos de vestuario (no hacen nada en la ropa normal), llamados con la pose ya dibujada.
+func _vestir_frontal(_imagen: Image, _pose: Dictionary, _espalda: bool) -> void:
+	pass
+
+
+func _vestir_lateral(_imagen: Image, _pose: Dictionary) -> void:
+	pass
 
 
 func _filas() -> Array[Dictionary]:
@@ -63,9 +81,9 @@ func _guardar_frames(filas: Array[Dictionary]) -> Error:
 			cuadros.append('{\n"duration": 1.0,\n"texture": SubResource("c_%d_%d")\n}' % [c, fila])
 		anims.append(_texto_animacion(datos, cuadros))
 	var texto: String = '[gd_resource type="SpriteFrames" load_steps=%d format=3]\n\n' % total
-	texto += '[ext_resource type="Texture2D" path="%s" id="1_hoja"]\n\n' % RUTA_HOJA
+	texto += '[ext_resource type="Texture2D" path="%s" id="1_hoja"]\n\n' % _ruta_hoja()
 	texto += subs + "[resource]\nanimations = [" + ", ".join(anims) + "]\n"
-	var archivo := FileAccess.open(RUTA_FRAMES, FileAccess.WRITE)
+	var archivo := FileAccess.open(_ruta_frames(), FileAccess.WRITE)
 	if archivo == null:
 		return FileAccess.get_open_error()
 	archivo.store_string(texto)
@@ -138,6 +156,7 @@ func _frontal(imagen: Image, pose: Dictionary, espalda: bool) -> void:
 		_rect(imagen, 22, 21 + dy - balanceo, 3, 2, PIEL)
 	else:
 		_brazo_usando_frontal(imagen, uso, espalda)
+	_vestir_frontal(imagen, pose, espalda)
 
 
 func _cabeza_frontal(imagen: Image, dy: int, espalda: bool) -> void:
@@ -184,6 +203,7 @@ func _lateral(imagen: Image, pose: Dictionary) -> void:
 		_rect(imagen, 14 - paso, 21 + dy, 3, 2, PIEL)
 	else:
 		_brazo_usando_lateral(imagen, uso)
+	_vestir_lateral(imagen, pose)
 
 
 func _brazo_usando_lateral(imagen: Image, uso: int) -> void:
