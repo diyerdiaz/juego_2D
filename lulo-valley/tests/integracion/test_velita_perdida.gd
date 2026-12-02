@@ -63,7 +63,8 @@ func test_cada_color_usa_su_propio_grupo_de_cuadros() -> void:
 
 
 func test_el_jugador_la_recoge_con_solo_pasarle_por_encima() -> void:
-	watch_signals(_velita)
+	var avisos: Array[VelitaPerdida] = []
+	_velita.recogida.connect(avisos.append)
 	var cuerpo := CharacterBody2D.new()
 	cuerpo.collision_layer = CAPA_JUGADOR
 	cuerpo.collision_mask = 0
@@ -75,7 +76,7 @@ func test_el_jugador_la_recoge_con_solo_pasarle_por_encima() -> void:
 	cuerpo.position = _velita.position + DESFASE_PASO_CERCANO
 	add_child_autofree(cuerpo)
 	await wait_physics_frames(3)
-	assert_signal_emit_count(_velita, "recogida", 1)
+	assert_eq(avisos.size(), 1, "pasarle cerca la recoge una sola vez")
 
 
 func test_un_cuerpo_que_no_es_el_jugador_no_la_recoge() -> void:

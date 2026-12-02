@@ -1,7 +1,7 @@
 class_name VelitaPerdida
 extends Area2D
 ## Velita encendida que se perdió por la granja: brilla y titila para verse de noche. El
-## jugador la recoge con E (interactuable) y la lleva a los elfos.
+## jugador la recoge con E (interactuable) o con solo pasarle cerca, y la lleva a los elfos.
 
 signal recogida(velita: VelitaPerdida)
 
@@ -30,6 +30,7 @@ func _ready() -> void:
 	_titileo = create_tween().set_loops()
 	_titileo.tween_method(_titilar, 0.0, 1.0, SEMIPERIODO_TITILEO)
 	_titileo.tween_method(_titilar, 1.0, 0.0, SEMIPERIODO_TITILEO)
+	body_entered.connect(_al_tocarla)
 
 
 func esta_recogida() -> bool:
@@ -50,6 +51,11 @@ func interactuar() -> bool:
 	recogida.emit(self)
 	queue_free()
 	return true
+
+
+## Solo la máscara de colisión (capa del jugador) deja entrar cuerpos aquí.
+func _al_tocarla(_cuerpo: Node2D) -> void:
+	interactuar()
 
 
 func _poner_color(valor: int) -> void:
