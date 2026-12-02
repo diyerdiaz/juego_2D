@@ -58,6 +58,9 @@ Todo `CollisionObject2D` debe tener forma de colisión (ERR-02). Nombrar las cap
 - Solo se formatean y lintan `scripts/` y `tests/`; `addons/` queda fuera.
 - Conventional Commits. Arte y audio solo propios o CC0 verificado, anotados en `docs/CREDITOS.md`.
 
+## Nodos estacionales (temporada navideña)
+`InterruptorTemporada` (con `invertido = true` oculta en temporada, p. ej. el cultivo bajo el camino navideño) y `TexturaEstacional` se unen al grupo `estacionales`. El `GestorEventos` llama `aplicar` sobre ese grupo al forzar o soltar la fecha de una vista previa (F9), así que todo lo estacional reacciona al instante. Un nodo desactivado por temporada (`PROCESS_MODE_DISABLED`) no avanza con el día: las parcelas ocultas conservan su estado. Los tests que usan `granja.tscn` y siembran deben forzar una `fecha_forzada` fuera de temporada.
+
 ## Cómo añadir un evento festivo (3 pasos)
 1. Crear su escena en `scenes/eventos/` (un `EventoFestivo`), o dejar un nodo residente en la granja.
 2. Crear su ficha `datos/eventos/<id>.tres` (`DatosEventoFestivo`: fecha, hora, escena, posición).

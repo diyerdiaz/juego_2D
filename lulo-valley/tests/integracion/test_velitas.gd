@@ -174,3 +174,14 @@ func test_al_terminar_el_evento_se_desvanece_y_avisa() -> void:
 	await wait_for_signal(_evento.evento_terminado, 3.0)
 	assert_signal_emitted(_evento, "evento_terminado")
 	assert_lte(_evento.modulate.a, 0.01)
+
+
+func test_los_colores_de_las_velitas_se_repiten_en_ciclo() -> void:
+	var colocadas: Array[Velita] = _colocar_todas()
+	for indice: int in colocadas.size():
+		assert_eq(colocadas[indice].color_indice, indice % Velita.CANTIDAD_COLORES)
+
+
+func test_al_colocar_la_ultima_se_detiene_el_reloj_de_colocacion() -> void:
+	_colocar_todas()
+	assert_true((_evento.get_node("TemporizadorVelitas") as Timer).is_stopped())
