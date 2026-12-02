@@ -11,6 +11,7 @@ signal velitas_entregadas(cantidad: int)
 signal velitas_completadas
 
 const FORMATO_CONTADOR: String = "Velitas: %s"
+const MSEC_POR_SEGUNDO: float = 1000.0
 const FORMATO_EN_MANO: String = "Velitas: %s  (llevas %d)"
 
 @export var escena_velita: PackedScene
@@ -29,6 +30,8 @@ const FORMATO_EN_MANO: String = "Velitas: %s  (llevas %d)"
 @export var mensaje_entrega: String = "¡Gracias! Los elfos las van a prender."
 @export var mensaje_final: String = "¡Feliz día de las velitas!"
 @export var duracion_aviso: float = 7.0
+## Segundos mínimos entre dos avisos de "llegaste sin velitas" (para que el globo no parpadee).
+@export var enfriamiento_aviso: float = 2.5
 @export var duracion_mensaje: float = 6.0
 @export var duracion_mensaje_marcador: float = 4.0
 ## Segundos que los elfos celebran antes de que el evento termine.
@@ -43,6 +46,9 @@ var _completado: bool = false
 var _pendientes_por_elfo: Dictionary = {}
 var _ocupados: Dictionary = {}
 var _tween_mensaje: Tween = null
+var _tweens_de: Dictionary = {}
+var _regresando: Dictionary = {}
+var _aviso_permitido_desde_msec: int = 0
 
 @onready var _zona: ZonaEntregaVelitas = $ZonaEntrega
 @onready var _marcador: CanvasLayer = $Marcador
@@ -53,12 +59,12 @@ var _tween_mensaje: Tween = null
 func iniciar() -> void:
 	super.iniciar()
 	_temporizador.stop()
-	busqueda = BusquedaVelitas.new(puntos_velitas.size())
-	_zona.entrega_pedida.connect(entregar)
+	busqueda = BusquedaVelitas.new(mini(puntos_velitas.size(), puntos_escondite.size()))
+	_zona.configurar(_atender_entrega)
 	_esconder_velitas()
 	_marcador.visible = true
 	_actualizar_contador()
-	elfos[0].decir(mensaje_inicio, duracion_aviso)
+	_portavoz().decir(mensaje_inicio, duracion_aviso)
 
 
 func finalizar() -> void:
@@ -100,7 +106,7 @@ func entregar() -> int:
 		return 0
 	var cantidad: int = busqueda.entregar()
 	if cantidad == 0:
-		elfos[0].decir(mensaje_sin_velitas, duracion_aviso)
+		_avisar_sin_velitas()
 		return 0
 	for _vuelta in cantidad:
 		colocar_siguiente()
@@ -112,9 +118,38 @@ func entregar() -> int:
 	return cantidad
 
 
+## Lo que hace E en la zona de entrega: entrega lo que lleva o avisa que llegó sin velitas.
+## False si no hizo nada (reto terminado o aviso en enfriamiento).
+func _atender_entrega() -> bool:
+	if _completado or esta_terminando():
+		return false
+	if busqueda.en_mano() > 0:
+		return entregar() > 0
+	return _avisar_sin_velitas()
+
+
+func _avisar_sin_velitas() -> bool:
+	var ahora: int = Time.get_ticks_msec()
+	if ahora < _aviso_permitido_desde_msec:
+		return false
+	_aviso_permitido_desde_msec = ahora + roundi(enfriamiento_aviso * MSEC_POR_SEGUNDO)
+	_portavoz().decir(mensaje_sin_velitas, duracion_aviso)
+	return true
+
+
+## El elfo que habla en nombre de todos.
+func _portavoz() -> Elfo:
+	return elfos[0]
+
+
+## Si el elfo está volviendo a su puesto (libre, sin velitas que atender).
+func elfo_regresa(elfo: Elfo) -> bool:
+	return _regresando.get(elfo, false)
+
+
 ## Coloca la siguiente velita (apagada) y manda a un elfo a encenderla. Null si ya están todas.
 func colocar_siguiente() -> Velita:
-	if velitas.size() >= puntos_velitas.size():
+	if velitas.size() >= busqueda.total():
 		return null
 	var indice: int = velitas.size()
 	var velita := escena_velita.instantiate() as Velita
@@ -146,9 +181,13 @@ func _al_recoger(perdida: VelitaPerdida) -> void:
 
 
 ## Cada elfo atiende sus velitas de una en una (cola), para que sus caminatas no se pisen.
+## Si llega una velita mientras vuelve a su puesto, corta el regreso y la atiende ya.
 func _enviar_elfo(elfo: Elfo, velita: Velita) -> void:
 	_cola_de(elfo).append(velita)
-	if not _ocupados.get(elfo, false):
+	if elfo_regresa(elfo):
+		_cortar_tween(elfo)
+		_atender_siguiente(elfo)
+	elif not _ocupados.get(elfo, false):
 		_atender_siguiente(elfo)
 
 
@@ -159,9 +198,10 @@ func _cola_de(elfo: Elfo) -> Array:
 
 
 func _atender_siguiente(elfo: Elfo) -> void:
+	_regresando[elfo] = false
 	var cola: Array = _cola_de(elfo)
-	_ocupados[elfo] = not cola.is_empty()
-	if cola.is_empty():
+	_ocupados[elfo] = not cola.is_empty() and not _completado
+	if not _ocupados[elfo]:
 		return
 	var velita: Velita = cola.pop_front() as Velita
 	var tween: Tween = _caminar(elfo, velita.position + junto_a_la_velita)
@@ -171,9 +211,12 @@ func _atender_siguiente(elfo: Elfo) -> void:
 
 
 func _volver_o_seguir(elfo: Elfo) -> void:
+	if _completado:
+		return
 	if not _cola_de(elfo).is_empty():
 		_atender_siguiente(elfo)
 		return
+	_regresando[elfo] = true
 	var puesto: Vector2 = celebracion.posiciones[elfos.find(elfo)]
 	_caminar(elfo, puesto).tween_callback(_atender_siguiente.bind(elfo))
 
@@ -182,7 +225,15 @@ func _caminar(elfo: Elfo, destino: Vector2) -> Tween:
 	var tween: Tween = elfo.create_tween()
 	var duracion: float = elfo.position.distance_to(destino) / velocidad_elfos
 	tween.tween_property(elfo, "position", destino, duracion)
+	_tweens_de[elfo] = tween
 	return tween
+
+
+func _cortar_tween(elfo: Elfo) -> void:
+	var tween := _tweens_de.get(elfo) as Tween
+	if tween != null:
+		tween.kill()
+	_tweens_de.erase(elfo)
 
 
 func _encender_si_sigue_apagada(velita: Velita) -> void:
@@ -195,7 +246,7 @@ func _al_encenderse(_velita: Velita) -> void:
 
 
 func _revisar_final() -> void:
-	if _completado or not busqueda.esta_completado():
+	if _completado or esta_terminando() or not busqueda.esta_completado():
 		return
 	if velitas.all(func(velita: Velita) -> bool: return velita.esta_encendida()):
 		_celebrar()
@@ -205,8 +256,10 @@ func _celebrar() -> void:
 	_completado = true
 	_temporizador.stop()
 	for elfo: Elfo in elfos:
+		_cortar_tween(elfo)
+	for elfo: Elfo in elfos:
 		elfo.actuar(accion_celebracion)
-	elfos[0].decir(mensaje_final, duracion_mensaje)
+	_portavoz().decir(mensaje_final, duracion_mensaje)
 	velitas_completadas.emit()
 	var cierre: Tween = create_tween()
 	cierre.tween_interval(pausa_tras_celebrar)

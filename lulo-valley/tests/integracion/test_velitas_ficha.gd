@@ -90,7 +90,7 @@ func test_f9_hacia_otro_evento_suelta_la_fecha_de_las_velitas() -> void:
 	gestor.lanzar_vista_previa(FICHA)
 	gestor.lanzar_vista_previa(nochebuena)
 	assert_false(gestor.esta_activo(&"velitas"))
-	assert_eq(TemporadaNavidad.fecha_forzada["day"], 24)
+	assert_eq(TemporadaNavidad.fecha_forzada["day"] as int, 24)
 
 
 func test_dormir_cierra_la_vista_previa_y_suelta_la_fecha_forzada() -> void:

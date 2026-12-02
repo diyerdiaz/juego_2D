@@ -9,6 +9,8 @@ const GRUPO_INTERACTUABLES: StringName = &"interactuables"
 const SEMIPERIODO_TITILEO: float = 0.35
 const ENERGIA_MINIMA: float = 0.9
 const ENERGIA_MAXIMA: float = 1.4
+const CUADRO_LLAMA_A: int = 1
+const CUADRO_LLAMA_B: int = 2
 const UMBRAL_CAMBIO_DE_CUADRO: float = 0.5
 
 @export_range(0, 3) var color_indice: int = 0:
@@ -59,5 +61,5 @@ func _poner_color(valor: int) -> void:
 
 func _titilar(intensidad: float) -> void:
 	_luz.energy = lerpf(ENERGIA_MINIMA, ENERGIA_MAXIMA, intensidad)
-	var llama: int = 2 if intensidad > UMBRAL_CAMBIO_DE_CUADRO else 1
+	var llama: int = CUADRO_LLAMA_B if intensidad > UMBRAL_CAMBIO_DE_CUADRO else CUADRO_LLAMA_A
 	_sprite.frame = color_indice * Velita.CUADROS_POR_COLOR + llama

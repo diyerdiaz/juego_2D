@@ -156,6 +156,8 @@ func _viaje(evento: EventoVelitas, cantidad: int, caminando: bool) -> void:
 	if caminando:
 		_texto.text = TEXTO_BUSCAR
 	for _vuelta in cantidad:
+		if evento.perdidas.is_empty():
+			break
 		await _recoger_con_e(evento.perdidas[0], caminando)
 	_texto.text = TEXTO_ENTREGAR
 	await _entregar_con_e(evento, caminando)
