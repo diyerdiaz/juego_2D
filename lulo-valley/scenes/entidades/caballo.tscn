@@ -1,8 +1,10 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/presentacion/objetos/caballo.gd" id="1_caballo"]
 [ext_resource type="Script" path="res://scripts/presentacion/objetos/zona_montura.gd" id="2_zona"]
 [ext_resource type="SpriteFrames" path="res://assets/sprites/caballo/caballo_frames.tres" id="3_frames"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/caballo/caballo_navidad_frames.tres" id="4_frames_navidad"]
+[ext_resource type="Script" path="res://scripts/presentacion/jugador/ropa_estacional.gd" id="5_ropa"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_cuerpo"]
 size = Vector2(36, 12)
@@ -20,6 +22,12 @@ script = ExtResource("1_caballo")
 sprite_frames = ExtResource("3_frames")
 animation = &"quieto_abajo"
 autoplay = "quieto_abajo"
+
+[node name="RopaEstacional" type="Node" parent="." node_paths=PackedStringArray("sprite")]
+script = ExtResource("5_ropa")
+sprite = NodePath("../AnimatedSprite2D")
+frames_normal = ExtResource("3_frames")
+frames_navidad = ExtResource("4_frames_navidad")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, 14)

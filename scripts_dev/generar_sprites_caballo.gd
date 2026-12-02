@@ -50,9 +50,28 @@ func _init() -> void:
 			var imagen: Image = _cuadro(datos["anim"] as String, datos["dir"] as String, cuadro)
 			var destino := Vector2i(cuadro * ANCHO, fila * ALTO)
 			hoja.blit_rect(imagen, Rect2i(0, 0, ANCHO, ALTO), destino)
-	print("PNG: ", error_string(hoja.save_png(RUTA_HOJA)))
+	print("PNG: ", error_string(hoja.save_png(_ruta_hoja())))
 	print("Frames: ", error_string(_guardar_frames(filas)))
 	quit()
+
+
+## Rutas de salida: las variantes de ropa del jinete las sobrescriben.
+func _ruta_hoja() -> String:
+	return RUTA_HOJA
+
+
+func _ruta_frames() -> String:
+	return RUTA_FRAMES
+
+
+## Ganchos de vestuario del jinete (no hacen nada en la ropa normal), llamados con el jinete
+## ya dibujado; `dy` es el rebote del cuerpo.
+func _vestir_jinete_lateral(_imagen: Image, _dy: int) -> void:
+	pass
+
+
+func _vestir_jinete_frontal(_imagen: Image, _dy: int, _espalda: bool) -> void:
+	pass
 
 
 func _filas() -> Array[Dictionary]:
@@ -84,9 +103,9 @@ func _guardar_frames(filas: Array[Dictionary]) -> Error:
 			cuadros.append('{\n"duration": 1.0,\n"texture": SubResource("c_%d_%d")\n}' % [c, fila])
 		anims.append(_texto_animacion(datos, cuadros))
 	var texto: String = '[gd_resource type="SpriteFrames" load_steps=%d format=3]\n\n' % total
-	texto += '[ext_resource type="Texture2D" path="%s" id="1_hoja"]\n\n' % RUTA_HOJA
+	texto += '[ext_resource type="Texture2D" path="%s" id="1_hoja"]\n\n' % _ruta_hoja()
 	texto += subs + "[resource]\nanimations = [" + ", ".join(anims) + "]\n"
-	var archivo := FileAccess.open(RUTA_FRAMES, FileAccess.WRITE)
+	var archivo := FileAccess.open(_ruta_frames(), FileAccess.WRITE)
 	if archivo == null:
 		return FileAccess.get_open_error()
 	archivo.store_string(texto)
@@ -219,6 +238,7 @@ func _jinete_lateral(imagen: Image, dy: int) -> void:
 	_rect(imagen, 24, 7 + dy, 13, 2, SOMBRERO)
 	_rect(imagen, 27, 3 + dy, 7, 5, SOMBRERO)
 	_rect(imagen, 27, 7 + dy, 7, 1, SOMBRERO_BANDA)
+	_vestir_jinete_lateral(imagen, dy)
 
 
 func _frontal(imagen: Image, pose: Dictionary, espalda: bool) -> void:
@@ -277,6 +297,7 @@ func _jinete_frontal(imagen: Image, dy: int, espalda: bool) -> void:
 	_rect(imagen, 25, 3 + dy, 14, 2, SOMBRERO)
 	_rect(imagen, 28, 0 + dy, 8, 4, SOMBRERO)
 	_rect(imagen, 28, 3 + dy, 8, 1, SOMBRERO_BANDA)
+	_vestir_jinete_frontal(imagen, dy, espalda)
 
 
 func _rect(imagen: Image, x: int, y: int, ancho: int, alto: int, color: Color) -> void:

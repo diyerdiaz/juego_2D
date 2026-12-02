@@ -45,6 +45,16 @@ func _cuenta(imagen: Image, color: Color, region: Rect2i) -> int:
 	return total
 
 
+## Color de cada pixel con alfa > 0 (el RGB bajo un pixel transparente no se ve ni importa).
+func _pixeles_visibles(imagen: Image) -> Array[Color]:
+	var colores: Array[Color] = []
+	for y: int in imagen.get_height():
+		for x: int in imagen.get_width():
+			var color: Color = imagen.get_pixel(x, y)
+			colores.append(color if color.a > 0.0 else Color(0, 0, 0, 0))
+	return colores
+
+
 func _es_montada(nombre: StringName) -> bool:
 	return String(nombre).begins_with("montado")
 
@@ -81,7 +91,7 @@ func test_el_caballo_sin_jinete_no_cambia_ni_un_pixel() -> void:
 		for cuadro: int in _normal.get_frame_count(nombre):
 			var a: Image = _imagen_cuadro(_normal, nombre, cuadro)
 			var b: Image = _imagen_cuadro(_navidad, nombre, cuadro)
-			assert_eq(a.get_data(), b.get_data(), "%s #%d" % [nombre, cuadro])
+			assert_eq(_pixeles_visibles(a), _pixeles_visibles(b), "%s #%d" % [nombre, cuadro])
 
 
 func test_el_jinete_lleva_gorro_rojo_con_borde_blanco_en_todos_los_cuadros() -> void:
@@ -92,7 +102,9 @@ func test_el_jinete_lleva_gorro_rojo_con_borde_blanco_en_todos_los_cuadros() -> 
 		for cuadro: int in _navidad.get_frame_count(nombre):
 			var imagen: Image = _imagen_cuadro(_navidad, nombre, cuadro)
 			var etiqueta: String = "%s #%d" % [nombre, cuadro]
-			assert_gt(_cuenta(imagen, ROJO_GORRO, REGION_CABEZA_JINETE), 3, "gorro rojo " + etiqueta)
+			assert_gt(
+				_cuenta(imagen, ROJO_GORRO, REGION_CABEZA_JINETE), 3, "gorro rojo " + etiqueta
+			)
 			assert_gt(_cuenta(imagen, BLANCO_PELUCHE, REGION_CABEZA_JINETE), 3, "borde " + etiqueta)
 
 

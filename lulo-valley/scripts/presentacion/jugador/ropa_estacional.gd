@@ -1,8 +1,9 @@
 class_name RopaEstacional
 extends Node
-## Cambia la ropa del jugador según la temporada navideña: alterna los `SpriteFrames` del sprite
-## entre la ropa normal y la navideña (mismas animaciones y cuadros). Al cambiar conserva la
-## animación en curso, el cuadro, su progreso y si estaba reproduciéndose. Se une al grupo
+## Cambia la ropa según la temporada navideña (jugador a pie y jinete del caballo): alterna los
+## `SpriteFrames` del sprite entre la ropa normal y la navideña (mismas animaciones y cuadros).
+## Al cambiar conserva la animación en curso, el cuadro, su progreso y si estaba reproduciéndose.
+## Se une al grupo
 ## `estacionales` (vista previa F9) y reevalúa la fecha cada `intervalo_reevaluacion` segundos.
 
 const INTERVALO_REEVALUACION_POR_DEFECTO: float = 60.0
