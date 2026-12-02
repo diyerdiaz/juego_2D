@@ -20,6 +20,7 @@ const LADO: int = MedidasMundo.LADO_BALDOSA
 const VELOCIDAD_DE_PRUEBA: float = 220.0
 const LLEGADA: float = 4.0
 const MAX_FRAMES_POR_TRAMO: int = 240
+const HUELLA: float = 8.0
 const ANCHO_MUNECO: float = 32.0
 const ALTO_MUNECO: float = 48.0
 const ANCHO_ARBOL: float = 48.0
@@ -80,6 +81,10 @@ func _rect_del_arbol(nodo: Node2D) -> Rect2:
 	return Rect2(base.x - ANCHO_ARBOL / 2.0, base.y - ALTO_ARBOL, ANCHO_ARBOL, ALTO_ARBOL)
 
 
+func _huella(rect: Rect2) -> Rect2:
+	return Rect2(rect.position.x, rect.end.y - HUELLA, rect.size.x, HUELLA)
+
+
 func _rects_de_decoracion(granja: Node2D) -> Dictionary:
 	var decoracion := granja.get_node("DecoracionNavidad") as Node2D
 	return {
@@ -110,7 +115,8 @@ func _arboles_y_arbustos(granja: Node2D) -> Array[Decorado]:
 
 func test_con_navidad_activada_la_decoracion_el_clima_y_la_novena_se_ven() -> void:
 	var granja := _navidad()
-	assert_true((granja.get_node("DecoracionNavidad") as Node2D).visible)
+	for pieza: Node in granja.get_node("DecoracionNavidad").get_children():
+		assert_true((pieza as Node2D).visible, "%s se ve" % pieza.name)
 	assert_true((granja.get_node("Jugador/Camera2D/ClimaNavidad") as Node2D).visible)
 	var novena := granja.get_node("Novena") as Novena
 	assert_true(novena.visible)
@@ -151,7 +157,7 @@ func test_la_decoracion_no_tapa_la_puerta_ni_el_campo_ni_el_caballo_ni_el_porton
 		assert_false(rect.intersects(puerta), "%s tapa la puerta" % nombre)
 		assert_false(rect.intersects(rect_campo), "%s tapa el campo" % nombre)
 		assert_false(rect.intersects(rect_caballo), "%s tapa al caballo" % nombre)
-		assert_true(interior.encloses(rect), "%s pisa la cerca" % nombre)
+		assert_true(interior.encloses(_huella(rect)), "%s pisa la cerca" % nombre)
 		for rect_porton: Rect2 in rects_porton:
 			assert_false(rect.intersects(rect_porton), "%s tapa el portón" % nombre)
 
@@ -269,7 +275,8 @@ func test_pulsar_e_en_la_novena_da_la_bienvenida() -> void:
 
 func test_sin_navidad_la_decoracion_el_clima_y_la_novena_quedan_ocultos() -> void:
 	var granja := _sin_navidad()
-	assert_false((granja.get_node("DecoracionNavidad") as Node2D).visible)
+	for pieza: Node in granja.get_node("DecoracionNavidad").get_children():
+		assert_false((pieza as Node2D).visible, "%s se oculta" % pieza.name)
 	assert_false((granja.get_node("Jugador/Camera2D/ClimaNavidad") as Node2D).visible)
 	var novena := granja.get_node("Novena") as Novena
 	assert_false(novena.visible)

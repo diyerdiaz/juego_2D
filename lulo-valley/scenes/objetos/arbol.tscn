@@ -1,8 +1,13 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/presentacion/objetos/decorado.gd" id="1_decorado"]
 [ext_resource type="Texture2D" path="res://assets/sprites/arbol.png" id="2_pino"]
 [ext_resource type="Texture2D" path="res://assets/sprites/arbol_2.png" id="3_andino"]
+
+[ext_resource type="Script" path="res://scripts/presentacion/navidad/textura_estacional.gd" id="4_estacional"]
+[ext_resource type="Script" path="res://scripts/presentacion/navidad/mecer_con_viento.gd" id="5_mecer"]
+[ext_resource type="Texture2D" path="res://assets/sprites/navidad/arbol_nevado.png" id="6_pino_nevado"]
+[ext_resource type="Texture2D" path="res://assets/sprites/navidad/arbol_2_nevado.png" id="7_andino_nevado"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_tronco"]
 size = Vector2(12, 8)
@@ -20,3 +25,19 @@ offset = Vector2(0, -20)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, 6)
 shape = SubResource("RectangleShape2D_tronco")
+
+[node name="MecerConViento" type="Node" parent="." node_paths=PackedStringArray("objetivo")]
+script = ExtResource("5_mecer")
+objetivo = NodePath("../Sprite2D")
+
+[node name="NievePino" type="Node" parent="." node_paths=PackedStringArray("objetivo")]
+script = ExtResource("4_estacional")
+objetivo = NodePath("../Sprite2D")
+textura_normal = ExtResource("2_pino")
+textura_navidad = ExtResource("6_pino_nevado")
+
+[node name="NieveAndino" type="Node" parent="." node_paths=PackedStringArray("objetivo")]
+script = ExtResource("4_estacional")
+objetivo = NodePath("../Sprite2D")
+textura_normal = ExtResource("3_andino")
+textura_navidad = ExtResource("7_andino_nevado")

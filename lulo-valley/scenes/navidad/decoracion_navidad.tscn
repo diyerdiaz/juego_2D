@@ -13,10 +13,10 @@ y_sort_enabled = true
 position = Vector2(96, 10)
 
 [node name="MunecoNieve" parent="." instance=ExtResource("3_muneco")]
-position = Vector2(-74, 54)
+position = Vector2(-32, 56)
 
 [node name="PapaNoel" parent="." instance=ExtResource("3_muneco")]
-position = Vector2(-40, 66)
+position = Vector2(-30, 100)
 variante = 1
 
 [node name="MunecoNieveChico" parent="." instance=ExtResource("3_muneco")]

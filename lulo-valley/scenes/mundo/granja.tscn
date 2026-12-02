@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=34 format=3]
 
 [ext_resource type="Script" path="res://scripts/presentacion/mundo/enlace_jugador_hud.gd" id="9_enlace"]
 [ext_resource type="Texture2D" path="res://assets/sprites/pasto.png" id="2_pasto"]
@@ -24,6 +24,15 @@
 [ext_resource type="Script" path="res://scripts/presentacion/mundo/limites_camara.gd" id="25_limites"]
 [ext_resource type="Script" path="res://scripts/presentacion/mundo/bordes_mapa.gd" id="27_bordes"]
 
+[ext_resource type="PackedScene" path="res://scenes/navidad/decoracion_navidad.tscn" id="28_decoracion"]
+[ext_resource type="PackedScene" path="res://scenes/clima/clima_navidad.tscn" id="29_clima"]
+[ext_resource type="PackedScene" path="res://scenes/mundo/novena.tscn" id="30_novena"]
+[ext_resource type="Script" path="res://scripts/presentacion/navidad/textura_estacional.gd" id="31_estacional"]
+[ext_resource type="Texture2D" path="res://assets/sprites/navidad/pasto_nevado.png" id="32_pasto_nevado"]
+[ext_resource type="Texture2D" path="res://assets/sprites/navidad/sendero_nevado.png" id="33_sendero_nevado"]
+[ext_resource type="Texture2D" path="res://assets/sprites/navidad/sendero_borde_nieve.png" id="34_borde_nieve"]
+[ext_resource type="Script" path="res://scripts/presentacion/mundo/enlace_clima_exterior.gd" id="35_enlace_clima"]
+
 [node name="Granja" type="Node2D"]
 y_sort_enabled = true
 
@@ -36,6 +45,11 @@ centered = false
 region_enabled = true
 region_rect = Rect2(0, 0, 1600, 1024)
 
+[node name="TexturaEstacional" type="Node" parent="Fondo"]
+script = ExtResource("31_estacional")
+textura_normal = ExtResource("2_pasto")
+textura_navidad = ExtResource("32_pasto_nevado")
+
 [node name="BordesMapa" type="StaticBody2D" parent="."]
 script = ExtResource("27_bordes")
 area = Rect2(-512, -512, 1600, 1024)
@@ -43,8 +57,19 @@ area = Rect2(-512, -512, 1600, 1024)
 [node name="Sendero" type="Node2D" parent="."]
 z_index = -1
 script = ExtResource("16_sendero")
-tramos = Array[Rect2i]([Rect2i(7, -2, 7, 2), Rect2i(12, -13, 2, 11)])
+tramos = Array[Rect2i]([Rect2i(7, -2, 7, 2), Rect2i(12, -13, 2, 11), Rect2i(14, -2, 5, 2)])
 textura = ExtResource("17_sendero")
+
+[node name="TexturaEstacional" type="Node" parent="Sendero"]
+script = ExtResource("31_estacional")
+propiedad = &"textura"
+textura_normal = ExtResource("17_sendero")
+textura_navidad = ExtResource("33_sendero_nevado")
+
+[node name="BordeNieve" type="Node" parent="Sendero"]
+script = ExtResource("31_estacional")
+propiedad = &"textura_borde"
+textura_navidad = ExtResource("34_borde_nieve")
 
 [node name="CampoCultivo" parent="." instance=ExtResource("3_campo")]
 z_index = -1
@@ -74,12 +99,15 @@ script = ExtResource("21_bosque")
 area = Rect2i(9, -14, 22, 24)
 semilla = 23
 densidad = 0.14
-exclusiones = Array[Rect2i]([Rect2i(14, -10, 7, 4)])
+exclusiones = Array[Rect2i]([Rect2i(14, -10, 7, 4), Rect2i(14, -6, 8, 6)])
 arboles_fijos = Array[Vector2i]([Vector2i(17, -8)])
 sendero = NodePath("../Sendero")
 escena_arbol = ExtResource("22_arbol")
 escena_arbusto = ExtResource("23_arbusto")
 escena_roca = ExtResource("24_roca")
+
+[node name="Novena" parent="." instance=ExtResource("30_novena")]
+position = Vector2(560, -124)
 
 [node name="Caballo" parent="." instance=ExtResource("26_caballo")]
 position = Vector2(130, -50)
@@ -92,6 +120,8 @@ position = Vector2(-48, 16)
 zoom = Vector2(3, 3)
 position_smoothing_enabled = true
 
+[node name="ClimaNavidad" parent="Jugador/Camera2D" instance=ExtResource("29_clima")]
+
 [node name="HUD" parent="." instance=ExtResource("5_hud")]
 
 [node name="Casa" parent="." instance=ExtResource("11_casa")]
@@ -99,6 +129,9 @@ position = Vector2(-112, -64)
 
 [node name="Puerta" parent="Casa" index="2" node_paths=PackedStringArray("destino")]
 destino = NodePath("../../Interior/MarcadorEntrada")
+
+[node name="DecoracionNavidad" parent="." instance=ExtResource("28_decoracion")]
+position = Vector2(-112, -64)
 
 [node name="Interior" parent="." instance=ExtResource("14_interior")]
 position = Vector2(2000, 0)
@@ -132,3 +165,8 @@ script = ExtResource("25_limites")
 jugador = NodePath("../Jugador")
 camara = NodePath("../Jugador/Camera2D")
 limites = Rect2i(-512, -512, 1600, 1024)
+
+[node name="EnlaceClimaExterior" type="Node" parent="." node_paths=PackedStringArray("limites", "clima")]
+script = ExtResource("35_enlace_clima")
+limites = NodePath("../LimitesCamara")
+clima = NodePath("../Jugador/Camera2D/ClimaNavidad")

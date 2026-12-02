@@ -1,7 +1,10 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/presentacion/objetos/decorado.gd" id="1_decorado"]
 [ext_resource type="Texture2D" path="res://assets/sprites/arbusto.png" id="2_arbusto"]
+
+[ext_resource type="Script" path="res://scripts/presentacion/navidad/textura_estacional.gd" id="3_estacional"]
+[ext_resource type="Texture2D" path="res://assets/sprites/navidad/arbusto_nevado.png" id="4_nevado"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_base"]
 size = Vector2(18, 8)
@@ -19,3 +22,9 @@ offset = Vector2(0, -4)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, 6)
 shape = SubResource("RectangleShape2D_base")
+
+[node name="NieveArbusto" type="Node" parent="." node_paths=PackedStringArray("objetivo")]
+script = ExtResource("3_estacional")
+objetivo = NodePath("../Sprite2D")
+textura_normal = ExtResource("2_arbusto")
+textura_navidad = ExtResource("4_nevado")

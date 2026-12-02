@@ -38,6 +38,12 @@ func _ready() -> void:
 	_reiniciar_temporizador()
 
 
+## Muestra u oculta las bolas y los hilos sin detener la simulación (al volver no hay "vacío").
+func mostrar_precipitacion(visible_ahora: bool) -> void:
+	_bolas.visible = visible_ahora
+	_hilos.visible = visible_ahora
+
+
 func lanzar_rafaga(fuerza: Vector2) -> Tween:
 	if _tween != null:
 		_tween.kill()
