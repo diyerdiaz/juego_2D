@@ -19,15 +19,15 @@ const ANCHO_CLIMA: float = 520.0
 const ALTO_CLIMA: float = 300.0
 const BOLAS_CLIMA: int = 120
 const PAUSA_CORTA: float = 0.5
-const PAUSA_BIENVENIDA: float = 3.0
+const PAUSA_BIENVENIDA: float = 2.5
 const TEXTO_SALIDA: String = "1. Sale de la casa decorada, sobre el pasto nevado"
 const TEXTO_ARBOL: String = "2. Pasa junto al árbol de Navidad y los muñecos"
 const TEXTO_PORTON: String = "3. Sale por el portón y sigue el sendero"
 const TEXTO_LLEGADA: String = "4. Llega a la novena y pulsa E"
 const TEXTO_BIENVENIDA: String = "5. ¡Los elfos le dan la bienvenida!"
-const RUTA_SALIDA: Array[Vector2] = [Vector2(-112, 10), Vector2(-58, 10)]
+const RUTA_SALIDA: Array[Vector2] = [Vector2(-112, 10), Vector2(-54, 10)]
 const PUNTO_BAJO_EL_ARBOL: Vector2 = Vector2(-16, -26)
-const RUTA_ARBOL: Array[Vector2] = [Vector2(-58, -26), PUNTO_BAJO_EL_ARBOL, Vector2(60, -26)]
+const RUTA_ARBOL: Array[Vector2] = [Vector2(-54, -26), PUNTO_BAJO_EL_ARBOL, Vector2(60, -26)]
 const RUTA_PORTON: Array[Vector2] = [Vector2(190, -26), Vector2(190, -48), Vector2(420, -48)]
 const RUTA_NOVENA: Array[Vector2] = [Vector2(560, -48)]
 
@@ -35,6 +35,7 @@ const RUTA_NOVENA: Array[Vector2] = [Vector2(560, -48)]
 @export var ejecutar_al_iniciar: bool = true
 @export var salir_al_terminar: bool = true
 
+var ruta_completa: bool = true
 var paso_junto_al_arbol: bool = false
 var salio_por_el_porton: bool = false
 var llego_a_la_novena: bool = false
@@ -100,7 +101,8 @@ func _ampliar_clima() -> void:
 
 func _recorrer(ruta: Array[Vector2]) -> void:
 	for punto: Vector2 in ruta:
-		await _ir_a(punto)
+		var llego: bool = await _ir_a(punto)
+		ruta_completa = ruta_completa and llego
 		if punto == PUNTO_BAJO_EL_ARBOL:
 			var distancia: float = _jugador.global_position.distance_to(_arbol.global_position)
 			paso_junto_al_arbol = distancia < DISTANCIA_JUNTO_AL_ARBOL
@@ -121,7 +123,7 @@ func _borde_este_del_lote() -> float:
 	return MedidasMundo.a_pixeles(_cerramiento.area).end.x
 
 
-func _ir_a(destino: Vector2) -> void:
+func _ir_a(destino: Vector2) -> bool:
 	var restante: float = TIEMPO_MAXIMO_TRAMO
 	while restante > 0.0 and _jugador.global_position.distance_to(destino) > LLEGADA:
 		_jugador.entrada_externa = (destino - _jugador.global_position).normalized()
@@ -129,6 +131,7 @@ func _ir_a(destino: Vector2) -> void:
 		restante -= get_physics_process_delta_time()
 	_jugador.entrada_externa = Vector2.ZERO
 	await get_tree().physics_frame
+	return _jugador.global_position.distance_to(destino) <= LLEGADA
 
 
 func _narrar(mensaje: String, pausa: float) -> void:

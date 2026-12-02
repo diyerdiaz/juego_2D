@@ -45,6 +45,7 @@ func test_la_demo_sale_de_casa_pasa_por_el_arbol_llega_a_la_novena_y_recibe_la_b
 	watch_signals(demo)
 	await wait_for_signal(demo.demo_terminada, ESPERA_MAXIMA)
 	assert_signal_emitted(demo, "demo_terminada")
+	assert_true(demo.ruta_completa, "alcanzó cada punto de la ruta sin atascarse")
 	assert_true(demo.paso_junto_al_arbol, "pasó junto al árbol de Navidad")
 	assert_true(demo.salio_por_el_porton, "salió por el portón")
 	assert_true(demo.llego_a_la_novena, "siguió el sendero hasta la novena")
