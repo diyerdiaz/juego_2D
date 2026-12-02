@@ -171,6 +171,18 @@ func test_mientras_trabajan_los_elfos_dicen_las_frases_de_los_datos() -> void:
 	assert_has(_evento.celebracion.frases, globo.texto())
 
 
+func test_acelerar_reduce_los_tiempos_de_colocacion_y_de_caminata() -> void:
+	var intervalo: float = _evento.intervalo_colocacion
+	var velocidad: float = _evento.velocidad_elfos
+	var pausa: float = _evento.pausa_antes_de_encender
+	_evento.acelerar(2.0)
+	assert_eq(_evento.intervalo_colocacion, intervalo / 2.0)
+	assert_eq(_evento.velocidad_elfos, velocidad * 2.0)
+	assert_eq(_evento.pausa_antes_de_encender, pausa / 2.0)
+	var reloj := _evento.get_node("TemporizadorVelitas") as Timer
+	assert_eq(reloj.wait_time, _evento.intervalo_colocacion)
+
+
 func test_el_gestor_las_lanza_el_7_de_diciembre_al_anochecer_y_no_antes() -> void:
 	var contenedor := Node2D.new()
 	add_child_autofree(contenedor)
@@ -194,5 +206,6 @@ func test_al_terminar_el_evento_se_desvanece_y_avisa() -> void:
 	_evento.finalizar()
 	assert_true(_evento.esta_terminando())
 	assert_true((_evento.get_node("TemporizadorVelitas") as Timer).is_stopped())
-	await wait_until(func() -> bool: return _evento.modulate.a <= 0.01, 2.0)
+	await wait_for_signal(_evento.evento_terminado, 3.0)
 	assert_signal_emitted(_evento, "evento_terminado")
+	assert_lte(_evento.modulate.a, 0.01)

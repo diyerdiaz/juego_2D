@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DatosCelebracion" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dominio/eventos/datos_celebracion.gd" id="1_datos"]
+
+[resource]
+script = ExtResource("1_datos")
+posiciones = PackedVector2Array(104, -33, 104, -11, 104, 11, 104, 33)
+accion = &"quieto"
+frases = PackedStringArray("Una velita por la paz", "Una velita por la familia", "¡Que se vea hasta el cielo!", "Una velita por los que no están")
+intervalo_frases = 3.4
+duracion_globo = 2.8

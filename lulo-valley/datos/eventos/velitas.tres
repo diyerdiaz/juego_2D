@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DatosEventoFestivo" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/dominio/eventos/datos_evento_festivo.gd" id="1_datos"]
+[ext_resource type="PackedScene" path="res://scenes/eventos/velitas.tscn" id="2_escena"]
+
+[resource]
+script = ExtResource("1_datos")
+id = &"velitas"
+nombre = "Día de las velitas"
+mes = 12
+dia = 7
+hora_inicio_juego = 1080
+escena = ExtResource("2_escena")
+posicion = Vector2(96, 64)
+duracion_minutos = 120

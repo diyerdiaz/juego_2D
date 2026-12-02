@@ -136,3 +136,25 @@ func test_la_decoracion_del_camino_no_tiene_colision_fuera_de_navidad() -> void:
 	_crear_granja(FECHA_DE_VERANO)
 	for cuerpo: Node in _camino().find_children("*", "CollisionObject2D", true, false):
 		assert_eq((cuerpo as CollisionObject2D).collision_layer, 0)
+
+
+func test_la_vista_previa_de_un_evento_de_diciembre_muestra_el_camino() -> void:
+	_crear_granja(FECHA_DE_VERANO)
+	var gestor := _granja.get_node("GestorEventos") as GestorEventos
+	gestor.lanzar_vista_previa(RegistroEventos.buscar(&"velitas"))
+	assert_true(_camino().visible)
+	assert_false(_campo().visible)
+
+
+func test_la_vista_previa_de_un_evento_de_verano_muestra_el_cultivo() -> void:
+	_crear_granja(FECHA_NAVIDENA)
+	var verano := DatosEventoFestivo.new()
+	verano.id = &"verano"
+	verano.nombre = "Verano"
+	verano.mes = 7
+	verano.dia = 4
+	verano.escena = RegistroEventos.buscar(&"velitas").escena
+	var gestor := _granja.get_node("GestorEventos") as GestorEventos
+	gestor.lanzar_vista_previa(verano)
+	assert_false(_camino().visible)
+	assert_true(_campo().visible)

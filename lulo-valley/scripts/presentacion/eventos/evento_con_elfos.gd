@@ -1,7 +1,8 @@
 class_name EventoConElfos
 extends EventoFestivo
-## Evento festivo con pólvora y un grupo de elfos que celebran: actúan y se turnan para decir
-## las frases de sus datos. Las celebraciones concretas añaden lo suyo (mesa, año en el cielo).
+## Evento festivo con un grupo de elfos que celebran: actúan y se turnan para decir las frases
+## de sus datos. La pólvora (nodo `Fuegos`) es opcional. Las celebraciones concretas añaden lo
+## suyo (mesa, año en el cielo, velitas).
 
 @export var celebracion: DatosCelebracion
 @export var escena_elfo: PackedScene
@@ -10,20 +11,22 @@ var elfos: Array[Elfo] = []
 
 var _turno: int = 0
 
-@onready var _fuegos: FuegosArtificiales = $Fuegos
+@onready var _fuegos: FuegosArtificiales = get_node_or_null("Fuegos") as FuegosArtificiales
 @onready var _temporizador: Timer = $TemporizadorFrases
 
 
 func iniciar() -> void:
 	_crear_elfos()
-	_fuegos.iniciar_espectaculo()
+	if _fuegos != null:
+		_fuegos.iniciar_espectaculo()
 	_temporizador.wait_time = celebracion.intervalo_frases
 	_temporizador.timeout.connect(decir_siguiente)
 	_temporizador.start()
 
 
 func finalizar() -> void:
-	_fuegos.detener()
+	if _fuegos != null:
+		_fuegos.detener()
 	_temporizador.stop()
 	super.finalizar()
 

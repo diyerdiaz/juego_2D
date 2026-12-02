@@ -1,0 +1,18 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/presentacion/eventos/evento_velitas.gd" id="1_evento"]
+[ext_resource type="Resource" path="res://datos/eventos/celebraciones/velitas.tres" id="2_celebracion"]
+[ext_resource type="PackedScene" path="res://scenes/entidades/elfo.tscn" id="3_elfo"]
+[ext_resource type="PackedScene" path="res://scenes/eventos/velita.tscn" id="4_velita"]
+
+[node name="Velitas" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_evento")
+escena_velita = ExtResource("4_velita")
+puntos_velitas = PackedVector2Array(72, -24, 72, 24, 36, -24, 36, 24, 0, -24, 0, 24, -36, -24, -36, 24, -72, -24, -72, 24)
+celebracion = ExtResource("2_celebracion")
+escena_elfo = ExtResource("3_elfo")
+
+[node name="TemporizadorFrases" type="Timer" parent="."]
+
+[node name="TemporizadorVelitas" type="Timer" parent="."]
