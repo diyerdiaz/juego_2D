@@ -57,6 +57,11 @@ func filtro_de_raton() -> Control.MouseFilter:
 	return _panel.mouse_filter
 
 
+func opacidad_del_fondo() -> float:
+	var fondo := _panel.get_theme_stylebox(&"panel") as StyleBoxFlat
+	return fondo.bg_color.a if fondo != null else 0.0
+
+
 func borde_superior() -> float:
 	return _panel.offset_top
 

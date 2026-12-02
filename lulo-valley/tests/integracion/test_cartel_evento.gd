@@ -93,5 +93,9 @@ func test_va_por_encima_del_hud_y_por_debajo_del_menu() -> void:
 	assert_lt(_cartel.layer, CAPA_DEL_MENU)
 
 
+func test_el_fondo_es_casi_opaco_para_leerse_sobre_la_pirotecnia() -> void:
+	assert_gte(_cartel.opacidad_del_fondo(), 0.9)
+
+
 func test_no_tapa_la_barra_del_hud() -> void:
 	assert_gte(_cartel.borde_superior(), ALTO_DE_LA_BARRA_DEL_HUD)

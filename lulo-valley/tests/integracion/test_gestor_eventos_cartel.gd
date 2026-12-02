@@ -104,3 +104,60 @@ func test_la_granja_conecta_el_cartel_con_el_gestor() -> void:
 		assert_eq(gestor.cartel.texto_nombre(), datos.nombre)
 		assert_eq(gestor.cartel.texto_fecha(), datos.texto_fecha())
 		assert_eq(gestor.cartel.texto_descripcion(), datos.descripcion)
+
+
+func _granja_con_menu() -> Node2D:
+	var granja := GRANJA.instantiate() as Node2D
+	add_child_autofree(granja)
+	return granja
+
+
+func _elegir_con_el_menu(granja: Node2D, datos: DatosEventoFestivo) -> CartelEvento:
+	var menu := granja.get_node("MenuEventos") as MenuEventos
+	menu.abrir()
+	menu.elegir(datos)
+	return granja.get_node("CartelEvento") as CartelEvento
+
+
+func _verificar_cartel(cartel: CartelEvento, datos: DatosEventoFestivo) -> void:
+	assert_true(cartel.esta_visible(), "cartel visible de %s" % datos.id)
+	assert_eq(cartel.texto_nombre(), datos.nombre, datos.id)
+	assert_eq(cartel.texto_fecha(), datos.texto_fecha(), datos.id)
+	assert_eq(cartel.texto_descripcion(), datos.descripcion, datos.id)
+
+
+func test_cada_ficha_del_indice_muestra_su_cartel_al_elegirla_con_f9() -> void:
+	var indice := load(RegistroEventos.INDICE) as IndiceEventos
+	assert_gt(indice.eventos.size(), 0)
+	for datos: DatosEventoFestivo in indice.eventos:
+		var granja: Node2D = _granja_con_menu()
+		var cartel: CartelEvento = _elegir_con_el_menu(granja, datos)
+		_verificar_cartel(cartel, datos)
+		await wait_seconds(1.0)
+		_verificar_cartel(cartel, datos)
+		assert_eq(cartel.opacidad(), 1.0, "se ve completo: %s" % datos.id)
+		granja.queue_free()
+		await wait_process_frames(2)
+
+
+func test_elegir_el_mismo_evento_dos_veces_vuelve_a_mostrar_el_cartel() -> void:
+	var indice := load(RegistroEventos.INDICE) as IndiceEventos
+	var granja: Node2D = _granja_con_menu()
+	for datos: DatosEventoFestivo in indice.eventos:
+		var cartel: CartelEvento = _elegir_con_el_menu(granja, datos)
+		cartel.ocultar()
+		_elegir_con_el_menu(granja, datos)
+		_verificar_cartel(cartel, datos)
+		await wait_seconds(0.8)
+		_verificar_cartel(cartel, datos)
+		assert_eq(cartel.opacidad(), 1.0, "se ve completo: %s" % datos.id)
+
+
+func test_elegir_un_evento_tras_otro_muestra_siempre_el_ultimo() -> void:
+	var granja: Node2D = _granja_con_menu()
+	var gestor := granja.get_node("GestorEventos") as GestorEventos
+	for datos: DatosEventoFestivo in gestor.eventos:
+		var cartel: CartelEvento = _elegir_con_el_menu(granja, datos)
+		_verificar_cartel(cartel, datos)
+		await wait_seconds(0.3)
+		_verificar_cartel(cartel, datos)
