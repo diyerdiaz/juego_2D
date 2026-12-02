@@ -65,3 +65,19 @@ func test_un_texto_largo_se_ajusta_en_varias_lineas() -> void:
 	await wait_process_frames(3)
 	var panel := globo.get_node("Panel") as Control
 	assert_lte(panel.size.x, GloboDialogo.ANCHO_MAXIMO + 16.0)
+
+
+func test_un_texto_largo_no_crece_demasiado_en_altura() -> void:
+	var globo := _crear()
+	globo.mostrar("Ven a nuestras almas, Jesús, ven, no tardes tanto", 1.0)
+	await wait_process_frames(3)
+	var panel := globo.get_node("Panel") as Control
+	assert_lt(panel.size.y, 60.0, "pocas lineas, no una letra por linea")
+
+
+func test_el_texto_se_reparte_en_lineas_que_caben_en_el_ancho_maximo() -> void:
+	var globo := _crear()
+	globo.mostrar("Ven a nuestras almas, Jesús, ven, no tardes tanto", 1.0)
+	var lineas: PackedStringArray = globo.texto().split("\n")
+	assert_gt(lineas.size(), 1)
+	assert_lt(lineas.size(), 6)

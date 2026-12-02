@@ -137,6 +137,11 @@ func test_un_paso_individual_solo_mueve_a_ese_elfo() -> void:
 	assert_eq(novena.elfos[1].globo_actual().texto(), "Tres")
 
 
+func test_el_portavoz_es_un_elfo_del_extremo_para_no_tapar_el_pesebre() -> void:
+	var novena := _crear()
+	assert_eq(novena.portavoz(), novena.elfos[0])
+
+
 func test_un_paso_para_todos_muestra_la_frase_en_el_globo_del_portavoz() -> void:
 	var novena := _crear(_guion_corto())
 	novena.iniciar()
