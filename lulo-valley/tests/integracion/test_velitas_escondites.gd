@@ -10,6 +10,7 @@ const CUERPO: Vector2 = Vector2(12, 10)
 const HOLGURA: float = 18.0
 const ALCANCE_DEL_JUGADOR: float = 28.0
 const DISTANCIA_A_OTROS_INTERACTUABLES: float = 24.0
+const MINIMO_DE_CELDAS: int = 3000
 const CAMPO: Rect2 = Rect2(0, 0, 192, 128)
 
 var _granja: Node2D
@@ -107,6 +108,7 @@ func test_el_jugador_puede_llegar_caminando_hasta_todas() -> void:
 	var espacio: PhysicsDirectSpaceState2D = _granja.get_world_2d().direct_space_state
 	var area: Rect2 = (_granja.get_node("BordesMapa") as BordesMapa).area
 	var celdas: Array[Vector2] = _celdas_alcanzables(espacio, area)
+	assert_gt(celdas.size(), MINIMO_DE_CELDAS, "el recorrido debe cubrir buena parte del mapa")
 	for punto: Vector2 in _globales():
 		var cerca: bool = celdas.any(
 			func(celda: Vector2) -> bool: return celda.distance_to(punto) <= ALCANCE_DEL_JUGADOR

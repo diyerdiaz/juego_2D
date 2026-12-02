@@ -1,11 +1,11 @@
 class_name Velita
 extends Area2D
-## Velita del Día de las velitas: nace apagada y se enciende con E (o por un elfo). Encendida,
-## su llama titila y su luz cálida parpadea. Una velita encendida deja de ser interactuable.
+## Velita del camino del Día de las velitas: nace apagada y la enciende un elfo (el jugador no
+## interactúa con ella, para que E junto a los elfos siempre entregue). Encendida, su llama
+## titila y su luz cálida parpadea.
 
 signal encendida(velita: Velita)
 
-const GRUPO_INTERACTUABLES: StringName = &"interactuables"
 const CUADROS_POR_COLOR: int = 3
 const CANTIDAD_COLORES: int = 4
 const SEMIPERIODO_TITILEO: float = 0.18
@@ -39,17 +39,11 @@ func esta_titilando() -> bool:
 	return _titileo != null and _titileo.is_running()
 
 
-func interactuar() -> bool:
-	return encender()
-
-
 ## Prende la llama. Devuelve false si ya estaba encendida.
 func encender() -> bool:
 	if _encendida:
 		return false
 	_encendida = true
-	remove_from_group(GRUPO_INTERACTUABLES)
-	collision_layer = 0
 	_luz.visible = true
 	_iniciar_titileo()
 	encendida.emit(self)

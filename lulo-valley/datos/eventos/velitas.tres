@@ -13,4 +13,4 @@ dia = 7
 hora_inicio_juego = 1080
 escena = ExtResource("2_escena")
 posicion = Vector2(96, 64)
-duracion_minutos = 120
+extiende_noche_hasta = 1890

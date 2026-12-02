@@ -1,18 +1,66 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/presentacion/eventos/evento_velitas.gd" id="1_evento"]
 [ext_resource type="Resource" path="res://datos/eventos/celebraciones/velitas.tres" id="2_celebracion"]
 [ext_resource type="PackedScene" path="res://scenes/entidades/elfo.tscn" id="3_elfo"]
 [ext_resource type="PackedScene" path="res://scenes/eventos/velita.tscn" id="4_velita"]
+[ext_resource type="PackedScene" path="res://scenes/eventos/velita_perdida.tscn" id="5_perdida"]
+[ext_resource type="Script" path="res://scripts/presentacion/eventos/zona_entrega_velitas.gd" id="6_zona"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_entrega"]
+size = Vector2(56, 104)
 
 [node name="Velitas" type="Node2D"]
 y_sort_enabled = true
 script = ExtResource("1_evento")
 escena_velita = ExtResource("4_velita")
+escena_velita_perdida = ExtResource("5_perdida")
 puntos_velitas = PackedVector2Array(72, -24, 72, 24, 36, -24, 36, 24, 0, -24, 0, 24, -36, -24, -36, 24, -72, -24, -72, 24)
+puntos_escondite = PackedVector2Array(-226, 36, -156, 71, -406, -24, -426, -164, -346, 206, -156, 266, -36, 206, 104, 296, 244, 336, -276, 356)
 celebracion = ExtResource("2_celebracion")
 escena_elfo = ExtResource("3_elfo")
 
 [node name="TemporizadorFrases" type="Timer" parent="."]
 
-[node name="TemporizadorVelitas" type="Timer" parent="."]
+[node name="ZonaEntrega" type="Area2D" parent="." groups=["interactuables"]]
+position = Vector2(104, 0)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("6_zona")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ZonaEntrega"]
+shape = SubResource("RectangleShape2D_entrega")
+
+[node name="Marcador" type="CanvasLayer" parent="."]
+layer = 20
+visible = false
+
+[node name="Panel" type="PanelContainer" parent="Marcador"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -240.0
+offset_top = 64.0
+offset_right = 240.0
+offset_bottom = 116.0
+grow_horizontal = 2
+
+[node name="Caja" type="VBoxContainer" parent="Marcador/Panel"]
+layout_mode = 2
+
+[node name="Contador" type="Label" parent="Marcador/Panel/Caja"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Velitas: 0 / 10"
+horizontal_alignment = 1
+
+[node name="Mensaje" type="Label" parent="Marcador/Panel/Caja"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+autowrap_mode = 3
