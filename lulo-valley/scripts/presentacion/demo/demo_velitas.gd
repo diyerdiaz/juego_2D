@@ -1,9 +1,10 @@
 class_name DemoVelitas
 extends Node2D
-## Demostración guionizada del camino navideño y del Día de las velitas en la granja real:
-## en diciembre el camino decorado reemplaza al cultivo; el 7 de diciembre, a las 18:00, los
-## elfos colocan y encienden velitas, el jugador enciende algunas con E, aparece el mensaje
-## festivo y celebran; al salir de la temporada vuelve el cultivo tal como estaba.
+## Demostración guionizada del camino navideño y del reto del Día de las velitas en la granja
+## real: en diciembre el camino decorado reemplaza al cultivo; el 7 de diciembre, a las 18:00, un
+## elfo avisa que se perdieron las velitas; el jugador las busca por la granja, las recoge con E,
+## las entrega a los elfos (en varios viajes) y los elfos las colocan y las prenden; con todas
+## encendidas aparece el mensaje festivo y celebran; al salir de la temporada vuelve el cultivo.
 
 signal demo_terminada
 
@@ -16,23 +17,33 @@ const HORA_DE_DIA: int = 10 * Calendario.MINUTOS_POR_HORA
 const HORA_INICIAL: int = 17 * Calendario.MINUTOS_POR_HORA + 30
 const DURACION_ANOCHECER: float = 2.4
 const CENTRO_DEL_CAMINO: Vector2 = Vector2(96, 70)
-const FRENTE_A_LA_VELITA: Vector2 = Vector2(0, 20)
-const PAUSA_CAMINO: float = 4.5
+const FRENTE_A_LA_VELITA: Vector2 = Vector2(0, -24)
+const FRENTE_A_LOS_ELFOS: Vector2 = Vector2(-46, 0)
+const VELOCIDAD_DEL_JUGADOR: float = 190.0
+const UMBRAL_DE_LLEGADA: float = 4.0
+const PAUSA_CAMINO: float = 4.0
+const PAUSA_AVISO: float = 3.5
+const PAUSA_TRAS_E: float = 0.7
 const PAUSA_CELEBRACION: float = 4.5
 const PAUSA_CULTIVO: float = 4.0
 const PAUSA_DESVANECIDO: float = 1.4
 const ESPERA_MAXIMA: float = 60.0
-const VELITAS_QUE_ENCIENDE_EL_JUGADOR: Array[int] = [1, 4]
+const ESPERA_CAMINATA: float = 12.0
+const INTENTOS_DE_E: int = 30
+const VELITAS_POR_VIAJE: Array[int] = [2, 4]
 const PARCELAS_A_SEMBRAR: int = 8
 const TEXTO_CAMINO: String = "1. Diciembre: el camino navideño reemplaza al cultivo"
 const TEXTO_ANOCHECER: String = "2. 7 de diciembre, anochece: Día de las velitas"
-const TEXTO_ELFOS: String = "3. Los elfos van colocando y encendiendo velitas"
-const TEXTO_JUGADOR: String = "   Pulsa E: tú también enciendes una velita"
-const TEXTO_FINAL: String = "4. Todas encendidas: ¡Feliz día de las velitas!"
-const TEXTO_CULTIVO: String = "5. Fuera de temporada vuelve el cultivo, tal como estaba"
+const TEXTO_AVISO: String = "3. ¡Se perdieron las velitas! Hay que buscarlas"
+const TEXTO_BUSCAR: String = "4. Las encuentras por la granja y las recoges con E"
+const TEXTO_ENTREGAR: String = "5. Se las entregas a los elfos con E"
+const TEXTO_ELFOS: String = "6. Los elfos las colocan en el camino y las prenden"
+const TEXTO_SEGUIR: String = "7. Sigues buscando: la entrega es de a poco"
+const TEXTO_FINAL: String = "8. Todas encendidas: ¡Feliz día de las velitas!"
+const TEXTO_CULTIVO: String = "9. Fuera de temporada vuelve el cultivo, tal como estaba"
 
 @export var ritmo: float = 1.0
-## Velocidad del evento de velitas (1 = la del juego); la demostración lo apura para el video.
+## Velocidad de los elfos (1 = la del juego); la demostración la apura para el video.
 @export var aceleracion: float = 2.2
 @export var ejecutar_al_iniciar: bool = true
 @export var salir_al_terminar: bool = true
@@ -40,8 +51,10 @@ const TEXTO_CULTIVO: String = "5. Fuera de temporada vuelve el cultivo, tal como
 var parcelas_sembradas: int = 0
 var vio_camino: bool = false
 var hubo_velitas: bool = false
-var elfos_colocaron: bool = false
-var encendidas_por_el_jugador: int = 0
+var hubo_aviso: bool = false
+var velitas_recogidas: int = 0
+var entregas_hechas: int = 0
+var encendidas_por_elfos: int = 0
 var hubo_mensaje: bool = false
 var elfos_celebraron: bool = false
 var volvio_el_cultivo: bool = false
@@ -83,7 +96,7 @@ func _ready() -> void:
 func _ejecutar() -> void:
 	await _diciembre()
 	await _anochecer()
-	var evento: EventoVelitas = await _ayudar_a_encender()
+	var evento: EventoVelitas = await _el_reto()
 	await _celebracion(evento)
 	await _volver_el_cultivo(evento)
 	demo_terminada.emit()
@@ -119,28 +132,86 @@ func _multiplicador_del_anochecer(hora_de_inicio: int) -> float:
 	return float(hora_de_inicio - HORA_INICIAL) / (DURACION_ANOCHECER * ritmo)
 
 
-func _ayudar_a_encender() -> EventoVelitas:
+func _el_reto() -> EventoVelitas:
 	var evento := _granja.get_node_or_null("Velitas") as EventoVelitas
 	if evento == null:
 		return null
 	evento.acelerar(aceleracion)
-	_texto.text = TEXTO_ELFOS
-	for indice: int in VELITAS_QUE_ENCIENDE_EL_JUGADOR:
-		await _esperar_hasta(func() -> bool: return evento.velitas.size() > indice)
-		elfos_colocaron = true
-		await _encender_con_e(evento.velitas[indice])
+	evento.velitas_entregadas.connect(func(_cantidad: int) -> void: entregas_hechas += 1)
+	_texto.text = TEXTO_AVISO
+	hubo_aviso = _hay_globo_con(evento, evento.mensaje_inicio)
+	await _esperar(PAUSA_AVISO)
+	_jugador.velocidad = VELOCIDAD_DEL_JUGADOR
+	var primer_viaje: bool = true
+	for cantidad: int in VELITAS_POR_VIAJE:
+		await _viaje(evento, cantidad, primer_viaje)
+		primer_viaje = false
+		_texto.text = TEXTO_SEGUIR
+	await _viaje(evento, evento.busqueda.faltan_por_encontrar(), false)
 	return evento
 
 
-func _encender_con_e(velita: Velita) -> void:
-	_texto.text = TEXTO_JUGADOR
-	_ir_a(velita.global_position + FRENTE_A_LA_VELITA)
+## Busca `cantidad` velitas (caminando en el primer viaje) y se las lleva a los elfos.
+func _viaje(evento: EventoVelitas, cantidad: int, caminando: bool) -> void:
+	if caminando:
+		_texto.text = TEXTO_BUSCAR
+	for _vuelta in cantidad:
+		await _recoger_con_e(evento.perdidas[0], caminando)
+	_texto.text = TEXTO_ENTREGAR
+	await _entregar_con_e(evento, caminando)
+	_texto.text = TEXTO_ELFOS
+	await _esperar_hasta(func() -> bool: return _todas_prendidas(evento))
+
+
+func _todas_prendidas(evento: EventoVelitas) -> bool:
+	return (
+		evento.velitas.size() == evento.busqueda.entregadas()
+		and evento.velitas.all(func(velita: Velita) -> bool: return velita.esta_encendida())
+	)
+
+
+func _recoger_con_e(perdida: VelitaPerdida, caminando: bool) -> void:
+	await _acudir(perdida.global_position + FRENTE_A_LA_VELITA, Vector2.DOWN, caminando)
+	if await _pulsar_e():
+		velitas_recogidas += 1
+	await _esperar(PAUSA_TRAS_E)
+
+
+func _entregar_con_e(evento: EventoVelitas, caminando: bool) -> void:
+	var zona := evento.get_node("ZonaEntrega") as Node2D
+	await _acudir(zona.global_position + FRENTE_A_LOS_ELFOS, Vector2.RIGHT, caminando)
+	await _pulsar_e()
+	await _esperar(PAUSA_TRAS_E)
+
+
+## Pulsa E; si todavía no hay nada al alcance (la física aún se actualiza), reintenta unos cuadros.
+func _pulsar_e() -> bool:
+	for _intento in INTENTOS_DE_E:
+		if _jugador.interactuar():
+			return true
+		await get_tree().physics_frame
+	return false
+
+
+## Lleva al jugador a un punto (caminando en L, o de un salto en los viajes largos) y lo orienta.
+func _acudir(destino: Vector2, mirada: Vector2, caminando: bool) -> void:
+	if caminando and ritmo > 0.0:
+		await _caminar_hasta(Vector2(_jugador.global_position.x, destino.y))
+		await _caminar_hasta(destino)
+	else:
+		_ir_a(destino)
+	_jugador.mirar_hacia(mirada)
 	await get_tree().physics_frame
 	await get_tree().physics_frame
-	var estaba_apagada: bool = not velita.esta_encendida()
-	if _jugador.interactuar() and estaba_apagada:
-		encendidas_por_el_jugador += 1
-	await _esperar(0.8)
+
+
+func _caminar_hasta(destino: Vector2) -> void:
+	var restante: float = ESPERA_CAMINATA
+	while _jugador.global_position.distance_to(destino) > UMBRAL_DE_LLEGADA and restante > 0.0:
+		_jugador.entrada_externa = (destino - _jugador.global_position).normalized()
+		await get_tree().physics_frame
+		restante -= get_physics_process_delta_time()
+	_jugador.entrada_externa = Vector2.ZERO
 
 
 func _celebracion(evento: EventoVelitas) -> void:
@@ -148,6 +219,9 @@ func _celebracion(evento: EventoVelitas) -> void:
 		return
 	await _esperar_hasta(evento.esta_completado)
 	_texto.text = TEXTO_FINAL
+	encendidas_por_elfos = evento.velitas.filter(
+		func(velita: Velita) -> bool: return velita.esta_encendida()
+	).size()
 	hubo_mensaje = evento.esta_completado() and _hay_globo_con(evento, evento.mensaje_final)
 	elfos_celebraron = evento.elfos.all(
 		func(elfo: Elfo) -> bool: return elfo.animacion() == evento.accion_celebracion
