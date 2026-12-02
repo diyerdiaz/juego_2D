@@ -35,6 +35,17 @@ func avanzar(segundos_reales: float) -> void:
 	_vigilar_hora_limite()
 
 
+## Pone el reloj en una hora del día actual sin cruzar la hora límite (no manda a dormir).
+func adelantar_a(minutos: int) -> void:
+	var destino: int = mini(minutos, MINUTOS_HORA_LIMITE - 1)
+	_minutos_exactos = destino
+	_hora_limite_emitida = false
+	if destino == minutos_del_dia:
+		return
+	minutos_del_dia = destino
+	minuto_cambiado.emit()
+
+
 func dormir() -> void:
 	var dia_que_termina: int = dia
 	dia += 1

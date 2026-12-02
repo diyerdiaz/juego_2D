@@ -11,8 +11,8 @@ func after_each() -> void:
 func test_sin_forzar_se_usa_la_fecha_del_sistema() -> void:
 	var sistema: Dictionary = Time.get_date_dict_from_system()
 	var fecha: Dictionary = TemporadaNavidad.fecha_o_sistema()
-	assert_eq(fecha["day"], sistema["day"])
-	assert_eq(fecha["month"], sistema["month"])
+	assert_eq(fecha["day"] as int, sistema["day"] as int)
+	assert_eq(fecha["month"] as int, sistema["month"] as int)
 
 
 func test_la_fecha_forzada_manda_sobre_la_del_sistema() -> void:

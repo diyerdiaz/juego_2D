@@ -9,6 +9,8 @@ const MES_FIN: int = 1
 const DIA_FIN: int = 6
 
 static var modo: Modo = Modo.AUTOMATICO
+## Fecha que sustituye a la del sistema (vista previa de eventos). Vacía: se usa la del sistema.
+static var fecha_forzada: Dictionary = {}
 
 
 static func esta_activa(fecha: Dictionary = {}) -> bool:
@@ -30,7 +32,9 @@ static func suprimida() -> bool:
 
 ## La fecha recibida o, si viene vacía, la del sistema. Fuente única de fecha de las temporadas.
 static func fecha_o_sistema(fecha: Dictionary = {}) -> Dictionary:
-	return fecha if not fecha.is_empty() else Time.get_date_dict_from_system()
+	if not fecha.is_empty():
+		return fecha
+	return fecha_forzada if not fecha_forzada.is_empty() else Time.get_date_dict_from_system()
 
 
 static func _en_temporada(mes: int, dia: int) -> bool:
