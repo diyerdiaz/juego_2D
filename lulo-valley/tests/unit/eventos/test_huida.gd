@@ -20,7 +20,9 @@ func test_el_desvio_gira_la_huida_para_esquivar() -> void:
 
 
 func test_con_la_amenaza_encima_no_da_valores_invalidos() -> void:
-	var direccion: Vector2 = Huida.direccion(Vector2(100, 100), Vector2(100, 100), ZONA, MARGEN, 0.0)
+	var direccion: Vector2 = Huida.direccion(
+		Vector2(100, 100), Vector2(100, 100), ZONA, MARGEN, 0.0
+	)
 	assert_almost_eq(direccion.length(), 1.0, 0.001)
 
 

@@ -34,9 +34,15 @@ func _contar_aviso_de_dormir() -> void:
 
 
 func _evento() -> EventoNochebuena:
-	return _granja.get_children().filter(
-		func(nodo: Node) -> bool: return nodo is EventoNochebuena
-	).front() as EventoNochebuena
+	return (
+		(
+			_granja
+			. get_children()
+			. filter(func(nodo: Node) -> bool: return nodo is EventoNochebuena)
+			. front()
+		)
+		as EventoNochebuena
+	)
 
 
 func test_la_vista_previa_adelanta_a_las_12_y_muestra_solo_nochebuena() -> void:

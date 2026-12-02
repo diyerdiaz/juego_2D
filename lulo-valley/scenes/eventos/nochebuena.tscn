@@ -16,8 +16,10 @@ escena_papa_noel = ExtResource("5_trineo")
 escena_regalo = ExtResource("6_regalo")
 escena_grunon = ExtResource("7_grunon")
 puntos_regalos = PackedVector2Array(-44, 52, -22, 58, 22, 58, 44, 52)
-puntos_entrada_grunones = PackedVector2Array(386, -30, 386, 0, 386, 30, 386, 60)
+puntos_entrada_grunones = PackedVector2Array(400, 32, 430, 32, 460, 32, 490, 32)
 zona_grunones = Rect2(-68, 58, 420, 180)
+ruta_elfos = PackedVector2Array(520, 32, 352, 32)
+ruta_escape_grunones = PackedVector2Array(352, 32, 480, 32)
 celebracion = ExtResource("2_celebracion")
 escena_elfo = ExtResource("4_elfo")
 
@@ -32,9 +34,9 @@ anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -240.0
-offset_top = 8.0
+offset_top = 64.0
 offset_right = 240.0
-offset_bottom = 60.0
+offset_bottom = 116.0
 grow_horizontal = 2
 
 [node name="Caja" type="VBoxContainer" parent="Marcador/Panel"]

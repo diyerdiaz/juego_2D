@@ -39,7 +39,12 @@ func after_each() -> void:
 
 func _evento() -> EventoDePrueba:
 	return (
-		_contenedor.get_children().filter(func(nodo: Node) -> bool: return nodo is EventoDePrueba).front()
+		(
+			_contenedor
+			. get_children()
+			. filter(func(nodo: Node) -> bool: return nodo is EventoDePrueba)
+			. front()
+		)
 		as EventoDePrueba
 	)
 

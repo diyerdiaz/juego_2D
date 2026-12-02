@@ -6,7 +6,15 @@ var _datos: DatosNochebuena
 
 
 func before_each() -> void:
-	_datos = (load(FICHA) as DatosNochebuena).duplicate() as DatosNochebuena
+	var original := load(FICHA) as DatosNochebuena
+	_datos = DatosNochebuena.new()
+	_datos.cantidad_regalos = original.cantidad_regalos
+	_datos.saludo_papa_noel = original.saludo_papa_noel
+	_datos.mensaje_mision = original.mensaje_mision
+	_datos.mensaje_victoria = original.mensaje_victoria
+	_datos.mensaje_derrota = original.mensaje_derrota
+	_datos.frases_regalo = original.frases_regalo.duplicate()
+	_datos.frases_sin_regalo = original.frases_sin_regalo.duplicate()
 
 
 func test_los_textos_de_la_noche_son_validos() -> void:
@@ -41,7 +49,7 @@ func test_los_mensajes_de_mision_victoria_y_derrota_existen() -> void:
 	assert_false(_datos.mensaje_mision.is_empty())
 	assert_false(_datos.mensaje_victoria.is_empty())
 	assert_false(_datos.mensaje_derrota.is_empty())
-	assert_eq(_datos.saludo_papa_noel, "¡Jo, jo, jo!")
+	assert_eq(_datos.saludo_papa_noel, "JO, JO, JO ¡FELIZ NAVIDAD!, HO, HO, HO")
 
 
 func test_un_dato_con_frases_repetidas_es_invalido() -> void:

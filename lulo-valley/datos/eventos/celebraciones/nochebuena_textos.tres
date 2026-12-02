@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_datos")
 cantidad_regalos = 4
-saludo_papa_noel = "¡Jo, jo, jo!"
+saludo_papa_noel = "JO, JO, JO ¡FELIZ NAVIDAD!, HO, HO, HO"
 mensaje_mision = "¡Los Gruñones se llevaron los regalos! Alcánzalos (o pulsa E cerca) antes del amanecer."
 mensaje_victoria = "¡Recuperaste todos los regalos! Los elfos llegan al amanecer."
 mensaje_derrota = "Los Gruñones escaparon con algunos regalos... Pero la Navidad sigue en el corazón."

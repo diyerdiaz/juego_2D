@@ -81,7 +81,9 @@ func test_cargando_el_regalo_se_aleja_del_perseguidor() -> void:
 
 
 func test_huye_mas_despacio_que_el_jugador() -> void:
-	assert_lt(_grunon.velocidad_huida, 120.0)
+	var jugador := preload("res://scenes/entidades/jugador.tscn").instantiate() as Jugador
+	assert_lt(_grunon.velocidad_huida, jugador.velocidad)
+	jugador.free()
 
 
 func test_sin_perseguidor_cerca_pasea_y_se_queda_en_la_zona() -> void:
@@ -163,3 +165,13 @@ func test_acelerar_multiplica_las_velocidades() -> void:
 	_grunon.acelerar(2.0)
 	assert_eq(_grunon.velocidad_huida, huida * 2.0)
 	assert_eq(_grunon.velocidad_paseo, paseo * 2.0)
+
+
+func test_con_una_ruta_de_escape_huye_hacia_su_primer_punto() -> void:
+	await _robar_el_regalo()
+	var salida := Vector2(380, 100)
+	_grunon.ruta_de_escape = PackedVector2Array([salida, Vector2(450, 100)])
+	var antes: float = _grunon.position.distance_to(salida)
+	_grunon.atrapar()
+	await wait_physics_frames(10)
+	assert_lt(_grunon.position.distance_to(salida), antes)

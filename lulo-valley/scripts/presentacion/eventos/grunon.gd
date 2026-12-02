@@ -22,7 +22,6 @@ const SEGUNDOS_POR_ESQUIVA: float = 0.5
 const SEGUNDOS_POR_DESTINO: float = 1.6
 const DISTANCIA_DE_LLEGADA: float = 4.0
 const MOVIMIENTO_PARA_GIRAR: float = 0.01
-const DURACION_ESCAPE: float = 1.2
 const DISTANCIA_ESCAPE: float = 170.0
 
 @export_range(0, 3) var variante: int = 0:
@@ -32,6 +31,8 @@ const DISTANCIA_ESCAPE: float = 170.0
 @export var velocidad_paseo: float = 44.0
 ## Rectángulo (en las coordenadas del padre) del que no sale mientras huye.
 @export var zona: Rect2 = Rect2(-10000, -10000, 20000, 20000)
+## Puntos (en las coordenadas del padre) por los que se va al escapar, p. ej. el portón.
+@export var ruta_de_escape: PackedVector2Array = PackedVector2Array()
 
 var _estado: Estado = Estado.ESPERANDO
 var _objetivo: Regalo = null
@@ -174,7 +175,8 @@ func _amenaza_mas_cercana() -> Node2D:
 
 
 func _mas_cerca(a: Node2D, b: Node2D) -> bool:
-	return a.global_position.distance_to(global_position) < b.global_position.distance_to(global_position)
+	var origen: Vector2 = global_position
+	return a.global_position.distance_to(origen) < b.global_position.distance_to(origen)
 
 
 func _mirar_hacia(desplazamiento_x: float) -> void:
@@ -186,11 +188,25 @@ func _empezar_a_escapar() -> void:
 	_estado = Estado.ESCAPANDO
 	remove_from_group(GRUPO_INTERACTUABLES)
 	collision_layer = 0
-	var lejos: Vector2 = _direccion_de_escape()
-	var tween: Tween = create_tween().set_parallel()
-	tween.tween_property(self, "position", position + lejos * DISTANCIA_ESCAPE, DURACION_ESCAPE)
-	tween.tween_property(self, "modulate:a", 0.0, DURACION_ESCAPE)
-	tween.chain().tween_callback(_desaparecer)
+	var movimiento: Tween = create_tween()
+	var desde: Vector2 = position
+	var total: float = 0.0
+	for punto in _camino_de_escape():
+		var duracion: float = desde.distance_to(punto) / velocidad_huida
+		movimiento.tween_property(self, "position", punto, duracion)
+		total += duracion
+		desde = punto
+	create_tween().tween_property(self, "modulate:a", 0.0, total)
+	movimiento.tween_callback(_desaparecer)
+
+
+func _camino_de_escape() -> Array[Vector2]:
+	var camino: Array[Vector2] = []
+	for punto in ruta_de_escape:
+		camino.append(punto)
+	if camino.is_empty():
+		camino.append(position + _direccion_de_escape() * DISTANCIA_ESCAPE)
+	return camino
 
 
 func _direccion_de_escape() -> Vector2:

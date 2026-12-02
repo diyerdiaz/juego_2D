@@ -14,7 +14,8 @@ static func direccion(
 	var lejos: Vector2 = posicion - amenaza
 	if lejos.is_zero_approx():
 		lejos = Vector2.RIGHT
-	var libre: Vector2 = _sin_empujar_paredes(lejos.normalized().rotated(desvio), posicion, zona, margen)
+	var deseada: Vector2 = lejos.normalized().rotated(desvio)
+	var libre: Vector2 = _sin_empujar_paredes(deseada, posicion, zona, margen)
 	if libre.length() < MOVIMIENTO_MINIMO:
 		return (zona.get_center() - posicion).normalized()
 	return libre.normalized()
@@ -49,4 +50,6 @@ static func _sin_empujar_paredes(
 static func _empuja_contra(
 	valor: float, empuje: float, minimo: float, maximo: float, margen: float
 ) -> bool:
-	return (valor <= minimo + margen and empuje < 0.0) or (valor >= maximo - margen and empuje > 0.0)
+	return (
+		(valor <= minimo + margen and empuje < 0.0) or (valor >= maximo - margen and empuje > 0.0)
+	)

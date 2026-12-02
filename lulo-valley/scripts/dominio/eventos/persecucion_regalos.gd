@@ -8,6 +8,8 @@ enum Resultado { EN_CURSO, VICTORIA, DERROTA }
 
 ## Minuto del reloj (contado desde el día en que empezó la noche) en que amanece.
 const MINUTO_AMANECER: int = Calendario.MINUTOS_POR_DIA + Calendario.MINUTOS_INICIO_DIA
+## Minutos que la noche sigue abierta tras el amanecer para la ceremonia de los elfos.
+const MARGEN_TRAS_AMANECER: int = 90
 const SIN_REGALO: int = -1
 
 var _estados: Array[EstadoRegalo] = []

@@ -1,18 +1,29 @@
 extends BaseTestNochebuena
 
+var _frases: Array[String] = []
+var _por_elfo: Dictionary = {}
 
-func _globos_de_los_elfos() -> Array[String]:
-	var textos: Array[String] = []
-	for elfo: Elfo in evento.elfos:
-		var globo: GloboDialogo = elfo.globo_actual()
-		textos.append("" if globo == null else globo.texto())
-	return textos
+
+func before_each() -> void:
+	super.before_each()
+	_frases = []
+	_por_elfo = {}
 
 
 func _esperar_las_frases_de_los_elfos() -> void:
-	await esperar_a(
-		func() -> bool: return _globos_de_los_elfos().size() == 4 and not _globos_de_los_elfos().has("")
-	)
+	await esperar_a(func() -> bool: return _recoger_frases())
+
+
+## Los elfos hablan por turnos: se anota la frase de cada uno cuando aparece su globo.
+func _recoger_frases() -> bool:
+	for indice in evento.elfos.size():
+		var globo: GloboDialogo = evento.elfos[indice].globo_actual()
+		if globo != null:
+			_por_elfo[indice] = globo.texto()
+	_frases = []
+	for indice in 4:
+		_frases.append(_por_elfo.get(indice, "") as String)
+	return not _frases.has("")
 
 
 func test_el_amanecer_llega_a_las_6_de_la_manana_del_reloj() -> void:
@@ -66,7 +77,7 @@ func test_con_los_cuatro_regalos_cada_elfo_dice_un_comentario_distinto() -> void
 	llegar_el_amanecer()
 	await esperar_a(func() -> bool: return evento.elfos.size() == 4)
 	await _esperar_las_frases_de_los_elfos()
-	var frases: Array[String] = _globos_de_los_elfos()
+	var frases: Array[String] = _frases
 	var distintas: Dictionary = {}
 	for frase in frases:
 		distintas[frase] = true
@@ -80,7 +91,7 @@ func test_con_pocos_regalos_solo_esos_elfos_reciben_y_los_demas_son_amables() ->
 	llegar_el_amanecer()
 	await esperar_a(func() -> bool: return evento.elfos.size() == 4)
 	await _esperar_las_frases_de_los_elfos()
-	var frases: Array[String] = _globos_de_los_elfos()
+	var frases: Array[String] = _frases
 	assert_has(TEXTOS.frases_regalo, frases[0])
 	assert_has(TEXTOS.frases_regalo, frases[1])
 	assert_eq(frases[2], TEXTOS.frases_sin_regalo[2])
@@ -93,7 +104,7 @@ func test_sin_ningun_regalo_todos_los_elfos_dicen_algo_amable() -> void:
 	await esperar_a(func() -> bool: return evento.elfos.size() == 4)
 	await _esperar_las_frases_de_los_elfos()
 	for indice in 4:
-		assert_eq(_globos_de_los_elfos()[indice], TEXTOS.frases_sin_regalo[indice])
+		assert_eq(_frases[indice], TEXTOS.frases_sin_regalo[indice])
 
 
 func test_los_elfos_se_despiden_y_el_evento_termina_con_el_marcador_oculto() -> void:

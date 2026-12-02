@@ -67,3 +67,8 @@ Todo `CollisionObject2D` debe tener forma de colisión (ERR-02). Nombrar las cap
 1. Crear su escena en `scenes/eventos/` (un `EventoFestivo`), o dejar un nodo residente en la granja.
 2. Crear su ficha `datos/eventos/<id>.tres` (`DatosEventoFestivo`: fecha, hora, escena, posición).
 3. Añadir la ficha a `eventos` en `datos/eventos/indice_eventos.tres`. El registro no lista carpetas (falla en el juego exportado); si se olvida, `test_registro_eventos` falla indicando la ficha que falta.
+
+## Noche larga: Nochebuena (24 de diciembre)
+- El día de juego va de 6:00 a 2:00 (`MINUTOS_HORA_LIMITE` = 1560) y a esa hora se manda a dormir. Nochebuena empieza a las 00:00 (minuto 1440) y dura hasta el amanecer (minuto 1800 = `PersecucionRegalos.MINUTO_AMANECER`), así que su ficha lleva `extiende_noche_hasta` (1890): el `GestorEventos` llama `Calendario.postergar_hora_limite()` al lanzar el evento y `restaurar_hora_limite()` al terminar, retirarlo o salir del árbol. Al soltarla, si el reloj ya pasó las 2:00, se manda a dormir enseguida ("Día N"). `dormir()` también restaura el límite. La vista previa F9 funciona igual (adelanta a 00:00).
+- Dominio sin nodos: `PersecucionRegalos` (estado de cada regalo, contador x/4, victoria o derrota al amanecer, reparto a los elfos), `DatosNochebuena` (textos y un comentario por regalo) y `Huida` (geometría de la huida de los Gruñones).
+- Presentación: `EventoNochebuena` (un `EventoConElfos`; los elfos solo se crean al amanecer), `TrineoPapaNoel`, `Regalo` y `Grunon` (Area2D en el grupo `interactuables`, capa 4, que detecta al jugador con máscara 2: contacto o E lo atrapan). La demo es `scenes/demo/demo_nochebuena.tscn`.

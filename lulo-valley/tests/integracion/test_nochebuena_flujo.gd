@@ -36,11 +36,11 @@ func test_los_regalos_quedan_registrados_en_la_casa() -> void:
 	assert_eq(evento.persecucion.pendientes(), 0)
 
 
-func test_papa_noel_dice_jo_jo_jo_en_un_globo() -> void:
+func test_papa_noel_se_despide_con_su_saludo_en_un_globo() -> void:
 	evento.iniciar()
 	var trineo: TrineoPapaNoel = evento.papa_noel
 	await esperar_a(func() -> bool: return trineo.globo_actual() != null)
-	assert_eq(trineo.globo_actual().texto(), "¡Jo, jo, jo!")
+	assert_eq(trineo.globo_actual().texto(), "JO, JO, JO ¡FELIZ NAVIDAD!, HO, HO, HO")
 
 
 func test_papa_noel_se_va_volando_y_desaparece_de_la_escena() -> void:
@@ -81,10 +81,20 @@ func test_los_grunones_se_mueven_dentro_de_la_zona_de_la_granja() -> void:
 	await llegar_a_la_persecucion()
 	await wait_physics_frames(30)
 	for grunon: Grunon in evento.grunones:
-		assert_true(evento.zona_grunones.grow(1.0).has_point(grunon.position), "%s" % grunon.position)
+		assert_true(
+			evento.zona_grunones.grow(1.0).has_point(grunon.position), "%s" % grunon.position
+		)
 
 
 func test_acelerar_multiplica_el_ritmo_de_todo_el_evento() -> void:
 	var antes: float = evento.ritmo()
 	evento.acelerar(2.0)
 	assert_eq(evento.ritmo(), antes * 2.0)
+
+
+func test_si_papa_noel_ya_no_esta_al_irse_no_falla_ni_suelta_grunones() -> void:
+	evento.iniciar()
+	evento.amanecer()
+	evento.call("_al_irse_papa_noel")
+	await wait_seconds(0.3)
+	assert_true(evento.grunones.is_empty())

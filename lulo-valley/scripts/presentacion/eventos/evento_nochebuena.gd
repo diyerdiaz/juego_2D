@@ -22,7 +22,7 @@ const DURACION_ENTREGA: float = 0.7
 ## Sitio de cada regalo junto a la casa, relativo al evento.
 @export var puntos_regalos: PackedVector2Array = PackedVector2Array()
 @export var origen_trineo: Vector2 = Vector2(-420, -260)
-@export var aterrizaje_trineo: Vector2 = Vector2(-118, 70)
+@export var aterrizaje_trineo: Vector2 = Vector2(150, 100)
 @export var salida_trineo: Vector2 = Vector2(420, -300)
 @export var duracion_vuelo: float = 3.5
 @export var intervalo_regalos: float = 0.7
@@ -32,10 +32,15 @@ const DURACION_ENTREGA: float = 0.7
 @export var intervalo_entrada_grunones: float = 1.4
 ## Rectángulo por el que huyen los Gruñones (dentro de la cerca de la granja).
 @export var zona_grunones: Rect2 = Rect2()
-@export var entrada_elfos: Vector2 = Vector2(-300, 90)
+## Camino de los Gruñones al escapar: primero el portón, por dentro, y luego fuera de la cerca.
+@export var ruta_escape_grunones: PackedVector2Array = PackedVector2Array()
+## Camino de los elfos: de fuera de la cerca (lado derecho) al portón; al irse lo recorren al revés.
+@export var ruta_elfos: PackedVector2Array = PackedVector2Array()
 @export var velocidad_elfos: float = 42.0
 @export var pausa_antes_de_elfos: float = 5.0
 @export var pausa_tras_entregar: float = 1.5
+## Cada elfo habla en su turno: su globo dura al menos esto (segundos reales) para poder leerlo.
+@export var duracion_minima_globo: float = 2.5
 @export var duracion_mensaje: float = 7.0
 @export var accion_despedida: StringName = &"cantar"
 
@@ -72,6 +77,20 @@ func finalizar() -> void:
 	_cortar_secuencias()
 	_marcador.visible = false
 	super.finalizar()
+
+
+## Segundos que dura la ceremonia de los elfos a ritmo normal: espera, llegada, un turno de
+## lectura por elfo, la pausa final y la salida.
+func duracion_nominal_ceremonia() -> float:
+	var turnos: float = (
+		datos.cantidad_regalos * maxf(celebracion.duracion_globo, duracion_minima_globo)
+	)
+	var llegada: float = 0.0
+	var salida: float = 0.0
+	for destino: Vector2 in celebracion.posiciones:
+		llegada = maxf(llegada, _duracion_del_camino(ruta_elfos[0], _ruta_de_entrada(destino)))
+		salida = maxf(salida, _duracion_del_camino(destino, _ruta_de_salida()))
+	return pausa_antes_de_elfos + llegada + turnos + pausa_tras_entregar + salida
 
 
 func ritmo() -> float:
@@ -176,6 +195,8 @@ func _saludar_y_despegar() -> void:
 
 
 func _al_irse_papa_noel() -> void:
+	if papa_noel == null:
+		return
 	papa_noel.queue_free()
 	papa_noel = null
 	soltar_grunones()
@@ -185,6 +206,7 @@ func _crear_grunon(indice: int) -> void:
 	var grunon := escena_grunon.instantiate() as Grunon
 	grunon.variante = indice
 	grunon.zona = zona_grunones
+	grunon.ruta_de_escape = ruta_escape_grunones
 	grunon.position = puntos_entrada_grunones[indice % puntos_entrada_grunones.size()]
 	add_child(grunon)
 	grunon.acelerar(_ritmo)
@@ -223,24 +245,34 @@ func _llegan_los_elfos() -> void:
 	_crear_elfos()
 	var llegada: float = 0.0
 	for indice in elfos.size():
-		elfos[indice].position = entrada_elfos
-		llegada = maxf(llegada, _caminar(elfos[indice], celebracion.posiciones[indice]))
+		elfos[indice].position = ruta_elfos[0]
+		var camino: Array[Vector2] = _ruta_de_entrada(celebracion.posiciones[indice])
+		llegada = maxf(llegada, _caminar(elfos[indice], camino))
 	var secuencia: Tween = _nueva_secuencia()
 	secuencia.tween_interval(llegada)
 	secuencia.tween_callback(_entregar_regalos)
-	secuencia.tween_interval(celebracion.duracion_globo + pausa_tras_entregar)
-	secuencia.tween_callback(_despedir_elfos)
 
 
 func _entregar_regalos() -> void:
 	for indice in elfos.size():
 		var regalo: int = persecucion.regalo_para_elfo(indice)
-		elfos[indice].decir(
-			datos.frase_del_elfo(indice, regalo), celebracion.duracion_globo / _ritmo
-		)
 		if regalo != PersecucionRegalos.SIN_REGALO:
 			_dar_regalo_al_elfo(regalos[regalo], elfos[indice])
 	elfos_entregaron.emit()
+	_hablar_el_turno(0)
+
+
+## Los elfos hablan uno por uno: el siguiente empieza cuando se cierra el globo del anterior.
+func _hablar_el_turno(indice: int) -> void:
+	if indice >= elfos.size():
+		var secuencia: Tween = _nueva_secuencia()
+		secuencia.tween_interval(pausa_tras_entregar)
+		secuencia.tween_callback(_despedir_elfos)
+		return
+	var regalo: int = persecucion.regalo_para_elfo(indice)
+	var duracion: float = maxf(celebracion.duracion_globo / _ritmo, duracion_minima_globo)
+	var globo: GloboDialogo = elfos[indice].decir(datos.frase_del_elfo(indice, regalo), duracion)
+	globo.desaparecido.connect(_hablar_el_turno.bind(indice + 1), CONNECT_ONE_SHOT)
 
 
 func _dar_regalo_al_elfo(regalo: Regalo, elfo: Elfo) -> void:
@@ -254,20 +286,46 @@ func _despedir_elfos() -> void:
 	var salida: float = 0.0
 	for elfo: Elfo in elfos:
 		elfo.actuar(accion_despedida)
-		salida = maxf(salida, _caminar(elfo, entrada_elfos))
+		salida = maxf(salida, _caminar(elfo, _ruta_de_salida()))
 	var secuencia: Tween = _nueva_secuencia()
 	secuencia.tween_interval(salida)
 	secuencia.tween_callback(finalizar)
 
 
-## Hace caminar a un elfo hasta `destino`; devuelve cuánto tarda (en segundos de juego).
-func _caminar(elfo: Elfo, destino: Vector2) -> float:
-	var duracion: float = elfo.position.distance_to(destino) / velocidad_elfos
+func _ruta_de_entrada(destino: Vector2) -> Array[Vector2]:
+	var camino: Array[Vector2] = []
+	for indice in range(1, ruta_elfos.size()):
+		camino.append(ruta_elfos[indice])
+	camino.append(destino)
+	return camino
+
+
+func _ruta_de_salida() -> Array[Vector2]:
+	var camino: Array[Vector2] = []
+	for indice in range(ruta_elfos.size() - 1, -1, -1):
+		camino.append(ruta_elfos[indice])
+	return camino
+
+
+## Hace caminar a un elfo por los puntos del camino; devuelve cuánto tarda (segundos de juego).
+func _caminar(elfo: Elfo, camino: Array[Vector2]) -> float:
 	var tween: Tween = elfo.create_tween()
 	tween.set_speed_scale(_ritmo)
 	_secuencias.append(tween)
-	tween.tween_property(elfo, "position", destino, duracion)
-	return duracion
+	var desde: Vector2 = elfo.position
+	for punto in camino:
+		tween.tween_property(elfo, "position", punto, desde.distance_to(punto) / velocidad_elfos)
+		desde = punto
+	return _duracion_del_camino(elfo.position, camino)
+
+
+func _duracion_del_camino(desde: Vector2, camino: Array[Vector2]) -> float:
+	var total: float = 0.0
+	var actual: Vector2 = desde
+	for punto in camino:
+		total += actual.distance_to(punto) / velocidad_elfos
+		actual = punto
+	return total
 
 
 func _actualizar_contador() -> void:

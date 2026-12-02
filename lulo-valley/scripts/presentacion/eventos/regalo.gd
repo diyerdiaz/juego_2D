@@ -32,7 +32,9 @@ func aparecer() -> void:
 	var tween: Tween = create_tween().set_parallel()
 	tween.tween_property(self, "scale", Vector2.ONE, DURACION_APARICION)
 	tween.tween_property(self, "modulate:a", 1.0, DURACION_APARICION)
-	tween.tween_property(self, "position:y", posicion_casa.y - ALTURA_SALTO, DURACION_APARICION / 2.0)
+	tween.tween_property(
+		self, "position:y", posicion_casa.y - ALTURA_SALTO, DURACION_APARICION / 2.0
+	)
 	tween.chain().tween_property(self, "position:y", posicion_casa.y, DURACION_APARICION / 2.0)
 
 

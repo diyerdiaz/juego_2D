@@ -15,7 +15,9 @@ extends Resource
 
 
 func es_valido() -> bool:
-	return _textos_completos() and _sin_repetidas(frases_regalo) and _sin_repetidas(frases_sin_regalo)
+	return (
+		_textos_completos() and _sin_repetidas(frases_regalo) and _sin_repetidas(frases_sin_regalo)
+	)
 
 
 ## Lo que dice el elfo `elfo` al amanecer: el comentario de su regalo o su frase amable.

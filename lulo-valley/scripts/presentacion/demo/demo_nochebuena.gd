@@ -12,18 +12,22 @@ const NOMBRE_DEL_EVENTO: StringName = &"nochebuena"
 const HORA_INICIAL: int = 23 * Calendario.MINUTOS_POR_HORA + 40
 const DURACION_ANTES_DE_MEDIANOCHE: float = 2.0
 const DURACION_AMANECER: float = 4.0
-const POSICION_INICIAL: Vector2 = Vector2(-110, 30)
-const VELOCIDAD_RELATIVA_DEL_JUGADOR: float = 1.4
+const POSICION_INICIAL: Vector2 = Vector2(-70, 4)
+const VELOCIDAD_RELATIVA_DEL_JUGADOR: float = 1.15
 const DISTANCIA_PARA_USAR_E: float = 26.0
 const LIMITE_DE_PERSECUCION: float = 70.0
+const LIMITE_DE_REGRESO: float = 10.0
+const DISTANCIA_DE_LLEGADA: float = 10.0
 const PAUSA_CORTA: float = 1.2
 const PAUSA_FINAL: float = 2.5
 const ESPERA_MAXIMA: float = 90.0
 const TEXTO_MEDIANOCHE: String = "1. 24 de diciembre, las 12 de la noche"
 const TEXTO_PAPA_NOEL: String = "2. Llega Papá Noel y deja 4 regalos"
-const TEXTO_SALUDO: String = "   ¡Jo, jo, jo! Y se va volando"
+const PREFIJO_SALUDO: String = "   "
+const SUFIJO_SALUDO: String = " (y se va volando)"
 const TEXTO_ROBO: String = "3. ¡Los Gruñones se llevan los regalos!"
 const TEXTO_PERSECUCION: String = "4. Persíguelos: tócalos o pulsa E"
+const TEXTO_REGRESO: String = "   ¡Los 4 regalos recuperados! A esperar el amanecer"
 const TEXTO_AMANECER: String = "5. Amanece: se acaba el tiempo"
 const TEXTO_ELFOS: String = "6. Llegan los elfos: cada uno recibe un regalo"
 const TEXTO_NUEVO_DIA: String = "7. Termina la noche: empieza el día 2"
@@ -35,6 +39,7 @@ const TEXTO_NUEVO_DIA: String = "7. Termina la noche: empieza el día 2"
 var llego_papa_noel: bool = false
 var dejo_regalos: bool = false
 var saludo_papa_noel: bool = false
+var narracion_del_saludo: String = ""
 var robaron_los_regalos: bool = false
 var recuperados: int = 0
 var capturas_del_jugador: int = 0
@@ -46,6 +51,7 @@ var paso_al_dia_siguiente: bool = false
 
 var _fecha_previa: Dictionary = {}
 var _persiguiendo: bool = false
+var _volviendo: bool = false
 
 @onready var _jugador: Jugador = $Granja/Jugador
 @onready var _camara: Camera2D = $Granja/Jugador/Camera2D
@@ -77,6 +83,8 @@ func _ready() -> void:
 func _physics_process(_delta: float) -> void:
 	if _persiguiendo:
 		_perseguir_al_mas_cercano()
+	elif _volviendo:
+		_volver_a_la_casa()
 
 
 func _ejecutar() -> void:
@@ -111,9 +119,12 @@ func _papa_noel_deja_los_regalos(evento: EventoNochebuena) -> void:
 	var cantidad: int = evento.datos.cantidad_regalos
 	await _esperar_hasta(func() -> bool: return evento.regalos.size() == cantidad)
 	dejo_regalos = true
-	await _esperar_hasta(func() -> bool: return _papa_noel_dice(evento, evento.datos.saludo_papa_noel))
+	await _esperar_hasta(
+		func() -> bool: return _papa_noel_dice(evento, evento.datos.saludo_papa_noel)
+	)
 	saludo_papa_noel = true
-	_texto.text = TEXTO_SALUDO
+	narracion_del_saludo = PREFIJO_SALUDO + evento.datos.saludo_papa_noel + SUFIJO_SALUDO
+	_texto.text = narracion_del_saludo
 	await _esperar_hasta(func() -> bool: return evento.papa_noel == null)
 
 
@@ -138,7 +149,11 @@ func _perseguirlos(evento: EventoNochebuena) -> void:
 	_completar_si_faltan(evento)
 	recuperados = evento.persecucion.recuperados()
 	hubo_mensaje_de_victoria = evento.texto_mensaje() == evento.datos.mensaje_victoria
-	await _esperar(PAUSA_CORTA)
+	_texto.text = TEXTO_REGRESO
+	_volviendo = true
+	await _esperar_hasta(_llego_a_la_casa, LIMITE_DE_REGRESO)
+	_volviendo = false
+	_jugador.entrada_externa = Vector2.ZERO
 
 
 func _amanece(evento: EventoNochebuena) -> void:
@@ -154,8 +169,7 @@ func _amanece(evento: EventoNochebuena) -> void:
 
 func _los_elfos_reciben(evento: EventoNochebuena) -> void:
 	_texto.text = TEXTO_ELFOS
-	await _esperar_hasta(func() -> bool: return _todos_los_elfos_hablan(evento))
-	frases_de_los_elfos = _frases_de(evento)
+	await _esperar_hasta(func() -> bool: return _anotar_frases(evento))
 	await _esperar_hasta(func() -> bool: return not _gestor.esta_activo(NOMBRE_DEL_EVENTO))
 	evento_termino = true
 
@@ -177,6 +191,15 @@ func _perseguir_al_mas_cercano() -> void:
 	_jugador.entrada_externa = hacia.normalized()
 	if hacia.length() <= DISTANCIA_PARA_USAR_E:
 		_jugador.interactuar()
+
+
+func _volver_a_la_casa() -> void:
+	var hacia: Vector2 = POSICION_INICIAL - _jugador.global_position
+	_jugador.entrada_externa = hacia.normalized()
+
+
+func _llego_a_la_casa() -> bool:
+	return _jugador.global_position.distance_to(POSICION_INICIAL) <= DISTANCIA_DE_LLEGADA
 
 
 func _grunon_mas_cercano(evento: EventoNochebuena) -> Grunon:
@@ -215,18 +238,13 @@ func _papa_noel_dice(evento: EventoNochebuena, frase: String) -> bool:
 	return globo != null and globo.texto() == frase
 
 
-func _todos_los_elfos_hablan(evento: EventoNochebuena) -> bool:
-	var cantidad: int = evento.datos.cantidad_regalos
-	return evento.elfos.size() == cantidad and _frases_de(evento).size() == cantidad
-
-
-func _frases_de(evento: EventoNochebuena) -> Array[String]:
-	var frases: Array[String] = []
+## Los elfos hablan por turnos: anota cada frase cuando aparece. True con todas anotadas.
+func _anotar_frases(evento: EventoNochebuena) -> bool:
 	for elfo: Elfo in evento.elfos:
 		var globo: GloboDialogo = elfo.globo_actual()
-		if globo != null:
-			frases.append(globo.texto())
-	return frases
+		if globo != null and not frases_de_los_elfos.has(globo.texto()):
+			frases_de_los_elfos.append(globo.texto())
+	return frases_de_los_elfos.size() == evento.datos.cantidad_regalos
 
 
 func _esperar(segundos: float) -> void:

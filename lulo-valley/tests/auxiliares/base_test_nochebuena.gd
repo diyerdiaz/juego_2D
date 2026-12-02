@@ -22,6 +22,7 @@ func before_each() -> void:
 	evento.fecha = FECHA
 	add_child_autofree(evento)
 	evento.acelerar(ACELERACION)
+	evento.duracion_minima_globo = 0.0
 
 
 func after_each() -> void:
@@ -37,7 +38,9 @@ func esperar_a(condicion: Callable) -> void:
 ## Lleva el evento hasta que los cuatro Gruñones ya llevan su regalo.
 func llegar_a_la_persecucion() -> void:
 	evento.iniciar()
-	await esperar_a(func() -> bool: return evento.persecucion.pendientes() == TEXTOS.cantidad_regalos)
+	await esperar_a(
+		func() -> bool: return evento.persecucion.pendientes() == TEXTOS.cantidad_regalos
+	)
 
 
 func grunones_que_huyen() -> Array[Grunon]:
