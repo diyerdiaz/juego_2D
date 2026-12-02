@@ -125,6 +125,24 @@ func test_los_errores_detectan_ids_repetidos_y_eventos_invalidos() -> void:
 	assert_gt(errores.size(), 0)
 
 
+func test_cada_evento_tiene_una_descripcion_corta_para_el_cartel() -> void:
+	for datos: DatosEventoFestivo in RegistroEventos.cargar_todos():
+		assert_false(datos.descripcion.is_empty(), "falta la descripción de %s" % datos.id)
+		assert_lte(datos.descripcion.length(), 220, "descripción muy larga: %s" % datos.id)
+
+
+func test_cada_evento_dice_su_fecha_en_el_cartel() -> void:
+	var esperadas: Dictionary = {
+		&"alborada_diciembre": "1 de diciembre",
+		&"velitas": "7 de diciembre",
+		&"novena": "16 al 24 de diciembre",
+		&"nochebuena": "24 de diciembre",
+		&"anio_nuevo": "1 de enero",
+	}
+	for id: StringName in esperadas:
+		assert_eq(RegistroEventos.buscar(id).texto_fecha(), esperadas[id], "fecha de %s" % id)
+
+
 func test_buscar_devuelve_el_evento_por_id() -> void:
 	var novena: DatosEventoFestivo = RegistroEventos.buscar(&"novena")
 	assert_not_null(novena)
