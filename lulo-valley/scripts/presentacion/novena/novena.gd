@@ -109,13 +109,16 @@ func _ir_al_paso(indice: int) -> void:
 
 
 func _aplicar(paso: PasoNovena) -> void:
+	for elfo: Elfo in _elfos_del_paso(paso):
+		elfo.actuar(paso.accion)
 	var voz: Elfo = portavoz() if paso.elfo == PasoNovena.TODOS else elfos[paso.elfo]
-	if paso.elfo == PasoNovena.TODOS:
-		for elfo: Elfo in elfos:
-			elfo.actuar(paso.accion)
-	else:
-		voz.actuar(paso.accion)
 	voz.decir(paso.frase, _en_tiempo_real(paso.duracion))
+
+
+func _elfos_del_paso(paso: PasoNovena) -> Array[Elfo]:
+	if paso.elfo == PasoNovena.TODOS:
+		return elfos
+	return [elfos[paso.elfo]]
 
 
 func _en_tiempo_real(segundos_de_guion: float) -> float:
