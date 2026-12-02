@@ -39,7 +39,9 @@ func _caminar_hacia_borde(direccion: Vector2) -> bool:
 	var area: Rect2 = _bordes(granja).area
 	var jugador := granja.get_node("Jugador") as Jugador
 	jugador.control_manual = false
-	jugador.global_position = area.get_center() + (area.size / 2.0 - Vector2.ONE * MARGEN_INICIAL) * direccion
+	jugador.global_position = (
+		area.get_center() + (area.size / 2.0 - Vector2.ONE * MARGEN_INICIAL) * direccion
+	)
 	await wait_physics_frames(2)
 	jugador.entrada_externa = direccion
 	await wait_physics_frames(FRAMES_CAMINATA)
@@ -113,7 +115,9 @@ func test_el_caballo_montado_no_sale_por_el_borde_norte() -> void:
 	jugador.interactuar()
 	await wait_physics_frames(2)
 	assert_true(caballo.tiene_jinete())
-	caballo.global_position = Vector2(caballo.global_position.x, _bordes(granja).area.position.y + MARGEN_INICIAL)
+	caballo.global_position = Vector2(
+		caballo.global_position.x, _bordes(granja).area.position.y + MARGEN_INICIAL
+	)
 	await wait_physics_frames(2)
 	caballo.entrada_externa = Vector2.UP
 	await wait_physics_frames(FRAMES_GALOPE)
