@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DatosEventoFestivo" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/dominio/eventos/datos_evento_festivo.gd" id="1_datos"]
+[ext_resource type="PackedScene" path="res://scenes/eventos/alborada_diciembre.tscn" id="2_escena"]
+
+[resource]
+script = ExtResource("1_datos")
+id = &"alborada_diciembre"
+nombre = "Alborada de diciembre"
+mes = 12
+dia = 1
+hora_inicio_juego = 1200
+escena = ExtResource("2_escena")
+posicion = Vector2(592, 76)
+duracion_minutos = 90

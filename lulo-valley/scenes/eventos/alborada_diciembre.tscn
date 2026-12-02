@@ -1,0 +1,45 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/presentacion/eventos/alborada_diciembre.gd" id="1_evento"]
+[ext_resource type="Resource" path="res://datos/eventos/celebraciones/alborada.tres" id="2_celebracion"]
+[ext_resource type="PackedScene" path="res://scenes/entidades/elfo.tscn" id="3_elfo"]
+[ext_resource type="PackedScene" path="res://scenes/efectos/fuegos_artificiales.tscn" id="4_fuegos"]
+[ext_resource type="Resource" path="res://datos/fuegos/fuegos_alborada.tres" id="5_datos_fuegos"]
+[ext_resource type="Texture2D" path="res://assets/sprites/novena/mesa_cervezas.png" id="6_mesa"]
+[ext_resource type="Script" path="res://scripts/presentacion/objetos/zona_interactuable.gd" id="7_zona"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mesa"]
+size = Vector2(30, 8)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_zona"]
+size = Vector2(130, 110)
+
+[node name="AlboradaDiciembre" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_evento")
+celebracion = ExtResource("2_celebracion")
+escena_elfo = ExtResource("3_elfo")
+
+[node name="Fuegos" parent="." instance=ExtResource("4_fuegos")]
+datos = ExtResource("5_datos_fuegos")
+
+[node name="TemporizadorFrases" type="Timer" parent="."]
+
+[node name="Mesa" type="StaticBody2D" parent="."]
+
+[node name="Sprite2D" type="Sprite2D" parent="Mesa"]
+texture = ExtResource("6_mesa")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Mesa"]
+position = Vector2(0, 6)
+shape = SubResource("RectangleShape2D_mesa")
+
+[node name="ZonaBrindis" type="Area2D" parent="." groups=["interactuables"]]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("7_zona")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ZonaBrindis"]
+position = Vector2(0, 6)
+shape = SubResource("RectangleShape2D_zona")

@@ -26,6 +26,7 @@ const ARCO_FIN_GRADOS: float = 20.0
 var elfos: Array[Elfo] = []
 
 var _activa: bool = false
+var _preparada: bool = false
 var _corriendo: bool = false
 var _indice: int = -1
 var _restante: float = 0.0
@@ -39,17 +40,24 @@ static func es_temporada_novena(fecha_a_revisar: Dictionary) -> bool:
 
 
 func _ready() -> void:
-	_activa = (
+	reevaluar()
+
+
+## Decide si la novena toca hoy (fecha del sistema o forzada) y se enciende o apaga en
+## consecuencia. Es idempotente: el GestorEventos la llama al previsualizar el evento.
+func reevaluar() -> void:
+	var toca: bool = (
 		_guion_utilizable()
 		and (not activa_por_fecha or TemporadaNovena.esta_activa(fecha, forzar_activa))
 	)
-	if not _activa:
-		_desactivar()
+	if toca == _activa and _preparada:
 		return
-	_crear_elfos()
-	_zona.interactuada.connect(saludar)
-	if ejecutar_al_iniciar:
-		iniciar()
+	_preparada = true
+	_activa = toca
+	if _activa:
+		_activar()
+	else:
+		_desactivar()
 
 
 func _process(delta: float) -> void:
@@ -157,6 +165,21 @@ func _posicion_en_el_arco(indice: int) -> Vector2:
 	var grados: float = lerpf(ARCO_INICIO_GRADOS, ARCO_FIN_GRADOS, avance)
 	var angulo: float = deg_to_rad(grados)
 	return centro_arco + Vector2(radio_arco.x * cos(angulo), radio_arco.y * sin(angulo))
+
+
+func _activar() -> void:
+	visible = true
+	set_process(true)
+	_pesebre.reanudar_titileo()
+	_zona.add_to_group(&"interactuables")
+	_zona.set_deferred("monitorable", true)
+	for forma: Node in find_children("*", "CollisionShape2D", true, false):
+		forma.set_deferred("disabled", false)
+	if elfos.is_empty():
+		_crear_elfos()
+		_zona.interactuada.connect(saludar)
+	if ejecutar_al_iniciar:
+		iniciar()
 
 
 func _desactivar() -> void:

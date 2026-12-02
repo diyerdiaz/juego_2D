@@ -1,0 +1,18 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/presentacion/eventos/anio_nuevo.gd" id="1_evento"]
+[ext_resource type="Resource" path="res://datos/eventos/celebraciones/anio_nuevo.tres" id="2_celebracion"]
+[ext_resource type="PackedScene" path="res://scenes/entidades/elfo.tscn" id="3_elfo"]
+[ext_resource type="PackedScene" path="res://scenes/efectos/fuegos_artificiales.tscn" id="4_fuegos"]
+[ext_resource type="Resource" path="res://datos/fuegos/fuegos_anio_nuevo.tres" id="5_datos_fuegos"]
+
+[node name="AnioNuevo" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_evento")
+celebracion = ExtResource("2_celebracion")
+escena_elfo = ExtResource("3_elfo")
+
+[node name="Fuegos" parent="." instance=ExtResource("4_fuegos")]
+datos = ExtResource("5_datos_fuegos")
+
+[node name="TemporizadorFrases" type="Timer" parent="."]

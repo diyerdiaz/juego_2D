@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="DatosFuegos" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dominio/eventos/datos_fuegos.gd" id="1_datos"]
+
+[resource]
+script = ExtResource("1_datos")
+cohetes_por_segundo = 1.2
+chispas_por_explosion = 44
+volcanes = 2

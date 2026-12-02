@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="DatosCelebracion" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dominio/eventos/datos_celebracion.gd" id="1_datos"]
+
+[resource]
+script = ExtResource("1_datos")
+posiciones = PackedVector2Array(-34, 2, 34, 2, 0, -28, 0, 30)
+accion = &"brindar"
+frases = PackedStringArray("¡Salud!", "¡Llegó diciembre!", "¡Que viva la alborada!")
+frase_ofrecimiento = "¡Tómese una, vecino!"
+intervalo_frases = 2.6
+duracion_globo = 2.4
