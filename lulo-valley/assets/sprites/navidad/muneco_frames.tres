@@ -1,0 +1,58 @@
+[gd_resource type="SpriteFrames" load_steps=8 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/navidad/muneco_hoja.png" id="1_hoja"]
+
+[sub_resource type="AtlasTexture" id="nieve_0_0"]
+atlas = ExtResource("1_hoja")
+region = Rect2(0, 0, 32, 48)
+
+[sub_resource type="AtlasTexture" id="nieve_0_1"]
+atlas = ExtResource("1_hoja")
+region = Rect2(32, 0, 32, 48)
+
+[sub_resource type="AtlasTexture" id="nieve_0_2"]
+atlas = ExtResource("1_hoja")
+region = Rect2(64, 0, 32, 48)
+
+[sub_resource type="AtlasTexture" id="papa_noel_1_0"]
+atlas = ExtResource("1_hoja")
+region = Rect2(0, 48, 32, 48)
+
+[sub_resource type="AtlasTexture" id="papa_noel_1_1"]
+atlas = ExtResource("1_hoja")
+region = Rect2(32, 48, 32, 48)
+
+[sub_resource type="AtlasTexture" id="papa_noel_1_2"]
+atlas = ExtResource("1_hoja")
+region = Rect2(64, 48, 32, 48)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("nieve_0_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("nieve_0_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("nieve_0_2")
+}],
+"loop": true,
+"name": &"nieve",
+"speed": 3.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("papa_noel_1_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("papa_noel_1_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("papa_noel_1_2")
+}],
+"loop": true,
+"name": &"papa_noel",
+"speed": 3.0
+}]
