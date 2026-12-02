@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/presentacion/eventos/cerveza.gd" id="1_cerveza"]
+[ext_resource type="Texture2D" path="res://assets/sprites/alborada/cerveza.png" id="2_textura"]
+
+[node name="Cerveza" type="Node2D"]
+script = ExtResource("1_cerveza")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -10)
+texture = ExtResource("2_textura")

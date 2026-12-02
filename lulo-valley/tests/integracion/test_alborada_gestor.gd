@@ -84,14 +84,16 @@ func test_f9_hacia_otro_evento_no_deja_nada_suelto() -> void:
 	var alborada: AlboradaDiciembre = _alborada()
 	for _vuelta in 2:
 		alborada.recoger_cerveza()
-	alborada.emboscar(alborada.get_node("LineaEmboscada").global_position as Vector2)
+	alborada.emboscar((alborada.get_node("LineaEmboscada") as Node2D).global_position)
 	_gestor.lanzar_vista_previa(FICHA_VELITAS)
 	await wait_physics_frames(2)
 	assert_null(_alborada(), "la alborada se retiró")
 	assert_false(_gestor.esta_activo(FICHA.id))
 	assert_eq(get_tree().get_nodes_in_group(&"interactuables").filter(_es_de_la_alborada).size(), 0)
 	assert_false(_jugador.movimiento_bloqueado)
-	assert_eq(TemporadaNavidad.fecha_forzada["day"], 7, "la fecha forzada es la del nuevo evento")
+	assert_eq(
+		TemporadaNavidad.fecha_forzada["day"] as int, 7, "la fecha forzada es la del nuevo evento"
+	)
 	assert_eq(EstadoJuego.calendario.hora_limite(), FICHA_VELITAS.extiende_noche_hasta)
 
 

@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scripts/presentacion/eventos/alborada_diciembre.gd" id="1_evento"]
 [ext_resource type="Resource" path="res://datos/eventos/celebraciones/alborada.tres" id="2_celebracion"]
@@ -6,7 +6,11 @@
 [ext_resource type="PackedScene" path="res://scenes/efectos/fuegos_artificiales.tscn" id="4_fuegos"]
 [ext_resource type="Resource" path="res://datos/fuegos/fuegos_alborada.tres" id="5_datos_fuegos"]
 [ext_resource type="Texture2D" path="res://assets/sprites/novena/mesa_cervezas.png" id="6_mesa"]
-[ext_resource type="Script" path="res://scripts/presentacion/objetos/zona_interactuable.gd" id="7_zona"]
+[ext_resource type="Script" path="res://scripts/presentacion/eventos/zona_entrega.gd" id="7_zona"]
+[ext_resource type="PackedScene" path="res://scenes/eventos/cerveza.tscn" id="8_cerveza"]
+[ext_resource type="PackedScene" path="res://scenes/eventos/grunon.tscn" id="9_grunon"]
+[ext_resource type="PackedScene" path="res://scenes/ui/globo_dialogo.tscn" id="10_globo"]
+[ext_resource type="Texture2D" path="res://assets/sprites/alborada/mesa_casa.png" id="11_mesa_casa"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_mesa"]
 size = Vector2(30, 8)
@@ -14,9 +18,26 @@ size = Vector2(30, 8)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_zona"]
 size = Vector2(130, 110)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mesa_casa"]
+size = Vector2(36, 8)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_zona_mesa"]
+size = Vector2(60, 44)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_linea"]
+size = Vector2(16, 1024)
+
 [node name="AlboradaDiciembre" type="Node2D"]
 y_sort_enabled = true
 script = ExtResource("1_evento")
+escena_cerveza = ExtResource("8_cerveza")
+escena_grunon = ExtResource("9_grunon")
+escena_globo = ExtResource("10_globo")
+puntos_botellas = PackedVector2Array(-15, 2, -5, 2, 5, 2, 15, 2)
+puntos_entrada_grunones = PackedVector2Array(-162, -266, -122, -226, -72, -276, -192, -206)
+zona_grunones = Rect2(-304, -516, 712, 460)
+ruta_escape_grunones = PackedVector2Array(168, -376, 388, -486)
+polvora_al_iniciar = false
 celebracion = ExtResource("2_celebracion")
 escena_elfo = ExtResource("3_elfo")
 
@@ -34,12 +55,76 @@ texture = ExtResource("6_mesa")
 position = Vector2(0, 6)
 shape = SubResource("RectangleShape2D_mesa")
 
-[node name="ZonaBrindis" type="Area2D" parent="." groups=["interactuables"]]
+[node name="ZonaEntrega" type="Area2D" parent="." groups=["interactuables"]]
 collision_layer = 4
 collision_mask = 0
 monitoring = false
 script = ExtResource("7_zona")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="ZonaBrindis"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ZonaEntrega"]
 position = Vector2(0, 6)
 shape = SubResource("RectangleShape2D_zona")
+
+[node name="MesaCasa" type="StaticBody2D" parent="."]
+position = Vector2(-628, -140)
+
+[node name="Sprite2D" type="Sprite2D" parent="MesaCasa"]
+texture = ExtResource("11_mesa_casa")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="MesaCasa"]
+position = Vector2(0, 6)
+shape = SubResource("RectangleShape2D_mesa_casa")
+
+[node name="Botellas" type="Node2D" parent="MesaCasa"]
+y_sort_enabled = true
+
+[node name="ZonaMesa" type="Area2D" parent="MesaCasa" groups=["interactuables"]]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("7_zona")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="MesaCasa/ZonaMesa"]
+position = Vector2(0, 6)
+shape = SubResource("RectangleShape2D_zona_mesa")
+
+[node name="LineaEmboscada" type="Area2D" parent="."]
+position = Vector2(-256, -76)
+collision_layer = 0
+collision_mask = 10
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LineaEmboscada"]
+shape = SubResource("RectangleShape2D_linea")
+
+[node name="Marcador" type="CanvasLayer" parent="."]
+layer = 20
+visible = false
+
+[node name="Panel" type="PanelContainer" parent="Marcador"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -240.0
+offset_top = 64.0
+offset_right = 240.0
+offset_bottom = 116.0
+grow_horizontal = 2
+
+[node name="Caja" type="VBoxContainer" parent="Marcador/Panel"]
+layout_mode = 2
+
+[node name="Contador" type="Label" parent="Marcador/Panel/Caja"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Cervezas: 0 / 4"
+horizontal_alignment = 1
+
+[node name="Mensaje" type="Label" parent="Marcador/Panel/Caja"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+autowrap_mode = 3

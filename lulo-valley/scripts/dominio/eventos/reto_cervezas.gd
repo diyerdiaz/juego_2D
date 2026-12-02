@@ -79,9 +79,7 @@ func recuperar(indice: int) -> bool:
 ## Entrega todo lo que lleva (recogidas y recuperadas) y devuelve los índices entregados.
 func entregar() -> Array[int]:
 	var entregadas_ahora: Array[int] = _mover_todas(EstadoCerveza.EN_MANO, EstadoCerveza.ENTREGADA)
-	entregadas_ahora.append_array(
-		_mover_todas(EstadoCerveza.RECUPERADA, EstadoCerveza.ENTREGADA)
-	)
+	entregadas_ahora.append_array(_mover_todas(EstadoCerveza.RECUPERADA, EstadoCerveza.ENTREGADA))
 	entregadas_ahora.sort()
 	return entregadas_ahora
 

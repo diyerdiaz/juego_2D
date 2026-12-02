@@ -8,7 +8,8 @@ const MARCA_ANIO: String = "{anio}"
 @export var posiciones: PackedVector2Array = PackedVector2Array()
 @export var accion: StringName = &"aplaudir"
 @export var frases: PackedStringArray = PackedStringArray()
-@export var frase_ofrecimiento: String = ""
+## Lo que comenta cada elfo al recibir su cerveza (la alborada), por índice de cerveza.
+@export var frases_entrega: PackedStringArray = PackedStringArray()
 @export var intervalo_frases: float = 2.4
 @export var duracion_globo: float = 2.2
 

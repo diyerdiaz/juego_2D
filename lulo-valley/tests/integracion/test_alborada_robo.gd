@@ -97,7 +97,9 @@ func test_atrapar_a_todos_deja_las_cervezas_otra_vez_en_la_mano() -> void:
 
 func test_el_grunon_atrapado_se_va_y_sale_de_la_lista() -> void:
 	await llegar_a_la_persecucion(1)
-	(alborada.grunones.front() as Grunon).atrapar()
+	var grunon: Grunon = alborada.grunones.front()
+	grunon.velocidad_huida = VELOCIDAD_INSTANTANEA
+	grunon.atrapar()
 	await esperar_a(func() -> bool: return alborada.grunones.is_empty())
 	assert_eq(alborada.grunones.size(), 0)
 

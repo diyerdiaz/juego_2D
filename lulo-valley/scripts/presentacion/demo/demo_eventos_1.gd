@@ -1,8 +1,8 @@
 class_name DemoEventos1
 extends Node2D
 ## Demostración guionizada de los eventos festivos en la granja real: anochece con el ciclo
-## acelerado, a las 20:00 arranca sola la alborada (pólvora y elfos brindando; E ofrece una
-## cerveza) y la vista previa (F9) salta al Año nuevo, con el año escrito en el cielo.
+## acelerado, a las 20:00 arranca sola la alborada (el reto de las cervezas; E sin cervezas hace que un
+## elfo las pida) y la vista previa (F9) salta al Año nuevo, con el año escrito en el cielo.
 
 signal demo_terminada
 
@@ -18,8 +18,8 @@ const FRENTE_A_LA_MESA: Vector2 = Vector2(0, 62)
 const AL_LADO_DE_LOS_ELFOS: Vector2 = Vector2(90, 10)
 const LUMINANCIA_NOCHE: float = 0.5
 const TEXTO_ANOCHECER: String = "1. Anochece en la granja (reloj acelerado)"
-const TEXTO_ALBORADA: String = "2. 20:00 - Alborada de diciembre: pólvora y brindis"
-const TEXTO_CERVEZA: String = "   Pulsa E: ¡Tómese una, vecino!"
+const TEXTO_ALBORADA: String = "2. 20:00 - Alborada de diciembre: faltan las cervezas"
+const TEXTO_CERVEZA: String = "   Pulsa E sin cervezas: un elfo las pide"
 const TEXTO_MENU: String = "3. F9: vista previa de eventos"
 const TEXTO_ANIO: String = "   ¡Año nuevo! El año sale del calendario"
 
@@ -29,8 +29,8 @@ const TEXTO_ANIO: String = "   ¡Año nuevo! El año sale del calendario"
 
 var llego_la_noche: bool = false
 var hubo_alborada: bool = false
-var elfos_brindaron: bool = false
-var recibio_cerveza: bool = false
+var elfos_esperaban: bool = false
+var elfo_pidio_cervezas: bool = false
 var hubo_anio_nuevo: bool = false
 var anio_en_el_cielo: bool = false
 
@@ -105,10 +105,10 @@ func _alborada() -> void:
 	await _esperar(PAUSA_ALBORADA)
 	if alborada == null:
 		return
-	elfos_brindaron = alborada.elfos.all(
-		func(elfo: Elfo) -> bool: return elfo.animacion() == &"brindar"
+	elfos_esperaban = alborada.elfos.all(
+		func(elfo: Elfo) -> bool: return elfo.animacion() == &"quieto"
 	)
-	alborada.cerveza_ofrecida.connect(func() -> void: recibio_cerveza = true)
+	alborada.sin_cervezas_avisado.connect(func() -> void: elfo_pidio_cervezas = true)
 	_texto.text = TEXTO_CERVEZA
 	await get_tree().physics_frame
 	await get_tree().physics_frame

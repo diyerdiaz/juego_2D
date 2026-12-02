@@ -6,6 +6,8 @@ extends EventoFestivo
 
 @export var celebracion: DatosCelebracion
 @export var escena_elfo: PackedScene
+## Si es false, la pólvora no arranca con el evento (un reto la lanza como premio).
+@export var polvora_al_iniciar: bool = true
 
 var elfos: Array[Elfo] = []
 
@@ -17,7 +19,7 @@ var _turno: int = 0
 
 func iniciar() -> void:
 	_crear_elfos()
-	if _fuegos != null:
+	if _fuegos != null and polvora_al_iniciar:
 		_fuegos.iniciar_espectaculo()
 	_temporizador.wait_time = celebracion.intervalo_frases
 	_temporizador.timeout.connect(decir_siguiente)

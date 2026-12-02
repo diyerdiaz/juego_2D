@@ -49,7 +49,7 @@ func llegar_a_la_persecucion(cantidad: int) -> void:
 	alborada.emboscar(punto_de_cruce())
 	for grunon: Grunon in alborada.grunones:
 		grunon.velocidad_ir = VELOCIDAD_INSTANTANEA
-	await esperar_a(func() -> bool: return alborada.reto.robadas() == cantidad)
+	await esperar_a(func() -> bool: return grunones_que_huyen().size() == cantidad)
 
 
 func grunones_que_huyen() -> Array[Grunon]:

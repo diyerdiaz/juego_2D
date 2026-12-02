@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1_datos")
 posiciones = PackedVector2Array(-34, 2, 34, 2, 0, -28, 0, 30)
-accion = &"brindar"
+accion = &"quieto"
 frases = PackedStringArray("¡Salud!", "¡Llegó diciembre!", "¡Que viva la alborada!")
-frase_ofrecimiento = "¡Tómese una, vecino!"
+frases_entrega = PackedStringArray("¡Qué fría! Gracias, vecino.", "¡Así sí empieza diciembre!", "¡Para ésta sí hay sed!", "¡Ahora sí, que viva la alborada!")
 intervalo_frases = 2.6
 duracion_globo = 2.4
