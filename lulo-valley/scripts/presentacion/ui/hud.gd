@@ -2,11 +2,6 @@ class_name Hud
 extends CanvasLayer
 ## Muestra la herramienta activa y los contadores de semillas y lulos.
 
-const AYUDA: String = (
-	"[1-4] Herramienta  Rueda  Espacio: usar  I: inventario  E: interactuar\n"
-	+ "F11: pantalla completa"
-)
-
 var _calendario: Calendario = null
 var _inventario: Inventario = null
 var _item_semilla: DatosItem = null
@@ -22,7 +17,7 @@ var _item_cosecha: DatosItem = null
 
 
 func mostrar_herramienta(herramienta: Herramienta) -> void:
-	_etiqueta.text = "Herramienta: %s\n%s" % [herramienta.nombre, AYUDA]
+	_etiqueta.text = "Herramienta: %s" % herramienta.nombre
 	_icono_herramienta.texture = herramienta.icono
 
 
