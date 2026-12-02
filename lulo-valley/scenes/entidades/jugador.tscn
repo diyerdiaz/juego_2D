@@ -1,9 +1,12 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/presentacion/jugador/jugador.gd" id="1_jugador"]
 [ext_resource type="Script" path="res://scripts/presentacion/jugador/zona_interaccion.gd" id="2_zona"]
 [ext_resource type="SpriteFrames" path="res://assets/sprites/jugador/jugador_frames.tres" id="3_frames"]
 [ext_resource type="Script" path="res://scripts/presentacion/jugador/animador_jugador.gd" id="4_animador"]
+
+[ext_resource type="SpriteFrames" path="res://assets/sprites/jugador/jugador_navidad_frames.tres" id="5_frames_navidad"]
+[ext_resource type="Script" path="res://scripts/presentacion/jugador/ropa_estacional.gd" id="6_ropa"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_cuerpo"]
 size = Vector2(12, 10)
@@ -26,6 +29,12 @@ autoplay = "quieto_abajo"
 script = ExtResource("4_animador")
 jugador = NodePath("..")
 sprite = NodePath("../AnimatedSprite2D")
+
+[node name="RopaEstacional" type="Node" parent="." node_paths=PackedStringArray("sprite")]
+script = ExtResource("6_ropa")
+sprite = NodePath("../AnimatedSprite2D")
+frames_normal = ExtResource("3_frames")
+frames_navidad = ExtResource("5_frames_navidad")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, 9)
