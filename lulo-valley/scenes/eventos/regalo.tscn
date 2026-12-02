@@ -1,0 +1,12 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/presentacion/eventos/regalo.gd" id="1_regalo"]
+[ext_resource type="Texture2D" path="res://assets/sprites/nochebuena/regalo_hoja.png" id="2_hoja"]
+
+[node name="Regalo" type="Node2D"]
+script = ExtResource("1_regalo")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -7)
+texture = ExtResource("2_hoja")
+hframes = 4

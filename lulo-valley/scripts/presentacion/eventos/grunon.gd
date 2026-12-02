@@ -1,0 +1,223 @@
+class_name Grunon
+extends Area2D
+## Uno de "Los Gruñones", ladrones peludos y de mal genio. Va por su regalo, se lo lleva y huye
+## por la granja esquivando al jugador. Se le atrapa con el contacto o con E estando cerca: suelta
+## el regalo, huye sin él y desaparece.
+
+signal regalo_robado(grunon: Grunon)
+signal atrapado(grunon: Grunon, regalo: Regalo)
+signal desaparecido(grunon: Grunon)
+
+enum Estado { ESPERANDO, YENDO_POR_REGALO, HUYENDO, ESCAPANDO }
+
+const GRUPO_INTERACTUABLES: StringName = &"interactuables"
+const CAPA_INTERACTUABLES: int = 4
+const CUADROS_DE_PASO: int = 2
+const SEGUNDOS_POR_CUADRO: float = 0.18
+const DISTANCIA_AGARRE: float = 6.0
+const MARGEN_PARED: float = 10.0
+const LLEVA_EL_REGALO_EN: Vector2 = Vector2(0, -26)
+const DESVIO_ESQUIVA: float = 0.7
+const SEGUNDOS_POR_ESQUIVA: float = 0.5
+const SEGUNDOS_POR_DESTINO: float = 1.6
+const DISTANCIA_DE_LLEGADA: float = 4.0
+const MOVIMIENTO_PARA_GIRAR: float = 0.01
+const DURACION_ESCAPE: float = 1.2
+const DISTANCIA_ESCAPE: float = 170.0
+
+@export_range(0, 3) var variante: int = 0:
+	set = _poner_variante
+@export var velocidad_ir: float = 64.0
+@export var velocidad_huida: float = 82.0
+@export var velocidad_paseo: float = 44.0
+## Rectángulo (en las coordenadas del padre) del que no sale mientras huye.
+@export var zona: Rect2 = Rect2(-10000, -10000, 20000, 20000)
+
+var _estado: Estado = Estado.ESPERANDO
+var _objetivo: Regalo = null
+var _regalo: Regalo = null
+var _origen_del_regalo: Node = null
+var _destino_de_paseo: Vector2 = Vector2.ZERO
+var _desvio: float = DESVIO_ESQUIVA
+var _reloj_esquiva: float = 0.0
+var _reloj_destino: float = 0.0
+var _reloj_paso: float = 0.0
+var _azar := RandomNumberGenerator.new()
+
+@onready var _sprite: Sprite2D = $Sprite2D
+@onready var _alerta: Area2D = $Alerta
+
+
+func _ready() -> void:
+	_azar.randomize()
+	_poner_variante(variante)
+	body_entered.connect(_al_entrar_un_cuerpo)
+
+
+func _physics_process(delta: float) -> void:
+	match _estado:
+		Estado.YENDO_POR_REGALO:
+			_ir_hacia_el_regalo(delta)
+		Estado.HUYENDO:
+			_huir(delta)
+	_animar_paso(delta)
+
+
+func estado() -> Estado:
+	return _estado
+
+
+func lleva_regalo() -> bool:
+	return _regalo != null
+
+
+func regalo_llevado() -> Regalo:
+	return _regalo
+
+
+func ir_por(regalo_objetivo: Regalo) -> void:
+	_objetivo = regalo_objetivo
+	_estado = Estado.YENDO_POR_REGALO
+
+
+func acelerar(factor: float) -> void:
+	velocidad_ir *= factor
+	velocidad_huida *= factor
+	velocidad_paseo *= factor
+
+
+func interactuar() -> bool:
+	return atrapar()
+
+
+## Lo atrapan: suelta el regalo (que queda donde está), huye sin él y desaparece.
+func atrapar() -> bool:
+	if _estado != Estado.HUYENDO:
+		return false
+	var soltado: Regalo = _regalo
+	_soltar_regalo()
+	_empezar_a_escapar()
+	atrapado.emit(self, soltado)
+	return true
+
+
+## Amanece: se va corriendo con el regalo que lleve (los dos desaparecen).
+func escapar_con_el_regalo() -> void:
+	if _estado == Estado.ESCAPANDO:
+		return
+	_empezar_a_escapar()
+
+
+func _ir_hacia_el_regalo(delta: float) -> void:
+	var destino: Vector2 = _objetivo.global_position
+	var nueva: Vector2 = global_position.move_toward(destino, velocidad_ir * delta)
+	_mirar_hacia(nueva.x - global_position.x)
+	global_position = nueva
+	if global_position.distance_to(destino) <= DISTANCIA_AGARRE:
+		_agarrar()
+
+
+func _agarrar() -> void:
+	_origen_del_regalo = _objetivo.get_parent()
+	_objetivo.reparent(self, false)
+	_objetivo.position = LLEVA_EL_REGALO_EN
+	_regalo = _objetivo
+	_estado = Estado.HUYENDO
+	_destino_de_paseo = position
+	regalo_robado.emit(self)
+
+
+func _soltar_regalo() -> void:
+	_regalo.reparent(_origen_del_regalo, true)
+	_regalo = null
+
+
+func _huir(delta: float) -> void:
+	var amenaza: Node2D = _amenaza_mas_cercana()
+	var direccion: Vector2
+	var velocidad: float
+	if amenaza != null:
+		direccion = _direccion_de_huida(amenaza, delta)
+		velocidad = velocidad_huida
+	else:
+		direccion = _direccion_de_paseo(delta)
+		velocidad = velocidad_paseo
+	var nueva: Vector2 = Huida.limitar(position + direccion * velocidad * delta, zona)
+	_mirar_hacia(nueva.x - position.x)
+	position = nueva
+
+
+func _direccion_de_huida(amenaza: Node2D, delta: float) -> Vector2:
+	_reloj_esquiva += delta
+	if _reloj_esquiva >= SEGUNDOS_POR_ESQUIVA:
+		_reloj_esquiva = 0.0
+		_desvio = -_desvio
+	var amenaza_local: Vector2 = position + (amenaza.global_position - global_position)
+	return Huida.direccion(position, amenaza_local, zona, MARGEN_PARED, _desvio)
+
+
+func _direccion_de_paseo(delta: float) -> Vector2:
+	_reloj_destino += delta
+	var llego: bool = position.distance_to(_destino_de_paseo) <= DISTANCIA_DE_LLEGADA
+	if llego or _reloj_destino >= SEGUNDOS_POR_DESTINO:
+		_reloj_destino = 0.0
+		_destino_de_paseo = Huida.punto_en(zona, MARGEN_PARED, _azar)
+	return (_destino_de_paseo - position).normalized()
+
+
+func _amenaza_mas_cercana() -> Node2D:
+	var cercana: Node2D = null
+	for cuerpo: Node2D in _alerta.get_overlapping_bodies():
+		if cercana == null or _mas_cerca(cuerpo, cercana):
+			cercana = cuerpo
+	return cercana
+
+
+func _mas_cerca(a: Node2D, b: Node2D) -> bool:
+	return a.global_position.distance_to(global_position) < b.global_position.distance_to(global_position)
+
+
+func _mirar_hacia(desplazamiento_x: float) -> void:
+	if absf(desplazamiento_x) > MOVIMIENTO_PARA_GIRAR:
+		_sprite.flip_h = desplazamiento_x < 0.0
+
+
+func _empezar_a_escapar() -> void:
+	_estado = Estado.ESCAPANDO
+	remove_from_group(GRUPO_INTERACTUABLES)
+	collision_layer = 0
+	var lejos: Vector2 = _direccion_de_escape()
+	var tween: Tween = create_tween().set_parallel()
+	tween.tween_property(self, "position", position + lejos * DISTANCIA_ESCAPE, DURACION_ESCAPE)
+	tween.tween_property(self, "modulate:a", 0.0, DURACION_ESCAPE)
+	tween.chain().tween_callback(_desaparecer)
+
+
+func _direccion_de_escape() -> Vector2:
+	var amenaza: Node2D = _amenaza_mas_cercana()
+	if amenaza == null:
+		return Vector2.RIGHT if zona.get_center().x >= position.x else Vector2.LEFT
+	return (global_position - amenaza.global_position).normalized()
+
+
+func _desaparecer() -> void:
+	desaparecido.emit(self)
+	queue_free()
+
+
+func _al_entrar_un_cuerpo(_cuerpo: Node2D) -> void:
+	atrapar()
+
+
+func _animar_paso(delta: float) -> void:
+	if _estado == Estado.ESPERANDO:
+		return
+	_reloj_paso += delta
+	var paso: int = int(_reloj_paso / SEGUNDOS_POR_CUADRO) % CUADROS_DE_PASO
+	_sprite.frame = variante * CUADROS_DE_PASO + paso
+
+
+func _poner_variante(valor: int) -> void:
+	variante = clampi(valor, 0, 3)
+	if is_node_ready():
+		_sprite.frame = variante * CUADROS_DE_PASO

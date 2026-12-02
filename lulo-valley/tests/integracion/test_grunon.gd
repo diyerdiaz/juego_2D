@@ -95,10 +95,10 @@ func test_sin_perseguidor_cerca_pasea_y_se_queda_en_la_zona() -> void:
 func test_acosado_no_se_sale_de_la_zona() -> void:
 	await _robar_el_regalo()
 	_grunon.position = Vector2(395, 195)
-	var perseguidor: CharacterBody2D = _perseguidor(Vector2(380, 180))
+	var perseguidor: CharacterBody2D = _perseguidor(Vector2(371, 171))
 	for _vuelta in 20:
 		await wait_physics_frames(5)
-		perseguidor.position = _grunon.position + Vector2(-14, -14)
+		perseguidor.position = _grunon.position + Vector2(-24, -24)
 		assert_true(ZONA.grow(0.5).has_point(_grunon.position), "%s" % _grunon.position)
 
 
@@ -139,9 +139,11 @@ func test_el_contacto_no_atrapa_si_aun_no_tiene_el_regalo() -> void:
 func test_atrapado_huye_sin_el_regalo_y_desaparece() -> void:
 	await _robar_el_regalo()
 	_grunon.atrapar()
-	watch_signals(_grunon)
-	await wait_for_signal(_grunon.desaparecido, 4.0)
-	assert_signal_emitted(_grunon, "desaparecido")
+	var avisos: Array[int] = [0]
+	_grunon.desaparecido.connect(func(_g: Grunon) -> void: avisos[0] += 1)
+	await wait_until(func() -> bool: return avisos[0] > 0, 4.0)
+	assert_eq(avisos[0], 1)
+	await wait_physics_frames(2)
 	assert_false(is_instance_valid(_grunon) and _grunon.is_inside_tree())
 	assert_true(is_instance_valid(_regalo), "el regalo se queda")
 
