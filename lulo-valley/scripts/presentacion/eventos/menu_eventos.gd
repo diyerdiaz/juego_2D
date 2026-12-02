@@ -19,6 +19,10 @@ func _ready() -> void:
 	visible = false
 
 
+func _exit_tree() -> void:
+	cerrar()
+
+
 func _unhandled_input(evento: InputEvent) -> void:
 	if evento.is_action_pressed(ACCION):
 		alternar()

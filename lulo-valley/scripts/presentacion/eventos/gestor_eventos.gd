@@ -17,7 +17,9 @@ var _dia_de_ultimo_lanzamiento: Dictionary = {}
 var _activos: Dictionary = {}
 var _minuto_de_inicio: Dictionary = {}
 var _dia_de_inicio: Dictionary = {}
+## Vistas previas con escena en marcha (id -> true) y de eventos residentes (id -> ficha).
 var _previas: Dictionary = {}
+var _residentes_en_previa: Dictionary = {}
 
 
 func _ready() -> void:
@@ -26,6 +28,13 @@ func _ready() -> void:
 	if contenedor == null:
 		contenedor = get_parent() as Node2D
 	conectar_menu()
+
+
+func _exit_tree() -> void:
+	if _vistas_previas_activas() > 0:
+		TemporadaNavidad.fecha_forzada = {}
+	_previas.clear()
+	_residentes_en_previa.clear()
 
 
 func _process(_delta: float) -> void:
@@ -46,10 +55,12 @@ func esta_activo(id: StringName) -> bool:
 
 func evaluar() -> void:
 	var calendario: Calendario = EstadoJuego.calendario
+	_cerrar_previas_residentes_vencidas(calendario)
+	var hay_previa: bool = _vistas_previas_activas() > 0
 	for datos: DatosEventoFestivo in eventos:
 		if _activos.has(datos.id):
 			_cerrar_si_cumplio(datos, calendario)
-		elif _toca_lanzar(datos, calendario):
+		elif not hay_previa and _toca_lanzar(datos, calendario):
 			_lanzar(datos, TemporadaNavidad.fecha_o_sistema(), false)
 
 
@@ -58,8 +69,7 @@ func lanzar_vista_previa(datos: DatosEventoFestivo) -> void:
 	TemporadaNavidad.fecha_forzada = datos.proxima_fecha(Time.get_date_dict_from_system())
 	EstadoJuego.calendario.adelantar_a(datos.hora_inicio_juego)
 	if datos.es_residente():
-		_reevaluar_residente(datos)
-		TemporadaNavidad.fecha_forzada = {}
+		_iniciar_previa_residente(datos)
 		return
 	_retirar(datos.id)
 	_lanzar(datos, TemporadaNavidad.fecha_forzada, true)
@@ -80,14 +90,17 @@ func _en_ventana(datos: DatosEventoFestivo, minutos: int) -> bool:
 
 
 func _cerrar_si_cumplio(datos: DatosEventoFestivo, calendario: Calendario) -> void:
-	var evento := _activos[datos.id] as EventoFestivo
+	if _vencio(datos, calendario):
+		(_activos[datos.id] as EventoFestivo).finalizar()
+
+
+func _vencio(datos: DatosEventoFestivo, calendario: Calendario) -> bool:
 	var cambio_el_dia: bool = calendario.dia != _dia_de_inicio[datos.id]
-	var vencio: bool = (
+	var cumplio_duracion: bool = (
 		datos.duracion_minutos > 0
 		and calendario.minutos_del_dia >= _minuto_de_inicio[datos.id] + datos.duracion_minutos
 	)
-	if cambio_el_dia or vencio:
-		evento.finalizar()
+	return cambio_el_dia or cumplio_duracion
 
 
 func _lanzar(datos: DatosEventoFestivo, fecha: Dictionary, es_previa: bool) -> void:
@@ -97,22 +110,27 @@ func _lanzar(datos: DatosEventoFestivo, fecha: Dictionary, es_previa: bool) -> v
 	evento.evento_terminado.connect(_al_terminar.bind(datos, evento))
 	contenedor.add_child(evento)
 	_registrar(datos, evento)
-	_previas[datos.id] = es_previa
+	if es_previa:
+		_previas[datos.id] = true
 	evento.iniciar()
 	evento_iniciado.emit(datos)
 
 
 func _registrar(datos: DatosEventoFestivo, evento: EventoFestivo) -> void:
-	var calendario: Calendario = EstadoJuego.calendario
 	_activos[datos.id] = evento
-	_dia_de_ultimo_lanzamiento[datos.id] = calendario.dia
-	_minuto_de_inicio[datos.id] = calendario.minutos_del_dia
-	_dia_de_inicio[datos.id] = calendario.dia
+	_dia_de_ultimo_lanzamiento[datos.id] = EstadoJuego.calendario.dia
+	_anotar_inicio(datos.id)
+
+
+func _anotar_inicio(id: StringName) -> void:
+	_minuto_de_inicio[id] = EstadoJuego.calendario.minutos_del_dia
+	_dia_de_inicio[id] = EstadoJuego.calendario.dia
 
 
 func _retirar(id: StringName) -> void:
 	var evento := _activos.get(id) as EventoFestivo
 	_activos.erase(id)
+	_previas.erase(id)
 	if is_instance_valid(evento):
 		evento.queue_free()
 
@@ -120,14 +138,39 @@ func _retirar(id: StringName) -> void:
 func _al_terminar(datos: DatosEventoFestivo, evento: EventoFestivo) -> void:
 	if _activos.get(datos.id) == evento:
 		_activos.erase(datos.id)
-		if _previas.get(datos.id, false):
-			TemporadaNavidad.fecha_forzada = {}
+		_previas.erase(datos.id)
+		_soltar_fecha_si_no_hay_previas()
 	evento.queue_free()
 	evento_finalizado.emit(datos)
+
+
+func _iniciar_previa_residente(datos: DatosEventoFestivo) -> void:
+	_residentes_en_previa[datos.id] = datos
+	_anotar_inicio(datos.id)
+	_reevaluar_residente(datos)
+	evento_iniciado.emit(datos)
+
+
+func _cerrar_previas_residentes_vencidas(calendario: Calendario) -> void:
+	for id: StringName in _residentes_en_previa.keys():
+		var datos := _residentes_en_previa[id] as DatosEventoFestivo
+		if _vencio(datos, calendario):
+			_residentes_en_previa.erase(id)
+			_soltar_fecha_si_no_hay_previas()
+			_reevaluar_residente(datos)
+			evento_finalizado.emit(datos)
+
+
+func _vistas_previas_activas() -> int:
+	return _previas.size() + _residentes_en_previa.size()
+
+
+func _soltar_fecha_si_no_hay_previas() -> void:
+	if _vistas_previas_activas() == 0:
+		TemporadaNavidad.fecha_forzada = {}
 
 
 func _reevaluar_residente(datos: DatosEventoFestivo) -> void:
 	var residente: Node = contenedor.get_node_or_null(NodePath(datos.nodo_residente))
 	if residente != null and residente.has_method(&"reevaluar"):
 		residente.call(&"reevaluar")
-	evento_iniciado.emit(datos)
