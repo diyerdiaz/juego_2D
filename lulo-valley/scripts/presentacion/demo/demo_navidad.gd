@@ -45,27 +45,49 @@ func _ready() -> void:
 
 
 func _ejecutar() -> void:
-	await _narrar("Es Navidad en Lulo Valley", PAUSA_CORTA)
-	_texto.text = "Muñeco de nieve y Papá Noel se mueven sin parar"
-	await _caminar_hasta(PUNTO_MUNECOS, Vector2.RIGHT)
-	_texto.text = "Las luces de la casa cambian de color"
-	await _caminar_hasta(PUNTO_ARBOL, Vector2.RIGHT)
-	_clima.lanzar_rafaga(RAFAGA_A_LA_DERECHA)
-	_texto.text = "Una ráfaga de viento: bolas desviadas y árbol que se mece"
-	await _caminar_hasta(PUNTO_BAJO_EL_ARBOL, Vector2.UP)
-	await _esperar(PAUSA_RAFAGA)
-	_clima.lanzar_rafaga(RAFAGA_A_LA_IZQUIERDA)
-	await _narrar("Otra ráfaga, ahora hacia el otro lado", PAUSA_RAFAGA)
-	await _narrar("¡Feliz Navidad!", PAUSA_CORTA)
+	if not await _acto_recorrido() or not await _acto_rafagas():
+		return
 	demo_terminada.emit()
 	if salir_al_terminar:
 		get_tree().quit()
+
+
+func _acto_recorrido() -> bool:
+	await _narrar("Es Navidad en Lulo Valley", PAUSA_CORTA)
+	if not is_inside_tree():
+		return false
+	_texto.text = "Muñeco de nieve y Papá Noel se mueven sin parar"
+	await _caminar_hasta(PUNTO_MUNECOS, Vector2.RIGHT)
+	if not is_inside_tree():
+		return false
+	_texto.text = "Las luces de la casa cambian de color"
+	await _caminar_hasta(PUNTO_ARBOL, Vector2.RIGHT)
+	return is_inside_tree()
+
+
+func _acto_rafagas() -> bool:
+	_clima.lanzar_rafaga(RAFAGA_A_LA_DERECHA)
+	_texto.text = "Una ráfaga de viento: bolas desviadas y árbol que se mece"
+	await _caminar_hasta(PUNTO_BAJO_EL_ARBOL, Vector2.UP)
+	if not is_inside_tree():
+		return false
+	await _esperar(PAUSA_RAFAGA)
+	if not is_inside_tree():
+		return false
+	_clima.lanzar_rafaga(RAFAGA_A_LA_IZQUIERDA)
+	await _narrar("Otra ráfaga, ahora hacia el otro lado", PAUSA_RAFAGA)
+	if not is_inside_tree():
+		return false
+	await _narrar("¡Feliz Navidad!", PAUSA_CORTA)
+	return is_inside_tree()
 
 
 func _caminar_hasta(meta: Vector2, direccion: Vector2) -> void:
 	var restante: float = TIEMPO_MAXIMO_TRAMO
 	_jugador.entrada_externa = direccion
 	while (meta - _jugador.position).dot(direccion) > 0.0 and restante > 0.0:
+		if not is_inside_tree():
+			return
 		await get_tree().physics_frame
 		restante -= get_physics_process_delta_time()
 	_jugador.entrada_externa = Vector2.ZERO
@@ -77,4 +99,6 @@ func _narrar(mensaje: String, pausa: float) -> void:
 
 
 func _esperar(segundos: float) -> void:
+	if not is_inside_tree():
+		return
 	await get_tree().create_timer(segundos * ritmo).timeout

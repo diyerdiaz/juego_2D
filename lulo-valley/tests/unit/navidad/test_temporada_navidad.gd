@@ -43,4 +43,3 @@ func test_modo_activada_ignora_la_fecha() -> void:
 func test_modo_desactivada_ignora_la_fecha() -> void:
 	TemporadaNavidad.modo = TemporadaNavidad.Modo.DESACTIVADA
 	assert_false(TemporadaNavidad.esta_activa(_fecha(12, 25)))
-

@@ -11,6 +11,7 @@ extends Resource
 @export var cantidad_bolas: int = 70
 @export var vida_bolas: float = 9.0
 @export var velocidad_caida: float = 30.0
+@export_range(0.0, 1.0) var proporcion_velocidad_caida_min: float = 0.6
 @export var amortiguacion_min: float = 0.8
 @export var amortiguacion_max: float = 1.3
 @export var giro_max_grados: float = 140.0
@@ -33,4 +34,5 @@ extends Resource
 @export var vida_hilos: float = 1.4
 @export var umbral_hilos: float = 25.0
 @export var factor_velocidad_hilos: float = 2.5
+@export_range(0.0, 1.0) var proporcion_rapidez_hilos_min: float = 0.7
 @export var opacidad_hilos: float = 0.65

@@ -7,6 +7,7 @@ signal viento_cambiado(fuerza: Vector2)
 signal rafaga_iniciada(fuerza: Vector2)
 
 const GRUPO_VIENTO: StringName = &"fuentes_viento"
+const PROBABILIDAD_RAFAGA_DERECHA: float = 0.5
 
 @export var datos: DatosClimaNavidad = DatosClimaNavidad.new()
 
@@ -60,7 +61,7 @@ func _al_vencer_temporizador() -> void:
 
 func _rafaga_aleatoria() -> Vector2:
 	var fuerza: float = _azar.randf_range(datos.fuerza_rafaga_min, datos.fuerza_rafaga_max)
-	var lado: float = 1.0 if _azar.randf() < 0.5 else -1.0
+	var lado: float = 1.0 if _azar.randf() < PROBABILIDAD_RAFAGA_DERECHA else -1.0
 	var desvio: float = _azar.randf_range(
 		-datos.desvio_vertical_rafaga, datos.desvio_vertical_rafaga
 	)
@@ -81,7 +82,7 @@ func _configurar_bolas() -> void:
 	_bolas.preprocess = datos.vida_bolas
 	_bolas.position = Vector2(0.0, -(datos.alto_area * 0.5 + datos.margen_superior))
 	_bolas.emission_rect_extents = Vector2(datos.ancho_area * 0.5, 1.0)
-	_bolas.initial_velocity_min = datos.velocidad_caida * 0.6
+	_bolas.initial_velocity_min = datos.velocidad_caida * datos.proporcion_velocidad_caida_min
 	_bolas.initial_velocity_max = datos.velocidad_caida
 	_bolas.damping_min = datos.amortiguacion_min
 	_bolas.damping_max = datos.amortiguacion_max
@@ -105,7 +106,7 @@ func _aplicar_viento() -> void:
 	_bolas.gravity = (velocidad_viento + Vector2(0.0, datos.velocidad_caida)) * media
 	var rapidez: float = velocidad_viento.length() * datos.factor_velocidad_hilos
 	_hilos.emitting = velocidad_viento.length() > datos.umbral_hilos
-	_hilos.initial_velocity_min = rapidez * 0.7
+	_hilos.initial_velocity_min = rapidez * datos.proporcion_rapidez_hilos_min
 	_hilos.initial_velocity_max = rapidez
 	if velocidad_viento != Vector2.ZERO:
 		_hilos.direction = velocidad_viento.normalized()

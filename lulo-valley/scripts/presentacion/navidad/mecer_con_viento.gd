@@ -6,31 +6,52 @@ extends Node
 ## Para mecer el árbol normal: en arbol.tscn añadir un Node con este script como hijo de
 ## la raíz y apuntar `objetivo` a su Sprite2D (el origen del árbol ya está en la base).
 
+const FUERZA_REFERENCIA_POR_DEFECTO: float = 90.0
+const INCLINACION_MAXIMA_POR_DEFECTO: float = 0.12
+const SUAVIZADO_POR_DEFECTO: float = 4.0
+const INTERVALO_BUSQUEDA_POR_DEFECTO: float = 1.0
+
 @export var objetivo: Node2D
 @export var fuente: ClimaNavidad
-@export var fuerza_referencia: float = 90.0
-@export var inclinacion_maxima: float = 0.12
-@export var suavizado: float = 4.0
+@export var fuerza_referencia: float = FUERZA_REFERENCIA_POR_DEFECTO
+@export var inclinacion_maxima: float = INCLINACION_MAXIMA_POR_DEFECTO
+@export var suavizado: float = SUAVIZADO_POR_DEFECTO
+@export var intervalo_busqueda: float = INTERVALO_BUSQUEDA_POR_DEFECTO
 
 var fuerza_viento: Vector2 = Vector2.ZERO
+
+var _temporizador_busqueda: Timer
 
 
 func _ready() -> void:
 	if objetivo == null:
 		objetivo = get_parent() as Node2D
-	_buscar_fuente()
+	_temporizador_busqueda = Timer.new()
+	_temporizador_busqueda.wait_time = intervalo_busqueda
+	_temporizador_busqueda.timeout.connect(_buscar_fuente)
+	add_child(_temporizador_busqueda)
+	if fuente != null:
+		conectar_fuente(fuente)
+	else:
+		_buscar_fuente()
+		if fuente == null:
+			_temporizador_busqueda.start()
 
 
 func _process(delta: float) -> void:
-	if fuente == null:
-		_buscar_fuente()
 	actualizar(delta)
 
 
 func conectar_fuente(clima: ClimaNavidad) -> void:
+	if fuente != null and fuente != clima and fuente.viento_cambiado.is_connected(recibir_viento):
+		fuente.viento_cambiado.disconnect(recibir_viento)
 	fuente = clima
-	clima.viento_cambiado.connect(recibir_viento)
+	fuerza_referencia = clima.datos.fuerza_rafaga_max
+	if not clima.viento_cambiado.is_connected(recibir_viento):
+		clima.viento_cambiado.connect(recibir_viento)
 	recibir_viento(clima.velocidad_viento)
+	if _temporizador_busqueda != null:
+		_temporizador_busqueda.stop()
 
 
 func recibir_viento(fuerza: Vector2) -> void:
