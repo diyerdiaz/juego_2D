@@ -6,6 +6,7 @@ const FRAMES_GALOPE: int = 600
 const CAPA_MUROS: int = 1
 const PAREDES_ESPERADAS: int = 4
 const MARGEN_INICIAL: float = 40.0
+const TOLERANCIA: float = 0.5
 
 
 func before_each() -> void:
@@ -26,7 +27,14 @@ func _bordes(granja: Node2D) -> BordesMapa:
 	return granja.get_node("BordesMapa") as BordesMapa
 
 
-func _caminar_hacia_borde(direccion: Vector2) -> Vector2:
+func _cuerpo_dentro(cuerpo: Node2D, area: Rect2) -> bool:
+	var forma := cuerpo.get_node("CollisionShape2D") as CollisionShape2D
+	var tamano: Vector2 = (forma.shape as RectangleShape2D).size
+	var caja := Rect2(forma.global_position - tamano / 2.0, tamano)
+	return area.grow(TOLERANCIA).encloses(caja)
+
+
+func _caminar_hacia_borde(direccion: Vector2) -> bool:
 	var granja := _granja()
 	var area: Rect2 = _bordes(granja).area
 	var jugador := granja.get_node("Jugador") as Jugador
@@ -35,7 +43,7 @@ func _caminar_hacia_borde(direccion: Vector2) -> Vector2:
 	await wait_physics_frames(2)
 	jugador.entrada_externa = direccion
 	await wait_physics_frames(FRAMES_CAMINATA)
-	return jugador.global_position
+	return _cuerpo_dentro(jugador, area)
 
 
 func test_hay_cuatro_paredes_en_la_capa_de_muros() -> void:
@@ -79,23 +87,19 @@ func test_el_interior_de_la_casa_no_queda_dentro_de_ninguna_pared() -> void:
 
 
 func test_el_jugador_se_detiene_en_el_borde_norte() -> void:
-	var final: Vector2 = await _caminar_hacia_borde(Vector2.UP)
-	assert_gt(final.y, -512.0)
+	assert_true(await _caminar_hacia_borde(Vector2.UP))
 
 
 func test_el_jugador_se_detiene_en_el_borde_sur() -> void:
-	var final: Vector2 = await _caminar_hacia_borde(Vector2.DOWN)
-	assert_lt(final.y, 512.0)
+	assert_true(await _caminar_hacia_borde(Vector2.DOWN))
 
 
 func test_el_jugador_se_detiene_en_el_borde_oeste() -> void:
-	var final: Vector2 = await _caminar_hacia_borde(Vector2.LEFT)
-	assert_gt(final.x, -512.0)
+	assert_true(await _caminar_hacia_borde(Vector2.LEFT))
 
 
 func test_el_jugador_se_detiene_en_el_borde_este() -> void:
-	var final: Vector2 = await _caminar_hacia_borde(Vector2.RIGHT)
-	assert_lt(final.x, 1088.0)
+	assert_true(await _caminar_hacia_borde(Vector2.RIGHT))
 
 
 func test_el_caballo_montado_no_sale_por_el_borde_norte() -> void:
@@ -113,7 +117,7 @@ func test_el_caballo_montado_no_sale_por_el_borde_norte() -> void:
 	await wait_physics_frames(2)
 	caballo.entrada_externa = Vector2.UP
 	await wait_physics_frames(FRAMES_GALOPE)
-	assert_gt(caballo.global_position.y, _bordes(granja).area.position.y)
+	assert_true(_cuerpo_dentro(caballo, _bordes(granja).area))
 
 
 func test_entrar_y_salir_de_la_casa_sigue_funcionando() -> void:

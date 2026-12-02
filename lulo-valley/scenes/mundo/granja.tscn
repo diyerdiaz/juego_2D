@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://scripts/presentacion/mundo/enlace_jugador_hud.gd" id="9_enlace"]
 [ext_resource type="Texture2D" path="res://assets/sprites/pasto.png" id="2_pasto"]
@@ -22,6 +22,7 @@
 [ext_resource type="PackedScene" path="res://scenes/objetos/roca.tscn" id="24_roca"]
 [ext_resource type="PackedScene" path="res://scenes/entidades/caballo.tscn" id="26_caballo"]
 [ext_resource type="Script" path="res://scripts/presentacion/mundo/limites_camara.gd" id="25_limites"]
+[ext_resource type="Script" path="res://scripts/presentacion/mundo/bordes_mapa.gd" id="27_bordes"]
 
 [node name="Granja" type="Node2D"]
 y_sort_enabled = true
@@ -34,6 +35,10 @@ texture = ExtResource("2_pasto")
 centered = false
 region_enabled = true
 region_rect = Rect2(0, 0, 1600, 1024)
+
+[node name="BordesMapa" type="StaticBody2D" parent="."]
+script = ExtResource("27_bordes")
+area = Rect2(-512, -512, 1600, 1024)
 
 [node name="Sendero" type="Node2D" parent="."]
 z_index = -1
