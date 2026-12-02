@@ -56,18 +56,53 @@ func _poner_hora(minutos: int) -> void:
 	_gestor.evaluar()
 
 
-func test_dos_vistas_previas_encadenadas_conservan_la_fecha_hasta_que_termine_la_ultima() -> void:
-	var otro: DatosEventoFestivo = _crear_datos(&"otro", 12, 1)
+func test_una_vista_previa_retira_la_anterior_y_solo_queda_la_elegida() -> void:
+	var otro: DatosEventoFestivo = _crear_datos(&"otro", 1, 1)
 	_gestor.lanzar_vista_previa(_datos)
 	_gestor.lanzar_vista_previa(otro)
-	var primero := _eventos_en_escena()[0] as EventoDePrueba
-	var segundo := _eventos_en_escena()[1] as EventoDePrueba
-	primero.terminar_ya()
 	await wait_process_frames(2)
-	assert_false(TemporadaNavidad.fecha_forzada.is_empty(), "la otra vista previa sigue activa")
-	segundo.terminar_ya()
+	assert_eq(_eventos_en_escena().size(), 1, "solo se ve el evento elegido")
+	assert_false(_gestor.esta_activo(&"prueba"))
+	assert_true(_gestor.esta_activo(&"otro"))
+	(_eventos_en_escena()[0] as EventoDePrueba).terminar_ya()
 	await wait_process_frames(2)
 	assert_true(TemporadaNavidad.fecha_forzada.is_empty())
+
+
+func test_una_vista_previa_retira_los_eventos_que_ocurrian_de_verdad() -> void:
+	var otro: DatosEventoFestivo = _crear_datos(&"otro", 1, 1)
+	_gestor.eventos = [_datos, otro] as Array[DatosEventoFestivo]
+	_poner_hora(HORA)
+	assert_true(_gestor.esta_activo(&"prueba"), "el evento real está en marcha")
+	_gestor.lanzar_vista_previa(otro)
+	await wait_process_frames(2)
+	assert_eq(_eventos_en_escena().size(), 1)
+	assert_true(_gestor.esta_activo(&"otro"))
+
+
+func test_una_vista_previa_oculta_los_residentes_de_otra_fecha() -> void:
+	var residente: ResidenteDePrueba = _crear_residente(_datos)
+	var otro: DatosEventoFestivo = _crear_datos(&"otro", 1, 1)
+	_gestor.eventos = [_datos, otro] as Array[DatosEventoFestivo]
+	_gestor.lanzar_vista_previa(otro)
+	assert_eq(residente.reevaluaciones, 1, "el residente se reevalúa con la fecha del elegido")
+	assert_eq(residente.ultima_fecha_efectiva, otro.proxima_fecha(Time.get_date_dict_from_system()))
+
+
+func test_una_vista_previa_de_escena_cierra_la_previa_residente() -> void:
+	var residente: ResidenteDePrueba = _crear_residente(_datos)
+	var otro: DatosEventoFestivo = _crear_datos(&"otro", 1, 1)
+	_gestor.eventos = [_datos, otro] as Array[DatosEventoFestivo]
+	_gestor.lanzar_vista_previa(_datos)
+	_gestor.lanzar_vista_previa(otro)
+	EstadoJuego.calendario.dormir()
+	_gestor.evaluar()
+	assert_eq(residente.ultima_fecha_efectiva, Time.get_date_dict_from_system())
+	assert_eq(_eventos_en_escena().filter(_sigue_vivo).size(), 0)
+
+
+func _sigue_vivo(nodo: Node) -> bool:
+	return not nodo.is_queued_for_deletion()
 
 
 func test_reemplazar_una_vista_previa_no_borra_la_fecha_forzada() -> void:
@@ -123,14 +158,17 @@ func test_la_vista_previa_residente_termina_tras_su_duracion() -> void:
 	assert_true(TemporadaNavidad.fecha_forzada.is_empty())
 
 
-func test_la_vista_previa_residente_no_borra_la_fecha_si_hay_otra_vista_previa_en_marcha() -> void:
+func test_la_vista_previa_residente_retira_la_vista_previa_de_escena() -> void:
 	var escena: DatosEventoFestivo = _crear_datos(&"escena", 12, 1)
 	_crear_residente(_datos)
+	_gestor.eventos = [_datos, escena] as Array[DatosEventoFestivo]
 	_gestor.lanzar_vista_previa(escena)
 	_gestor.lanzar_vista_previa(_datos)
+	await wait_process_frames(2)
+	assert_eq(_eventos_en_escena().size(), 0, "solo queda la novena residente")
 	EstadoJuego.calendario.dormir()
 	_gestor.evaluar()
-	assert_false(TemporadaNavidad.fecha_forzada.is_empty(), "la vista previa de escena sigue")
+	assert_true(TemporadaNavidad.fecha_forzada.is_empty())
 
 
 func test_un_evento_en_la_medianoche_no_se_repite_a_lo_largo_de_la_madrugada() -> void:
