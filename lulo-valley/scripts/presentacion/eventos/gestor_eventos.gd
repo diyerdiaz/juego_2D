@@ -7,6 +7,8 @@ extends Node
 signal evento_iniciado(datos: DatosEventoFestivo)
 signal evento_finalizado(datos: DatosEventoFestivo)
 
+const GRUPO_ESTACIONALES: StringName = &"estacionales"
+
 ## Eventos a gestionar; si queda vacío se cargan los del índice de `datos/eventos/`.
 @export var eventos: Array[DatosEventoFestivo] = []
 ## Dónde se instancian las escenas (por defecto, el padre del gestor).
@@ -178,6 +180,7 @@ func _soltar_fecha_si_no_hay_previas() -> void:
 
 
 func _reevaluar_residentes() -> void:
+	get_tree().call_group(GRUPO_ESTACIONALES, &"aplicar")
 	for datos: DatosEventoFestivo in eventos:
 		if datos.es_residente():
 			_reevaluar_residente(datos)

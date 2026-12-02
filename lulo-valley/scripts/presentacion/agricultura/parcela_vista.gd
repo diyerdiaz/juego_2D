@@ -16,13 +16,13 @@ var parcela: Parcela = Parcela.new()
 
 
 func _enter_tree() -> void:
-	if not BusEventos.dia_cambiado.is_connected(parcela.avanzar_dia):
-		BusEventos.dia_cambiado.connect(parcela.avanzar_dia)
+	if not BusEventos.dia_cambiado.is_connected(_al_cambiar_dia):
+		BusEventos.dia_cambiado.connect(_al_cambiar_dia)
 
 
 func _exit_tree() -> void:
-	if BusEventos.dia_cambiado.is_connected(parcela.avanzar_dia):
-		BusEventos.dia_cambiado.disconnect(parcela.avanzar_dia)
+	if BusEventos.dia_cambiado.is_connected(_al_cambiar_dia):
+		BusEventos.dia_cambiado.disconnect(_al_cambiar_dia)
 
 
 func _ready() -> void:
@@ -37,6 +37,20 @@ func recibir_herramienta(herramienta: Herramienta) -> bool:
 
 func resaltar(activo: bool) -> void:
 	_resaltado.visible = activo
+
+
+## Una parcela desactivada (p. ej. bajo el camino navideño) congela su estado.
+func _al_cambiar_dia() -> void:
+	if not _esta_desactivada():
+		parcela.avanzar_dia()
+
+
+## Desactivada por modo de proceso propio o heredado (la pausa del árbol no cuenta).
+func _esta_desactivada() -> bool:
+	var nodo: Node = self
+	while nodo != null and nodo.process_mode == Node.PROCESS_MODE_INHERIT:
+		nodo = nodo.get_parent()
+	return nodo != null and nodo.process_mode == Node.PROCESS_MODE_DISABLED
 
 
 func _mostrar_cosecha(cultivo: DatosCultivo, cantidad: int) -> void:

@@ -117,3 +117,9 @@ func test_avisa_con_una_senal_de_la_temporada_aplicada() -> void:
 	watch_signals(estacional)
 	estacional.aplicar()
 	assert_signal_emitted_with_parameters(estacional, "temporada_aplicada", [true])
+
+
+func test_la_textura_estacional_se_une_al_grupo_estacionales() -> void:
+	var armado: Dictionary = _armar()
+	add_child_autofree(armado["sprite"] as Sprite2D)
+	assert_true((armado["estacional"] as TexturaEstacional).is_in_group(&"estacionales"))

@@ -114,6 +114,33 @@ func test_fuera_del_arbol_ya_no_avanza_con_el_dia() -> void:
 	assert_eq(_vista.parcela.planta.edad_dias, 1)
 
 
+func test_una_parcela_bajo_un_campo_desactivado_tampoco_avanza() -> void:
+	_lista_para_regar()
+	_vista.recibir_herramienta(BolsaSemillas.new(LULO, InventarioDePrueba.con_semillas()))
+	_vista.recibir_herramienta(Regadera.new())
+	var campo := Node2D.new()
+	add_child_autofree(campo)
+	remove_child(_vista)
+	campo.add_child(_vista)
+	campo.process_mode = Node.PROCESS_MODE_DISABLED
+	BusEventos.dia_cambiado.emit()
+	assert_eq(_vista.parcela.planta.edad_dias, 0)
+
+
+func test_una_parcela_desactivada_no_avanza_con_el_dia_y_conserva_su_estado() -> void:
+	_lista_para_regar()
+	_vista.recibir_herramienta(BolsaSemillas.new(LULO, InventarioDePrueba.con_semillas()))
+	_vista.recibir_herramienta(Regadera.new())
+	var agua: float = _vista.parcela.agua
+	_vista.process_mode = Node.PROCESS_MODE_DISABLED
+	BusEventos.dia_cambiado.emit()
+	assert_eq(_vista.parcela.planta.edad_dias, 0, "no envejece mientras está oculta")
+	assert_eq(_vista.parcela.agua, agua, "no gasta agua mientras está oculta")
+	_vista.process_mode = Node.PROCESS_MODE_INHERIT
+	BusEventos.dia_cambiado.emit()
+	assert_eq(_vista.parcela.planta.edad_dias, 1)
+
+
 func _textos_flotantes() -> Array[TextoFlotante]:
 	var textos: Array[TextoFlotante] = []
 	for hijo in _vista.get_children():

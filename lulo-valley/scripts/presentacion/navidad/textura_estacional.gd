@@ -10,6 +10,7 @@ extends Node
 signal temporada_aplicada(activa: bool)
 
 const INTERVALO_REEVALUACION_POR_DEFECTO: float = 60.0
+const GRUPO: StringName = &"estacionales"
 const SENAL_TEXTURA_CAMBIADA: StringName = &"texture_changed"
 
 @export var objetivo: Node
@@ -20,6 +21,7 @@ const SENAL_TEXTURA_CAMBIADA: StringName = &"texture_changed"
 
 
 func _ready() -> void:
+	add_to_group(GRUPO)
 	if objetivo == null:
 		objetivo = get_parent()
 	if objetivo.has_signal(SENAL_TEXTURA_CAMBIADA):

@@ -218,3 +218,43 @@ func test_al_terminar_la_vista_previa_los_residentes_vuelven_a_la_fecha_real() -
 	await wait_process_frames(2)
 	assert_eq(residente.reevaluaciones, 2)
 	assert_eq(residente.ultima_fecha_efectiva, Time.get_date_dict_from_system())
+
+
+func _crear_estacional(invertido: bool) -> Node2D:
+	var objetivo := Node2D.new()
+	var interruptor := InterruptorTemporada.new()
+	interruptor.objetivo = objetivo
+	interruptor.invertido = invertido
+	objetivo.add_child(interruptor)
+	_contenedor.add_child(objetivo)
+	return objetivo
+
+
+func test_la_vista_previa_de_diciembre_cambia_lo_estacional_aunque_la_fecha_no_lo_sea() -> void:
+	TemporadaNavidad.fecha_forzada = FECHA_DE_VERANO
+	var adorno: Node2D = _crear_estacional(false)
+	var cultivo: Node2D = _crear_estacional(true)
+	assert_false(adorno.visible)
+	assert_true(cultivo.visible)
+	_gestor.lanzar_vista_previa(_datos)
+	assert_true(adorno.visible, "el adorno aparece en la vista previa")
+	assert_false(cultivo.visible, "el cultivo se oculta en la vista previa")
+
+
+func test_la_vista_previa_de_un_evento_de_verano_retira_lo_estacional() -> void:
+	var adorno: Node2D = _crear_estacional(false)
+	var cultivo: Node2D = _crear_estacional(true)
+	assert_true(adorno.visible)
+	_gestor.lanzar_vista_previa(_crear_datos(&"verano", 7, 4))
+	assert_false(adorno.visible, "fuera de temporada no hay adorno")
+	assert_true(cultivo.visible, "fuera de temporada vuelve el cultivo")
+
+
+func test_al_terminar_la_vista_previa_lo_estacional_se_reevalua() -> void:
+	var adorno: Node2D = _crear_estacional(false)
+	_gestor.lanzar_vista_previa(_datos)
+	assert_true(adorno.visible)
+	TemporadaNavidad.modo = TemporadaNavidad.Modo.DESACTIVADA
+	(_eventos_en_escena()[0] as EventoDePrueba).terminar_ya()
+	await wait_process_frames(2)
+	assert_false(adorno.visible, "al soltar la fecha forzada se reevalúa")

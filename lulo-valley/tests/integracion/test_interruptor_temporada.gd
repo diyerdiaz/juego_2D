@@ -89,3 +89,44 @@ func test_restaura_la_colision_de_los_hijos_con_su_capa_original() -> void:
 	TemporadaNavidad.modo = TemporadaNavidad.Modo.ACTIVADA
 	interruptor.aplicar()
 	assert_eq(hijo.collision_layer, 4)
+
+
+func _armar_invertido() -> Dictionary:
+	var armado: Dictionary = _armar(true)
+	(armado["interruptor"] as InterruptorTemporada).invertido = true
+	return armado
+
+
+func test_invertido_en_navidad_se_oculta_y_pierde_la_colision() -> void:
+	TemporadaNavidad.modo = TemporadaNavidad.Modo.ACTIVADA
+	var objetivo := _armar_invertido()["objetivo"] as StaticBody2D
+	add_child_autofree(objetivo)
+	assert_false(objetivo.visible)
+	assert_eq(objetivo.process_mode, Node.PROCESS_MODE_DISABLED)
+	assert_eq(objetivo.collision_layer, 0)
+
+
+func test_invertido_fuera_de_navidad_se_ve_con_su_colision() -> void:
+	TemporadaNavidad.modo = TemporadaNavidad.Modo.DESACTIVADA
+	var objetivo := _armar_invertido()["objetivo"] as StaticBody2D
+	add_child_autofree(objetivo)
+	assert_true(objetivo.visible)
+	assert_eq(objetivo.collision_layer, 1)
+
+
+func test_invertido_recupera_todo_al_terminar_la_temporada() -> void:
+	TemporadaNavidad.modo = TemporadaNavidad.Modo.ACTIVADA
+	var armado: Dictionary = _armar_invertido()
+	var objetivo := armado["objetivo"] as StaticBody2D
+	add_child_autofree(objetivo)
+	TemporadaNavidad.modo = TemporadaNavidad.Modo.DESACTIVADA
+	(armado["interruptor"] as InterruptorTemporada).aplicar()
+	assert_true(objetivo.visible)
+	assert_eq(objetivo.collision_layer, 1)
+	assert_ne(objetivo.process_mode, Node.PROCESS_MODE_DISABLED)
+
+
+func test_el_interruptor_se_une_al_grupo_estacionales() -> void:
+	var armado: Dictionary = _armar(false)
+	add_child_autofree(armado["objetivo"] as Node2D)
+	assert_true((armado["interruptor"] as InterruptorTemporada).is_in_group(&"estacionales"))
