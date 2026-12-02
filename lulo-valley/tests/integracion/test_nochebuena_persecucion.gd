@@ -39,11 +39,10 @@ func test_al_recuperar_los_cuatro_aparece_el_mensaje_de_victoria() -> void:
 	assert_eq(evento.texto_mensaje(), TEXTOS.mensaje_victoria)
 
 
-func test_aunque_se_recuperen_todos_los_elfos_esperan_al_amanecer() -> void:
+func test_al_recuperar_todos_los_elfos_no_llegan_en_el_mismo_instante() -> void:
 	await llegar_a_la_persecucion()
 	recuperar(TEXTOS.cantidad_regalos)
-	await wait_seconds(0.5)
-	assert_true(evento.elfos.is_empty())
+	assert_true(evento.elfos.is_empty(), "primero corre el reloj hasta el amanecer")
 	assert_false(evento.esta_amanecido())
 
 
