@@ -1,7 +1,6 @@
 extends GutTest
 
 const ESCENA: PackedScene = preload("res://scenes/eventos/velita.tscn")
-const CAPA_INTERACTUABLES: int = 4
 const CUADROS_POR_COLOR: int = 3
 const COLORES: int = 4
 
@@ -21,10 +20,11 @@ func _luz() -> PointLight2D:
 	return _velita.get_node("Luz") as PointLight2D
 
 
-func test_nace_apagada_e_interactuable() -> void:
+func test_nace_apagada_y_no_es_interactuable() -> void:
 	assert_false(_velita.esta_encendida())
-	assert_true(_velita.is_in_group(&"interactuables"))
-	assert_eq(_velita.collision_layer, CAPA_INTERACTUABLES)
+	assert_false(_velita.is_in_group(&"interactuables"), "solo los elfos la prenden")
+	assert_eq(_velita.collision_layer, 0)
+	assert_false(_velita.has_method(&"interactuar"))
 	assert_false(_luz().visible)
 	assert_eq(_sprite().frame, 0)
 
@@ -51,10 +51,10 @@ func test_encendida_muestra_llama_luz_y_deja_de_ser_interactuable() -> void:
 	assert_eq(_velita.collision_layer, 0)
 
 
-func test_interactuar_enciende_la_velita() -> void:
-	assert_true(_velita.interactuar())
-	assert_true(_velita.esta_encendida())
-	assert_false(_velita.interactuar())
+func test_encendida_por_un_elfo_no_responde_a_la_tecla_e() -> void:
+	_velita.encender()
+	assert_false(_velita.has_method(&"interactuar"))
+	assert_false(_velita.is_in_group(&"interactuables"))
 
 
 func test_la_llama_titila_cambiando_de_cuadro_y_de_intensidad() -> void:

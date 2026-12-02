@@ -54,15 +54,17 @@ func test_la_demo_no_depende_de_la_fecha_real_para_el_camino() -> void:
 	assert_true(demo.vio_camino, "en diciembre se ve el camino y no el cultivo")
 
 
-func test_la_demo_cuenta_las_velitas_y_vuelve_el_cultivo() -> void:
+func test_la_demo_muestra_el_reto_completo_y_vuelve_el_cultivo() -> void:
 	var demo := _demo(true)
 	watch_signals(demo)
 	await wait_for_signal(demo.demo_terminada, ESPERA_MAXIMA)
 	assert_signal_emitted(demo, "demo_terminada")
 	assert_true(demo.vio_camino, "diciembre: camino en lugar del cultivo")
 	assert_true(demo.hubo_velitas, "el evento arrancó solo a las 18:00")
-	assert_true(demo.elfos_colocaron, "los elfos colocaron velitas")
-	assert_gte(demo.encendidas_por_el_jugador, 2, "el jugador encendió con E")
+	assert_true(demo.hubo_aviso, "un elfo avisó que se perdieron las velitas")
+	assert_eq(demo.velitas_recogidas, 10, "el jugador recogió las diez con E")
+	assert_gte(demo.entregas_hechas, 2, "la entrega es incremental: al menos dos viajes")
+	assert_eq(demo.encendidas_por_elfos, 10, "los elfos prendieron las diez")
 	assert_true(demo.hubo_mensaje, "apareció el mensaje festivo")
 	assert_true(demo.elfos_celebraron, "los elfos celebraron")
 	assert_true(demo.volvio_el_cultivo, "fuera de temporada vuelve el cultivo")
