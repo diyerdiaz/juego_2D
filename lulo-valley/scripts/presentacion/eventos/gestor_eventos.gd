@@ -1,0 +1,133 @@
+class_name GestorEventos
+extends Node
+## Lanza los eventos festivos: si hoy (fecha del sistema) es el día de un evento y el reloj del
+## juego llega a su hora, instancia su escena en su posición. Un evento ocurre una vez por día
+## de juego y su escena se libera al terminar. La vista previa (menú F9) los lanza a demanda.
+
+signal evento_iniciado(datos: DatosEventoFestivo)
+signal evento_finalizado(datos: DatosEventoFestivo)
+
+## Eventos a gestionar; si queda vacío se cargan todos los de `datos/eventos/`.
+@export var eventos: Array[DatosEventoFestivo] = []
+## Dónde se instancian las escenas (por defecto, el padre del gestor).
+@export var contenedor: Node2D
+@export var menu: MenuEventos
+
+var _dia_de_ultimo_lanzamiento: Dictionary = {}
+var _activos: Dictionary = {}
+var _minuto_de_inicio: Dictionary = {}
+var _dia_de_inicio: Dictionary = {}
+var _previas: Dictionary = {}
+
+
+func _ready() -> void:
+	if eventos.is_empty():
+		eventos = RegistroEventos.cargar_todos()
+	if contenedor == null:
+		contenedor = get_parent() as Node2D
+	conectar_menu()
+
+
+func _process(_delta: float) -> void:
+	evaluar()
+
+
+func conectar_menu() -> void:
+	if menu == null:
+		return
+	menu.configurar(eventos)
+	if not menu.evento_elegido.is_connected(lanzar_vista_previa):
+		menu.evento_elegido.connect(lanzar_vista_previa)
+
+
+func esta_activo(id: StringName) -> bool:
+	return _activos.has(id)
+
+
+func evaluar() -> void:
+	var calendario: Calendario = EstadoJuego.calendario
+	for datos: DatosEventoFestivo in eventos:
+		if _activos.has(datos.id):
+			_cerrar_si_cumplio(datos, calendario)
+		elif _toca_lanzar(datos, calendario):
+			_lanzar(datos, TemporadaNavidad.fecha_o_sistema(), false)
+
+
+## Lanza el evento ya: adelanta el reloj a su hora y fuerza la fecha de su próxima ocurrencia.
+func lanzar_vista_previa(datos: DatosEventoFestivo) -> void:
+	TemporadaNavidad.fecha_forzada = datos.proxima_fecha(Time.get_date_dict_from_system())
+	EstadoJuego.calendario.adelantar_a(datos.hora_inicio_juego)
+	if datos.es_residente():
+		_reevaluar_residente(datos)
+		TemporadaNavidad.fecha_forzada = {}
+		return
+	_retirar(datos.id)
+	_lanzar(datos, TemporadaNavidad.fecha_forzada, true)
+
+
+func _toca_lanzar(datos: DatosEventoFestivo, calendario: Calendario) -> bool:
+	if datos.es_residente() or not datos.ocurre_en(TemporadaNavidad.fecha_o_sistema()):
+		return false
+	if _dia_de_ultimo_lanzamiento.get(datos.id, -1) == calendario.dia:
+		return false
+	return _en_ventana(datos, calendario.minutos_del_dia)
+
+
+func _en_ventana(datos: DatosEventoFestivo, minutos: int) -> bool:
+	if minutos < datos.hora_inicio_juego:
+		return false
+	return datos.duracion_minutos == 0 or minutos < datos.hora_inicio_juego + datos.duracion_minutos
+
+
+func _cerrar_si_cumplio(datos: DatosEventoFestivo, calendario: Calendario) -> void:
+	var evento := _activos[datos.id] as EventoFestivo
+	var cambio_el_dia: bool = calendario.dia != _dia_de_inicio[datos.id]
+	var vencio: bool = (
+		datos.duracion_minutos > 0
+		and calendario.minutos_del_dia >= _minuto_de_inicio[datos.id] + datos.duracion_minutos
+	)
+	if cambio_el_dia or vencio:
+		evento.finalizar()
+
+
+func _lanzar(datos: DatosEventoFestivo, fecha: Dictionary, es_previa: bool) -> void:
+	var evento := datos.escena.instantiate() as EventoFestivo
+	evento.fecha = fecha
+	evento.position = datos.posicion
+	evento.evento_terminado.connect(_al_terminar.bind(datos, evento))
+	contenedor.add_child(evento)
+	_registrar(datos, evento)
+	_previas[datos.id] = es_previa
+	evento.iniciar()
+	evento_iniciado.emit(datos)
+
+
+func _registrar(datos: DatosEventoFestivo, evento: EventoFestivo) -> void:
+	var calendario: Calendario = EstadoJuego.calendario
+	_activos[datos.id] = evento
+	_dia_de_ultimo_lanzamiento[datos.id] = calendario.dia
+	_minuto_de_inicio[datos.id] = calendario.minutos_del_dia
+	_dia_de_inicio[datos.id] = calendario.dia
+
+
+func _retirar(id: StringName) -> void:
+	var evento := _activos.get(id) as EventoFestivo
+	_activos.erase(id)
+	if is_instance_valid(evento):
+		evento.queue_free()
+
+
+func _al_terminar(datos: DatosEventoFestivo, evento: EventoFestivo) -> void:
+	if _activos.get(datos.id) == evento:
+		_activos.erase(datos.id)
+		if _previas.get(datos.id, false):
+			TemporadaNavidad.fecha_forzada = {}
+	evento.queue_free()
+	evento_finalizado.emit(datos)
+
+
+func _reevaluar_residente(datos: DatosEventoFestivo) -> void:
+	var residente: Node = contenedor.get_node_or_null(NodePath(datos.nodo_residente))
+	if residente != null and residente.has_method(&"reevaluar"):
+		residente.call(&"reevaluar")
+	evento_iniciado.emit(datos)

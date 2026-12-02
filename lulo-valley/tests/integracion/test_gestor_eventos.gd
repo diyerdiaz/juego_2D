@@ -84,7 +84,7 @@ func test_no_se_dispara_en_otra_fecha() -> void:
 func test_no_se_repite_el_mismo_dia_de_juego() -> void:
 	_poner_hora(HORA)
 	(_eventos_en_escena()[0] as EventoDePrueba).terminar_ya()
-	await wait_frames(2)
+	await wait_process_frames(2)
 	_poner_hora(HORA + 10)
 	assert_eq(_eventos_en_escena().size(), 0, "ya ocurrió hoy")
 
@@ -98,7 +98,7 @@ func test_no_se_duplica_mientras_esta_en_marcha() -> void:
 func test_al_dia_siguiente_de_juego_puede_volver_a_ocurrir() -> void:
 	_poner_hora(HORA)
 	(_eventos_en_escena()[0] as EventoDePrueba).terminar_ya()
-	await wait_frames(2)
+	await wait_process_frames(2)
 	EstadoJuego.calendario.dormir()
 	_poner_hora(HORA)
 	assert_eq(_eventos_en_escena().size(), 1)
@@ -109,7 +109,7 @@ func test_se_libera_al_terminar() -> void:
 	_poner_hora(HORA)
 	var evento := _eventos_en_escena()[0] as EventoDePrueba
 	evento.terminar_ya()
-	await wait_frames(2)
+	await wait_process_frames(2)
 	assert_false(is_instance_valid(evento), "la escena se libera")
 	assert_false(_gestor.esta_activo(&"prueba"))
 	assert_signal_emitted(_gestor, "evento_finalizado")
@@ -174,7 +174,7 @@ func test_la_vista_previa_fuerza_la_proxima_fecha_del_evento_y_la_restaura() -> 
 	assert_gt(fecha["year"] as int, 2000)
 	assert_eq((_eventos_en_escena()[0] as EventoDePrueba).fecha, fecha)
 	(_eventos_en_escena()[0] as EventoDePrueba).terminar_ya()
-	await wait_frames(2)
+	await wait_process_frames(2)
 	assert_true(TemporadaNavidad.fecha_forzada.is_empty(), "la fecha forzada se restaura")
 
 
@@ -182,7 +182,7 @@ func test_la_vista_previa_repetida_reemplaza_al_evento_en_marcha() -> void:
 	_gestor.lanzar_vista_previa(_datos)
 	var primero := _eventos_en_escena()[0] as EventoDePrueba
 	_gestor.lanzar_vista_previa(_datos)
-	await wait_frames(2)
+	await wait_process_frames(2)
 	assert_false(is_instance_valid(primero))
 	assert_eq(_eventos_en_escena().size(), 1)
 
