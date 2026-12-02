@@ -250,87 +250,87 @@ const NIMBO := Color("f4d860")
 func _pesebre() -> Image:
 	var imagen := Image.create(64, 48, false, Image.FORMAT_RGBA8)
 	imagen.fill(TRANSPARENTE)
-	_rect_libre(imagen, 9, 14, 46, 27, FONDO)
-	_rect_libre(imagen, 4, 40, 56, 7, PAJA_OSCURA)
-	_rect_libre(imagen, 6, 41, 52, 2, PAJA)
+	_rect(imagen, 9, 14, 46, 27, FONDO)
+	_rect(imagen, 4, 40, 56, 7, PAJA_OSCURA)
+	_rect(imagen, 6, 41, 52, 2, PAJA)
 	_animales(imagen)
 	_cuna(imagen)
 	_virgen(imagen)
 	_jose(imagen)
 	_estructura(imagen)
 	_techo(imagen)
-	_contornear_libre(imagen)
+	_contornear(imagen)
 	return imagen
 
 
 func _animales(imagen: Image) -> void:
-	_rect_libre(imagen, 9, 31, 9, 9, BUEY)
-	_rect_libre(imagen, 8, 28, 5, 6, BUEY)
-	_rect_libre(imagen, 7, 26, 1, 3, BLANCO)
-	_rect_libre(imagen, 13, 26, 1, 3, BLANCO)
-	_rect_libre(imagen, 9, 30, 1, 1, OJO)
-	_rect_libre(imagen, 46, 31, 9, 9, MULA)
-	_rect_libre(imagen, 51, 27, 5, 7, MULA)
-	_rect_libre(imagen, 51, 24, 1, 3, MULA)
-	_rect_libre(imagen, 54, 24, 1, 3, MULA)
-	_rect_libre(imagen, 54, 30, 1, 1, OJO)
+	_rect(imagen, 9, 31, 9, 9, BUEY)
+	_rect(imagen, 8, 28, 5, 6, BUEY)
+	_rect(imagen, 7, 26, 1, 3, BLANCO)
+	_rect(imagen, 13, 26, 1, 3, BLANCO)
+	_rect(imagen, 9, 30, 1, 1, OJO)
+	_rect(imagen, 46, 31, 9, 9, MULA)
+	_rect(imagen, 51, 27, 5, 7, MULA)
+	_rect(imagen, 51, 24, 1, 3, MULA)
+	_rect(imagen, 54, 24, 1, 3, MULA)
+	_rect(imagen, 54, 30, 1, 1, OJO)
 
 
 func _cuna(imagen: Image) -> void:
-	_rect_libre(imagen, 26, 35, 12, 5, MADERA)
-	_rect_libre(imagen, 25, 34, 14, 2, MADERA_OSCURA)
-	_rect_libre(imagen, 27, 33, 10, 2, PAJA_CLARA)
-	_rect_libre(imagen, 31, 31, 6, 3, BLANCO)
-	_rect_libre(imagen, 28, 30, 4, 4, PIEL_PESEBRE)
-	_rect_libre(imagen, 29, 32, 1, 1, OJO)
-	_rect_libre(imagen, 27, 28, 6, 1, NIMBO)
-	_rect_libre(imagen, 26, 29, 1, 2, NIMBO)
-	_rect_libre(imagen, 33, 29, 1, 2, NIMBO)
+	_rect(imagen, 26, 35, 12, 5, MADERA)
+	_rect(imagen, 25, 34, 14, 2, MADERA_OSCURA)
+	_rect(imagen, 27, 33, 10, 2, PAJA_CLARA)
+	_rect(imagen, 31, 31, 6, 3, BLANCO)
+	_rect(imagen, 28, 30, 4, 4, PIEL_PESEBRE)
+	_rect(imagen, 29, 32, 1, 1, OJO)
+	_rect(imagen, 27, 28, 6, 1, NIMBO)
+	_rect(imagen, 26, 29, 1, 2, NIMBO)
+	_rect(imagen, 33, 29, 1, 2, NIMBO)
 
 
 func _virgen(imagen: Image) -> void:
-	_rect_libre(imagen, 18, 25, 7, 3, AZUL)
-	_rect_libre(imagen, 17, 28, 9, 4, AZUL)
-	_rect_libre(imagen, 16, 32, 11, 8, AZUL)
-	_rect_libre(imagen, 16, 38, 11, 2, AZUL_OSCURO)
-	_rect_libre(imagen, 19, 22, 5, 5, AZUL_OSCURO)
-	_rect_libre(imagen, 20, 23, 3, 3, PIEL_PESEBRE)
-	_rect_libre(imagen, 20, 21, 3, 1, NIMBO)
-	_rect_libre(imagen, 19, 22, 1, 2, NIMBO)
-	_rect_libre(imagen, 23, 22, 1, 2, NIMBO)
-	_rect_libre(imagen, 21, 28, 3, 2, BLANCO)
+	_rect(imagen, 18, 25, 7, 3, AZUL)
+	_rect(imagen, 17, 28, 9, 4, AZUL)
+	_rect(imagen, 16, 32, 11, 8, AZUL)
+	_rect(imagen, 16, 38, 11, 2, AZUL_OSCURO)
+	_rect(imagen, 19, 22, 5, 5, AZUL_OSCURO)
+	_rect(imagen, 20, 23, 3, 3, PIEL_PESEBRE)
+	_rect(imagen, 20, 21, 3, 1, NIMBO)
+	_rect(imagen, 19, 22, 1, 2, NIMBO)
+	_rect(imagen, 23, 22, 1, 2, NIMBO)
+	_rect(imagen, 21, 28, 3, 2, BLANCO)
 
 
 func _jose(imagen: Image) -> void:
-	_rect_libre(imagen, 41, 27, 7, 4, TUNICA)
-	_rect_libre(imagen, 40, 31, 9, 9, TUNICA)
-	_rect_libre(imagen, 40, 38, 9, 2, Color("7a4421"))
-	_rect_libre(imagen, 42, 22, 5, 5, PIEL_PESEBRE)
-	_rect_libre(imagen, 42, 21, 5, 2, Color("4a3020"))
-	_rect_libre(imagen, 42, 25, 5, 2, Color("4a3020"))
-	_rect_libre(imagen, 43, 23, 1, 1, OJO)
-	_rect_libre(imagen, 45, 23, 1, 1, OJO)
-	_rect_libre(imagen, 50, 24, 1, 16, MADERA)
-	_rect_libre(imagen, 49, 23, 3, 1, MADERA)
+	_rect(imagen, 41, 27, 7, 4, TUNICA)
+	_rect(imagen, 40, 31, 9, 9, TUNICA)
+	_rect(imagen, 40, 38, 9, 2, Color("7a4421"))
+	_rect(imagen, 42, 22, 5, 5, PIEL_PESEBRE)
+	_rect(imagen, 42, 21, 5, 2, Color("4a3020"))
+	_rect(imagen, 42, 25, 5, 2, Color("4a3020"))
+	_rect(imagen, 43, 23, 1, 1, OJO)
+	_rect(imagen, 45, 23, 1, 1, OJO)
+	_rect(imagen, 50, 24, 1, 16, MADERA)
+	_rect(imagen, 49, 23, 3, 1, MADERA)
 
 
 func _estructura(imagen: Image) -> void:
-	_rect_libre(imagen, 6, 14, 3, 28, MADERA)
-	_rect_libre(imagen, 55, 14, 3, 28, MADERA)
-	_rect_libre(imagen, 6, 14, 1, 28, MADERA_OSCURA)
-	_rect_libre(imagen, 57, 14, 1, 28, MADERA_OSCURA)
+	_rect(imagen, 6, 14, 3, 28, MADERA)
+	_rect(imagen, 55, 14, 3, 28, MADERA)
+	_rect(imagen, 6, 14, 1, 28, MADERA_OSCURA)
+	_rect(imagen, 57, 14, 1, 28, MADERA_OSCURA)
 
 
 func _techo(imagen: Image) -> void:
 	for fila in 12:
 		var mitad: int = 3 + fila * 29 / 11
 		var y: int = 4 + fila
-		_rect_libre(imagen, 32 - mitad, y, mitad * 2, 1, PAJA)
+		_rect(imagen, 32 - mitad, y, mitad * 2, 1, PAJA)
 		if fila % 3 == 1:
-			_rect_libre(imagen, 32 - mitad + 2, y, mitad * 2 - 4, 1, PAJA_CLARA)
-		_rect_libre(imagen, 32 + mitad - 3, y, 3, 1, PAJA_OSCURA)
+			_rect(imagen, 32 - mitad + 2, y, mitad * 2 - 4, 1, PAJA_CLARA)
+		_rect(imagen, 32 + mitad - 3, y, 3, 1, PAJA_OSCURA)
 	for x in range(3, 62, 3):
-		_rect_libre(imagen, x, 16, 2, 2 + (x / 3) % 2, PAJA_OSCURA)
+		_rect(imagen, x, 16, 2, 2 + (x / 3) % 2, PAJA_OSCURA)
 
 
 func _estrella() -> Image:
@@ -362,20 +362,12 @@ func _estrella() -> Image:
 # ------------------------------------------------------------- utilidades
 
 func _rect(imagen: Image, x: int, y: int, ancho: int, alto: int, color: Color) -> void:
-	_rect_libre(imagen, x, y, ancho, alto, color)
-
-
-func _rect_libre(imagen: Image, x: int, y: int, ancho: int, alto: int, color: Color) -> void:
 	for px in range(maxi(x, 0), mini(x + ancho, imagen.get_width())):
 		for py in range(maxi(y, 0), mini(y + alto, imagen.get_height())):
 			imagen.set_pixel(px, py, color)
 
 
 func _contornear(imagen: Image) -> void:
-	_contornear_libre(imagen)
-
-
-func _contornear_libre(imagen: Image) -> void:
 	var copia: Image = imagen.duplicate() as Image
 	for x in imagen.get_width():
 		for y in imagen.get_height():

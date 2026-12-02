@@ -7,7 +7,7 @@
 [ext_resource type="Script" path="res://scripts/presentacion/novena/zona_novena.gd" id="5_zona"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_zona"]
-size = Vector2(150, 24)
+size = Vector2(170, 24)
 
 [node name="Novena" type="Node2D"]
 y_sort_enabled = true

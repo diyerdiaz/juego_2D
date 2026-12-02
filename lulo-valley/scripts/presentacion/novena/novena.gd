@@ -14,7 +14,8 @@ const ARCO_FIN_GRADOS: float = 20.0
 @export var escena_elfo: PackedScene
 @export var cantidad_elfos: int = 6
 @export var centro_arco: Vector2 = Vector2(0, -10)
-@export var radio_arco: Vector2 = Vector2(62, 40)
+@export var radio_arco: Vector2 = Vector2(76, 40)
+@export var indice_portavoz: int = 0
 @export var activa_por_fecha: bool = true
 @export var forzar_activa: bool = false
 ## Fecha a usar para decidir la temporada; vacía significa la fecha del sistema.
@@ -65,7 +66,7 @@ func indice_actual() -> int:
 
 
 func portavoz() -> Elfo:
-	return elfos[elfos.size() / 2]
+	return elfos[clampi(indice_portavoz, 0, elfos.size() - 1)]
 
 
 func en_pausa() -> bool:

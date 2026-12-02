@@ -5,7 +5,7 @@ extends Node2D
 
 signal demo_terminada
 
-const POSICION_INICIAL: Vector2 = Vector2(0, 120)
+const POSICION_INICIAL: Vector2 = Vector2(0, 115)
 const PUNTO_DE_PARADA_Y: float = 74.0
 const VELOCIDAD_DEMO: float = 60.0
 const TIEMPO_MAXIMO_CAMINATA: float = 4.0

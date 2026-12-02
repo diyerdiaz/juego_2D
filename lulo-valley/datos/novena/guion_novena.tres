@@ -56,5 +56,5 @@ etapa = &"pausa"
 script = ExtResource("1_guion")
 pasos = Array[ExtResource("2_paso")]([SubResource("paso_oracion"), SubResource("paso_gozos_1"), SubResource("paso_gozos_2"), SubResource("paso_villancico_1"), SubResource("paso_villancico_2"), SubResource("paso_villancico_3"), SubResource("paso_pausa")])
 bienvenida = "¡Bienvenido a la novena, vecino!"
-elfo_bienvenida = 2
+elfo_bienvenida = 5
 duracion_bienvenida = 3.5

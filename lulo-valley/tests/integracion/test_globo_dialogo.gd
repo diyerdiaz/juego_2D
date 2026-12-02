@@ -78,6 +78,8 @@ func test_un_texto_largo_no_crece_demasiado_en_altura() -> void:
 func test_el_texto_se_reparte_en_lineas_que_caben_en_el_ancho_maximo() -> void:
 	var globo := _crear()
 	globo.mostrar("Ven a nuestras almas, Jesús, ven, no tardes tanto", 1.0)
-	var lineas: PackedStringArray = globo.texto().split("\n")
+	var etiqueta := globo.get_node("Panel/Etiqueta") as Label
+	var lineas: PackedStringArray = etiqueta.text.split("\n")
+	assert_eq(globo.texto(), "Ven a nuestras almas, Jesús, ven, no tardes tanto")
 	assert_gt(lineas.size(), 1)
 	assert_lt(lineas.size(), 6)

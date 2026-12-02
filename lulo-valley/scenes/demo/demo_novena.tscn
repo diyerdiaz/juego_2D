@@ -10,7 +10,7 @@ y_sort_enabled = true
 script = ExtResource("1_demo")
 
 [node name="TinteNoche" type="CanvasModulate" parent="."]
-color = Color(0.38, 0.45, 0.8, 1)
+color = Color(0.32, 0.4, 0.78, 1)
 
 [node name="Fondo" type="Sprite2D" parent="."]
 y_sort_enabled = true
@@ -26,7 +26,7 @@ region_rect = Rect2(0, 0, 640, 480)
 forzar_activa = true
 
 [node name="Jugador" parent="." instance=ExtResource("4_jugador")]
-position = Vector2(0, 120)
+position = Vector2(0, 115)
 
 [node name="Camera2D" type="Camera2D" parent="."]
 position = Vector2(0, 15)
