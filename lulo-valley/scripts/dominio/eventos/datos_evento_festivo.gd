@@ -1,0 +1,78 @@
+class_name DatosEventoFestivo
+extends Resource
+## Ficha de un evento festivo: cuándo ocurre (fecha real del sistema y hora del reloj del juego),
+## qué escena se instancia y dónde. Cada evento nuevo es un .tres en `datos/eventos/`.
+
+const MESES: int = 12
+const DIAS_POR_MES: Array[int] = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+
+@export var id: StringName = &""
+@export var nombre: String = ""
+@export_range(1, 12) var mes: int = 1
+@export_range(1, 31) var dia: int = 1
+## Último día del rango (0 = el evento dura solo `dia`).
+@export var dia_fin: int = 0
+## Minuto del día de juego en que empieza (20:00 = 1200; 00:00 del día de juego = 1440).
+@export var hora_inicio_juego: int = 20 * Calendario.MINUTOS_POR_HORA
+@export var escena: PackedScene
+## Posición en la granja donde se instancia la escena.
+@export var posicion: Vector2 = Vector2.ZERO
+## Minutos de juego que dura (0 = hasta que la propia escena termine).
+@export var duracion_minutos: int = 0
+## Nombre del nodo de la granja que ya contiene este evento (no se instancia la escena).
+@export var nodo_residente: StringName = &""
+
+
+func es_residente() -> bool:
+	return nodo_residente != &""
+
+
+func ocurre_en(fecha: Dictionary) -> bool:
+	if not fecha.has("month") or not fecha.has("day"):
+		return false
+	var dia_actual: int = fecha["day"] as int
+	return fecha["month"] as int == mes and dia_actual >= dia and dia_actual <= _ultimo_dia()
+
+
+## Hoy si el evento ocurre hoy; si no, el primer día de su próxima ocurrencia.
+func proxima_fecha(hoy: Dictionary) -> Dictionary:
+	if ocurre_en(hoy):
+		return hoy
+	var anio: int = hoy["year"] as int
+	if _es_anterior(hoy, mes, dia):
+		anio += 1
+	return {"year": anio, "month": mes, "day": dia}
+
+
+func es_valido() -> bool:
+	return _identificado() and _fecha_valida() and _hora_valida() and _contenido_valido()
+
+
+func _ultimo_dia() -> int:
+	return maxi(dia, dia_fin)
+
+
+func _es_anterior(fecha: Dictionary, otro_mes: int, otro_dia: int) -> bool:
+	var mes_actual: int = fecha["month"] as int
+	if mes_actual != otro_mes:
+		return mes_actual > otro_mes
+	return (fecha["day"] as int) > otro_dia
+
+
+func _identificado() -> bool:
+	return id != &"" and not nombre.is_empty()
+
+
+func _fecha_valida() -> bool:
+	if mes < 1 or mes > MESES or dia < 1 or dia > DIAS_POR_MES[mes - 1]:
+		return false
+	return dia_fin == 0 or (dia_fin >= dia and dia_fin <= DIAS_POR_MES[mes - 1])
+
+
+func _hora_valida() -> bool:
+	var dentro_del_dia: bool = hora_inicio_juego >= Calendario.MINUTOS_INICIO_DIA
+	return dentro_del_dia and hora_inicio_juego < Calendario.MINUTOS_HORA_LIMITE
+
+
+func _contenido_valido() -> bool:
+	return duracion_minutos >= 0 and (escena != null or es_residente())

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DatosEventoFestivo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dominio/eventos/datos_evento_festivo.gd" id="1_datos"]
+
+[resource]
+script = ExtResource("1_datos")
+id = &"novena"
+nombre = "Novena de aguinaldos"
+mes = 12
+dia = 16
+dia_fin = 24
+hora_inicio_juego = 1200
+posicion = Vector2(560, -124)
+nodo_residente = &"Novena"

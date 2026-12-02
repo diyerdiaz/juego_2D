@@ -1,17 +1,13 @@
 class_name TemporadaNovena
 extends RefCounted
-## Cuándo se reza la novena de aguinaldos: del 16 al 24 de diciembre.
+## Cuándo se reza la novena de aguinaldos. Las fechas viven en su ficha de evento festivo
+## (`datos/eventos/novena.tres`): del 16 al 24 de diciembre.
 
-const MES: int = 12
-const DIA_INICIO: int = 16
-const DIA_FIN: int = 24
+const EVENTO: DatosEventoFestivo = preload("res://datos/eventos/novena.tres")
 
 
 static func es_temporada_novena(fecha: Dictionary) -> bool:
-	if not fecha.has("month") or not fecha.has("day"):
-		return false
-	var dia: int = fecha["day"] as int
-	return fecha["month"] as int == MES and dia >= DIA_INICIO and dia <= DIA_FIN
+	return EVENTO.ocurre_en(fecha)
 
 
 ## Comparte con TemporadaNavidad la fuente de fecha y el modo forzado; solo el rango es propio.

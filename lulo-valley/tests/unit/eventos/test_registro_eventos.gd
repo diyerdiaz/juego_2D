@@ -5,6 +5,8 @@ const IDS_ESPERADOS: Array[StringName] = [&"novena", &"alborada_diciembre", &"an
 
 
 func after_each() -> void:
+	if not DirAccess.dir_exists_absolute(CARPETA_PRUEBA):
+		return
 	for archivo: String in DirAccess.get_files_at(CARPETA_PRUEBA):
 		DirAccess.remove_absolute(CARPETA_PRUEBA + archivo)
 
