@@ -219,9 +219,9 @@ func _celebracion(evento: EventoVelitas) -> void:
 		return
 	await _esperar_hasta(evento.esta_completado)
 	_texto.text = TEXTO_FINAL
-	encendidas_por_elfos = evento.velitas.filter(
-		func(velita: Velita) -> bool: return velita.esta_encendida()
-	).size()
+	encendidas_por_elfos = (
+		evento.velitas.filter(func(velita: Velita) -> bool: return velita.esta_encendida()).size()
+	)
 	hubo_mensaje = evento.esta_completado() and _hay_globo_con(evento, evento.mensaje_final)
 	elfos_celebraron = evento.elfos.all(
 		func(elfo: Elfo) -> bool: return elfo.animacion() == evento.accion_celebracion

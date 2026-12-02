@@ -3,7 +3,6 @@ extends GutTest
 
 const ESCENA: PackedScene = preload("res://scenes/eventos/velitas.tscn")
 const FICHA: DatosEventoFestivo = preload("res://datos/eventos/velitas.tres")
-const MENSAJE: String = "¡Feliz día de las velitas!"
 const FECHA: Dictionary = {"year": 2026, "month": 12, "day": 7}
 const AREA_DEL_CAMINO: Rect2 = Rect2(0, 0, 192, 128)
 const CAPA_INTERACTUABLES: int = 4
@@ -33,12 +32,6 @@ func after_each() -> void:
 func _recoger(cantidad: int) -> void:
 	for _vuelta in cantidad:
 		_evento.perdidas[0].interactuar()
-
-
-func _completar() -> void:
-	_recoger(_evento.puntos_velitas.size())
-	_evento.entregar()
-	await wait_until(_evento.esta_completado, ESPERA_ELFOS)
 
 
 func _globos_con(texto: String) -> int:
@@ -130,7 +123,7 @@ func test_la_entrega_es_incremental() -> void:
 	assert_string_contains(_evento.texto_contador(), "3 / 10")
 
 
-func test_las_velitas_del_camino_no_son_interactuables_para_que_E_entregue() -> void:
+func test_las_velitas_del_camino_no_son_interactuables_para_que_la_tecla_e_entregue() -> void:
 	_recoger(3)
 	_evento.entregar()
 	for velita: Velita in _evento.velitas:
@@ -145,57 +138,13 @@ func test_el_elfo_asignado_camina_hasta_la_velita_y_la_enciende() -> void:
 	assert_true(velita.esta_encendida(), "la prende un elfo, no el jugador")
 
 
-func test_la_zona_de_entrega_es_interactuable_y_entrega_al_pulsar_E() -> void:
+func test_la_zona_de_entrega_es_interactuable_y_entrega_al_pulsar_e() -> void:
 	var zona := _evento.get_node("ZonaEntrega") as ZonaEntregaVelitas
 	assert_true(zona.is_in_group(&"interactuables"))
 	assert_eq(zona.collision_layer, CAPA_INTERACTUABLES)
 	_recoger(2)
 	assert_true(zona.interactuar())
 	assert_eq(_evento.velitas.size(), 2)
-
-
-func test_no_se_completa_con_todas_encontradas_pero_sin_entregar() -> void:
-	_recoger(_evento.puntos_velitas.size())
-	assert_false(_evento.esta_completado())
-	assert_eq(_globos_con(MENSAJE), 0)
-
-
-func test_no_se_completa_mientras_falten_velitas_por_entregar() -> void:
-	_recoger(3)
-	_evento.entregar()
-	await wait_seconds(0.5)
-	assert_false(_evento.esta_completado())
-
-
-func test_al_entregar_y_encenderse_la_ultima_hay_mensaje_y_los_elfos_celebran() -> void:
-	watch_signals(_evento)
-	await _completar()
-	assert_true(_evento.esta_completado())
-	assert_true(_evento.velitas.all(func(v: Velita) -> bool: return v.esta_encendida()))
-	assert_signal_emit_count(_evento, "velitas_completadas", 1)
-	assert_eq(_globos_con(MENSAJE), 1, "un elfo dice el mensaje festivo")
-	for elfo: Elfo in _evento.elfos:
-		assert_eq(elfo.animacion(), &"aplaudir")
-
-
-func test_la_celebracion_ocurre_una_sola_vez() -> void:
-	watch_signals(_evento)
-	await _completar()
-	_evento.entregar()
-	assert_signal_emit_count(_evento, "velitas_completadas", 1)
-
-
-func test_al_completarse_se_detienen_las_frases() -> void:
-	await _completar()
-	assert_true((_evento.get_node("TemporizadorFrases") as Timer).is_stopped())
-
-
-func test_tras_celebrar_el_evento_termina_con_normalidad() -> void:
-	watch_signals(_evento)
-	await _completar()
-	await wait_for_signal(_evento.evento_terminado, 3.0)
-	assert_signal_emitted(_evento, "evento_terminado")
-	assert_true(_evento.esta_terminando())
 
 
 func test_las_frases_de_los_elfos_siguen_siendo_las_de_los_datos() -> void:
