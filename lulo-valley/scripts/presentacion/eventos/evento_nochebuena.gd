@@ -169,7 +169,7 @@ func _poner_regalo(indice: int) -> void:
 func _saludar_y_despegar() -> void:
 	if papa_noel == null:
 		return
-	papa_noel.decir(datos.saludo_papa_noel, duracion_saludo)
+	papa_noel.decir(datos.saludo_papa_noel, duracion_saludo / _ritmo)
 	var secuencia: Tween = _nueva_secuencia()
 	secuencia.tween_interval(duracion_saludo)
 	secuencia.tween_callback(papa_noel.despegar.bind(salida_trineo, duracion_vuelo))
@@ -235,7 +235,9 @@ func _llegan_los_elfos() -> void:
 func _entregar_regalos() -> void:
 	for indice in elfos.size():
 		var regalo: int = persecucion.regalo_para_elfo(indice)
-		elfos[indice].decir(datos.frase_del_elfo(indice, regalo), celebracion.duracion_globo)
+		elfos[indice].decir(
+			datos.frase_del_elfo(indice, regalo), celebracion.duracion_globo / _ritmo
+		)
 		if regalo != PersecucionRegalos.SIN_REGALO:
 			_dar_regalo_al_elfo(regalos[regalo], elfos[indice])
 	elfos_entregaron.emit()
