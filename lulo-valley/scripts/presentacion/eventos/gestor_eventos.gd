@@ -64,15 +64,23 @@ func evaluar() -> void:
 			_lanzar(datos, TemporadaNavidad.fecha_o_sistema(), false)
 
 
-## Lanza el evento ya: adelanta el reloj a su hora y fuerza la fecha de su próxima ocurrencia.
+## Lanza el evento ya y solo él: retira los demás, adelanta el reloj a su hora y fuerza la
+## fecha de su próxima ocurrencia (los residentes de otra fecha se apagan al reevaluarse).
 func lanzar_vista_previa(datos: DatosEventoFestivo) -> void:
+	_retirar_todos()
 	TemporadaNavidad.fecha_forzada = datos.proxima_fecha(Time.get_date_dict_from_system())
 	EstadoJuego.calendario.adelantar_a(datos.hora_inicio_juego)
+	_reevaluar_residentes()
 	if datos.es_residente():
 		_iniciar_previa_residente(datos)
-		return
-	_retirar(datos.id)
-	_lanzar(datos, TemporadaNavidad.fecha_forzada, true)
+	else:
+		_lanzar(datos, TemporadaNavidad.fecha_forzada, true)
+
+
+func _retirar_todos() -> void:
+	for id: StringName in _activos.keys():
+		_retirar(id)
+	_residentes_en_previa.clear()
 
 
 func _toca_lanzar(datos: DatosEventoFestivo, calendario: Calendario) -> bool:
@@ -138,8 +146,8 @@ func _retirar(id: StringName) -> void:
 func _al_terminar(datos: DatosEventoFestivo, evento: EventoFestivo) -> void:
 	if _activos.get(datos.id) == evento:
 		_activos.erase(datos.id)
-		_previas.erase(datos.id)
-		_soltar_fecha_si_no_hay_previas()
+		if _previas.erase(datos.id):
+			_soltar_fecha_si_no_hay_previas()
 	evento.queue_free()
 	evento_finalizado.emit(datos)
 
@@ -147,7 +155,6 @@ func _al_terminar(datos: DatosEventoFestivo, evento: EventoFestivo) -> void:
 func _iniciar_previa_residente(datos: DatosEventoFestivo) -> void:
 	_residentes_en_previa[datos.id] = datos
 	_anotar_inicio(datos.id)
-	_reevaluar_residente(datos)
 	evento_iniciado.emit(datos)
 
 
@@ -157,7 +164,6 @@ func _cerrar_previas_residentes_vencidas(calendario: Calendario) -> void:
 		if _vencio(datos, calendario):
 			_residentes_en_previa.erase(id)
 			_soltar_fecha_si_no_hay_previas()
-			_reevaluar_residente(datos)
 			evento_finalizado.emit(datos)
 
 
@@ -166,8 +172,15 @@ func _vistas_previas_activas() -> int:
 
 
 func _soltar_fecha_si_no_hay_previas() -> void:
-	if _vistas_previas_activas() == 0:
+	if _vistas_previas_activas() == 0 and not TemporadaNavidad.fecha_forzada.is_empty():
 		TemporadaNavidad.fecha_forzada = {}
+		_reevaluar_residentes()
+
+
+func _reevaluar_residentes() -> void:
+	for datos: DatosEventoFestivo in eventos:
+		if datos.es_residente():
+			_reevaluar_residente(datos)
 
 
 func _reevaluar_residente(datos: DatosEventoFestivo) -> void:

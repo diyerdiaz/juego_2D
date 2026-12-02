@@ -97,6 +97,7 @@ func test_una_vista_previa_de_escena_cierra_la_previa_residente() -> void:
 	_gestor.lanzar_vista_previa(otro)
 	EstadoJuego.calendario.dormir()
 	_gestor.evaluar()
+	await wait_seconds(EventoFestivo.DURACION_DESVANECIDO + 0.2)
 	assert_eq(residente.ultima_fecha_efectiva, Time.get_date_dict_from_system())
 	assert_eq(_eventos_en_escena().filter(_sigue_vivo).size(), 0)
 
