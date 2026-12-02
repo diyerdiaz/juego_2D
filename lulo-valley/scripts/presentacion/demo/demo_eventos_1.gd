@@ -15,7 +15,7 @@ const PAUSA_CERVEZA: float = 1.8
 const PAUSA_MENU: float = 0.9
 const PAUSA_ANIO: float = 4.6
 const FRENTE_A_LA_MESA: Vector2 = Vector2(0, 62)
-const FRENTE_A_LA_CASA: Vector2 = Vector2(0, 62)
+const AL_LADO_DE_LOS_ELFOS: Vector2 = Vector2(90, 10)
 const LUMINANCIA_NOCHE: float = 0.5
 const TEXTO_ANOCHECER: String = "1. Anochece en la granja (reloj acelerado)"
 const TEXTO_ALBORADA: String = "2. 20:00 - Alborada de diciembre: pólvora y brindis"
@@ -121,7 +121,7 @@ func _anio_nuevo() -> void:
 	_texto.text = TEXTO_MENU
 	_menu.abrir()
 	await _esperar(PAUSA_MENU)
-	_ir_junto_a(datos.posicion + FRENTE_A_LA_CASA)
+	_ir_junto_a(datos.posicion + AL_LADO_DE_LOS_ELFOS)
 	_menu.elegir(datos)
 	_texto.text = TEXTO_ANIO
 	await get_tree().process_frame

@@ -86,7 +86,9 @@ func test_el_hud_y_el_inventario_van_en_capas_aparte_y_no_se_oscurecen() -> void
 func test_la_polvora_queda_por_debajo_del_hud_y_del_inventario_y_estos_de_la_transicion() -> void:
 	var granja: Node2D = GRANJA.instantiate() as Node2D
 	add_child_autofree(granja)
-	var fuegos := (load("res://scenes/efectos/fuegos_artificiales.tscn") as PackedScene).instantiate()
+	var fuegos := (
+		(load("res://scenes/efectos/fuegos_artificiales.tscn") as PackedScene).instantiate()
+	)
 	add_child_autofree(fuegos)
 	var capa_mundo: int = (fuegos.get_node("CapaMundo") as CanvasLayer).layer
 	var capa_pantalla: int = (fuegos.get_node("CapaPantalla") as CanvasLayer).layer

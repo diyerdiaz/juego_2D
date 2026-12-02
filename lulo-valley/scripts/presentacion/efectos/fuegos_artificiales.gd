@@ -16,6 +16,18 @@ const CABEZA_COHETE: Vector2 = Vector2(2, 4)
 const ESTELA_CANTIDAD: int = 16
 const ESTELA_VIDA: float = 0.45
 const ESTELA_ESCALA: float = 3.0
+const ESTELA_ABERTURA: float = 12.0
+const ESTELA_VELOCIDAD_MIN: float = 8.0
+const ESTELA_VELOCIDAD_MAX: float = 22.0
+const ABERTURA_EXPLOSION: float = 180.0
+const CABEZA_COLOR: Color = Color.WHITE
+const COLOR_VOLCAN: Color = Color(1.0, 0.85, 0.5, 1.0)
+const COLOR_CHISPAS_TEXTO: Color = Color("ffe08a")
+const GRAVEDAD_CHISPAS_TEXTO: Vector2 = Vector2(0, 14)
+const VELOCIDAD_TEXTO_MIN: float = 4.0
+const VELOCIDAD_TEXTO_MAX: float = 20.0
+const ESCALA_TEXTO_MIN: float = 2.0
+const ESCALA_TEXTO_MAX: float = 4.0
 const COLOR_ESTELA: Color = Color(1.0, 0.8, 0.45, 1.0)
 const AMORTIGUACION_MIN: float = 25.0
 const AMORTIGUACION_MAX: float = 55.0
@@ -115,7 +127,7 @@ func lanzar_volcan(posicion: Vector2) -> CPUParticles2D:
 	volcan.initial_velocity_min = VELOCIDAD_VOLCAN_MIN
 	volcan.initial_velocity_max = VELOCIDAD_VOLCAN_MAX
 	volcan.gravity = Vector2(0, GRAVEDAD_VOLCAN)
-	_estilizar(volcan, Color(1.0, 0.85, 0.5, 1.0))
+	_estilizar(volcan, COLOR_VOLCAN)
 	_capa_mundo.add_child(volcan)
 	volcan.emitting = true
 	volcanes_encendidos += 1
@@ -166,14 +178,14 @@ func _configurar_chispas_del_texto() -> void:
 	_chispas_texto.lifetime = VIDA_CHISPAS_TEXTO
 	_chispas_texto.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
 	_chispas_texto.direction = Vector2.UP
-	_chispas_texto.spread = 180.0
-	_chispas_texto.initial_velocity_min = 4.0
-	_chispas_texto.initial_velocity_max = 20.0
-	_chispas_texto.gravity = Vector2(0, 14)
-	_chispas_texto.color = Color("ffe08a")
+	_chispas_texto.spread = ABERTURA_EXPLOSION
+	_chispas_texto.initial_velocity_min = VELOCIDAD_TEXTO_MIN
+	_chispas_texto.initial_velocity_max = VELOCIDAD_TEXTO_MAX
+	_chispas_texto.gravity = GRAVEDAD_CHISPAS_TEXTO
+	_chispas_texto.color = COLOR_CHISPAS_TEXTO
 	_chispas_texto.color_ramp = _rampa
-	_chispas_texto.scale_amount_min = 2.0
-	_chispas_texto.scale_amount_max = 4.0
+	_chispas_texto.scale_amount_min = ESCALA_TEXTO_MIN
+	_chispas_texto.scale_amount_max = ESCALA_TEXTO_MAX
 
 
 ## Coloca el texto centrado en el tercio alto de la pantalla y ajusta sus chispas a su tamaño.
@@ -231,9 +243,9 @@ func _crear_cohete(salida: Vector2) -> Node2D:
 	estela.lifetime = ESTELA_VIDA
 	estela.local_coords = false
 	estela.direction = Vector2.DOWN
-	estela.spread = 12.0
-	estela.initial_velocity_min = 8.0
-	estela.initial_velocity_max = 22.0
+	estela.spread = ESTELA_ABERTURA
+	estela.initial_velocity_min = ESTELA_VELOCIDAD_MIN
+	estela.initial_velocity_max = ESTELA_VELOCIDAD_MAX
 	estela.gravity = Vector2.ZERO
 	_estilizar(estela, COLOR_ESTELA)
 	estela.scale_amount_min = ESTELA_ESCALA * 0.6
@@ -244,7 +256,7 @@ func _crear_cohete(salida: Vector2) -> Node2D:
 	cabeza.name = "Cabeza"
 	cabeza.size = CABEZA_COHETE
 	cabeza.position = -CABEZA_COHETE / 2.0
-	cabeza.color = Color.WHITE
+	cabeza.color = CABEZA_COLOR
 	cohete.add_child(cabeza)
 	return cohete
 
@@ -256,7 +268,7 @@ func _crear_chispas(color: Color) -> CPUParticles2D:
 	chispas.explosiveness = 1.0
 	chispas.amount = datos.chispas_por_explosion
 	chispas.lifetime = datos.vida_chispas
-	chispas.spread = 180.0
+	chispas.spread = ABERTURA_EXPLOSION
 	chispas.initial_velocity_min = datos.velocidad_chispas_min
 	chispas.initial_velocity_max = datos.velocidad_chispas_max
 	chispas.gravity = Vector2(0, datos.gravedad)

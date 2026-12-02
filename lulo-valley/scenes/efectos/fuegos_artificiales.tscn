@@ -8,11 +8,11 @@ script = ExtResource("1_fuegos")
 datos = ExtResource("2_datos")
 
 [node name="CapaMundo" type="CanvasLayer" parent="."]
-layer = 5
+layer = 2
 follow_viewport_enabled = true
 
 [node name="CapaPantalla" type="CanvasLayer" parent="."]
-layer = 6
+layer = 3
 
 [node name="Destello" type="ColorRect" parent="CapaPantalla"]
 anchors_preset = 15

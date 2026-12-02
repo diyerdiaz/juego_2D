@@ -148,6 +148,7 @@ script = ExtResource("13_reloj")
 [node name="TransicionDormir" parent="." instance=ExtResource("12_transicion")]
 
 [node name="CapaInventario" type="CanvasLayer" parent="."]
+layer = 6
 
 [node name="InventarioUi" parent="CapaInventario" instance=ExtResource("10_inventario")]
 
