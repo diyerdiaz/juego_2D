@@ -13,4 +13,4 @@ position = Vector2(0, -22)
 texture = ExtResource("2_trineo")
 
 [node name="PuntoGlobo" type="Marker2D" parent="."]
-position = Vector2(10, -40)
+position = Vector2(16, -40)

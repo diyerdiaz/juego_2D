@@ -150,8 +150,8 @@ func _lanzar(datos: DatosEventoFestivo, fecha: Dictionary, es_previa: bool) -> v
 	_extender_noche(datos)
 	if es_previa:
 		_previas[datos.id] = true
-	evento.iniciar()
 	evento_iniciado.emit(datos)
+	evento.iniciar()
 
 
 func _registrar(datos: DatosEventoFestivo, evento: EventoFestivo) -> void:

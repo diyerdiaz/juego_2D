@@ -136,7 +136,7 @@ func _papa_noel_deja_los_regalos(evento: EventoNochebuena) -> void:
 
 ## Mientras el cartel está en pantalla la narración no adelanta a Papá Noel.
 func _papa_noel_ya_llego(evento: EventoNochebuena) -> bool:
-	if _gestor.cartel.esta_visible():
+	if _gestor.cartel.esta_visible() and textos_con_el_cartel_visible.is_empty():
 		textos_con_el_cartel_visible.append(_texto.text)
 	return evento.papa_noel != null
 
@@ -249,8 +249,7 @@ func _papa_noel_dice(evento: EventoNochebuena, frase: String) -> bool:
 ## Cada frase se anota en el instante en que el elfo la dice (señal), sin depender de cuándo
 ## llegue la demo a esta etapa.
 func _anotar_frase(frase: String) -> void:
-	if not frases_de_los_elfos.has(frase):
-		frases_de_los_elfos.append(frase)
+	frases_de_los_elfos.append(frase)
 
 
 func _hablaron_todos(evento: EventoNochebuena) -> bool:

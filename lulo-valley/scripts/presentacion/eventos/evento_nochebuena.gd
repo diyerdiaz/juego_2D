@@ -172,14 +172,14 @@ func amanecer() -> void:
 ## El cartel de la fecha va primero: Papá Noel llega cuando el cartel ya se quitó del todo.
 ## Sin cartel (pruebas aisladas) llega enseguida.
 func _esperar_al_cartel_y_llamar_a_papa_noel() -> void:
-	if cartel == null:
+	if cartel == null or not cartel.esta_visible():
 		_llamar_a_papa_noel()
 	else:
 		cartel.ocultado.connect(_llamar_a_papa_noel, CONNECT_ONE_SHOT)
 
 
 func _llamar_a_papa_noel() -> void:
-	if esta_terminando():
+	if esta_terminando() or papa_noel != null:
 		return
 	papa_noel = escena_papa_noel.instantiate() as TrineoPapaNoel
 	papa_noel.position = origen_trineo

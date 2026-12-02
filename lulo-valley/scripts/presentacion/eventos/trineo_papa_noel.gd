@@ -77,10 +77,10 @@ func _volar_a(destino: Vector2, duracion: float, suavizado: Tween.EaseType) -> v
 func _mirar_hacia(avance_x: float) -> void:
 	if is_zero_approx(avance_x):
 		return
-	var a_la_derecha: bool = avance_x > 0.0
-	_sprite.flip_h = a_la_derecha
-	var lado: float = -1.0 if a_la_derecha else 1.0
-	_punto_globo.position.x = absf(_punto_globo.position.x) * lado
+	_sprite.flip_h = avance_x > 0.0
+	_punto_globo.position.x = -signf(avance_x) * absf(_punto_globo.position.x)
+	if is_instance_valid(_globo):
+		_globo.position = _punto_globo.position
 
 
 func _al_aterrizar() -> void:
