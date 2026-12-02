@@ -50,7 +50,7 @@ var _tweens_de: Dictionary = {}
 var _regresando: Dictionary = {}
 var _aviso_permitido_desde_msec: int = 0
 
-@onready var _zona: ZonaEntregaVelitas = $ZonaEntrega
+@onready var _zona: ZonaEntrega = $ZonaEntrega
 @onready var _marcador: CanvasLayer = $Marcador
 @onready var _contador: Label = %Contador
 @onready var _mensaje: Label = %Mensaje

@@ -1,11 +1,12 @@
 class_name Grunon
 extends Area2D
-## Uno de "Los Gruñones", ladrones peludos y de mal genio. Va por su regalo, se lo lleva y huye
-## por la granja esquivando al jugador. Se le atrapa con el contacto o con E estando cerca: suelta
-## el regalo, huye sin él y desaparece.
+## Uno de "Los Gruñones", ladrones peludos y de mal genio. Va por su botín (el regalo de
+## Nochebuena, la cerveza de la alborada: cualquier `Node2D`), se lo lleva y huye esquivando al
+## jugador. Se le atrapa con el contacto o con E estando cerca: suelta el botín, huye sin él y
+## desaparece.
 
 signal regalo_robado(grunon: Grunon)
-signal atrapado(grunon: Grunon, regalo: Regalo)
+signal atrapado(grunon: Grunon, botin: Node2D)
 signal desaparecido(grunon: Grunon)
 
 enum Estado { ESPERANDO, YENDO_POR_REGALO, HUYENDO, ESCAPANDO }
@@ -35,8 +36,8 @@ const DISTANCIA_ESCAPE: float = 170.0
 @export var ruta_de_escape: PackedVector2Array = PackedVector2Array()
 
 var _estado: Estado = Estado.ESPERANDO
-var _objetivo: Regalo = null
-var _regalo: Regalo = null
+var _objetivo: Node2D = null
+var _regalo: Node2D = null
 var _origen_del_regalo: Node = null
 var _destino_de_paseo: Vector2 = Vector2.ZERO
 var _desvio: float = DESVIO_ESQUIVA
@@ -72,12 +73,18 @@ func lleva_regalo() -> bool:
 	return _regalo != null
 
 
-func regalo_llevado() -> Regalo:
+## El botín que lleva, sea cual sea (null si va con las manos vacías).
+func botin_llevado() -> Node2D:
 	return _regalo
 
 
-func ir_por(regalo_objetivo: Regalo) -> void:
-	_objetivo = regalo_objetivo
+## El botín como regalo de Nochebuena (null si lleva otra cosa).
+func regalo_llevado() -> Regalo:
+	return _regalo as Regalo
+
+
+func ir_por(botin: Node2D) -> void:
+	_objetivo = botin
 	_estado = Estado.YENDO_POR_REGALO
 
 
@@ -95,7 +102,7 @@ func interactuar() -> bool:
 func atrapar() -> bool:
 	if _estado != Estado.HUYENDO:
 		return false
-	var soltado: Regalo = _regalo
+	var soltado: Node2D = _regalo
 	_soltar_regalo()
 	_empezar_a_escapar()
 	atrapado.emit(self, soltado)

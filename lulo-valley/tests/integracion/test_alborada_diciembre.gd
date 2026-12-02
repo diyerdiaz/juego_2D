@@ -2,7 +2,6 @@ extends GutTest
 
 const ESCENA: PackedScene = preload("res://scenes/eventos/alborada_diciembre.tscn")
 const GRANJA: PackedScene = preload("res://scenes/mundo/granja.tscn")
-const OFRECIMIENTO: String = "¡Tómese una, vecino!"
 const BRINDIS: Array[String] = ["¡Salud!", "¡Llegó diciembre!", "¡Que viva la alborada!"]
 
 var _alborada: AlboradaDiciembre
@@ -10,6 +9,7 @@ var _alborada: AlboradaDiciembre
 
 func before_each() -> void:
 	EstadoJuego.nueva_partida()
+	TemporadaNavidad.fecha_forzada = {"year": 2026, "month": 12, "day": 1}
 	_alborada = ESCENA.instantiate() as AlboradaDiciembre
 	_alborada.fecha = {"year": 2026, "month": 12, "day": 1}
 	add_child_autofree(_alborada)
@@ -31,21 +31,19 @@ func test_hay_cuatro_elfos_alrededor_de_una_mesa() -> void:
 		assert_between(distancia, 20.0, 60.0, "el elfo está junto a la mesa")
 
 
-func test_la_mesa_tiene_su_textura_de_cervezas() -> void:
+func test_la_mesa_de_los_elfos_tiene_su_textura_de_cervezas() -> void:
 	var sprite := _alborada.get_node("Mesa/Sprite2D") as Sprite2D
 	assert_eq(sprite.texture.get_size(), Vector2(48, 32))
 
 
-func test_los_elfos_brindan_levantando_la_botella() -> void:
+func test_los_elfos_esperan_quietos_su_cerveza() -> void:
 	for elfo: Elfo in _alborada.elfos:
-		assert_eq(elfo.animacion(), &"brindar")
+		assert_eq(elfo.animacion(), &"quieto")
 
 
-func test_hay_polvora_sobre_la_granja() -> void:
+func test_la_polvora_espera_a_que_el_reto_se_complete() -> void:
 	var fuegos := _alborada.get_node("Fuegos") as FuegosArtificiales
-	assert_true(fuegos.activo)
-	fuegos.avanzar(2.0)
-	assert_gt(fuegos.cohetes_lanzados, 0)
+	assert_false(fuegos.activo)
 
 
 func test_los_elfos_dicen_los_brindis_que_vienen_de_los_datos() -> void:
@@ -65,22 +63,15 @@ func test_cada_frase_la_dice_un_elfo_distinto_por_turnos() -> void:
 	assert_ne(primero.get_parent(), segundo.get_parent())
 
 
-func test_pulsar_e_en_la_mesa_hace_que_un_elfo_ofrezca_una_cerveza() -> void:
-	var zona := _alborada.get_node("ZonaBrindis") as ZonaInteractuable
+func test_ya_no_hay_zona_de_brindis_sino_una_zona_de_entrega() -> void:
+	assert_null(_alborada.get_node_or_null("ZonaBrindis"))
+	var zona := _alborada.get_node("ZonaEntrega") as ZonaEntrega
 	assert_true(zona.is_in_group(&"interactuables"))
-	watch_signals(_alborada)
-	assert_true(zona.interactuar())
-	assert_signal_emitted(_alborada, "cerveza_ofrecida")
-	var textos: Array[String] = []
-	for elfo: Elfo in _alborada.elfos:
-		if elfo.globo_actual() != null:
-			textos.append(elfo.globo_actual().texto())
-	assert_has(textos, OFRECIMIENTO)
-	assert_eq(_alborada.celebracion.frase_ofrecimiento, OFRECIMIENTO)
 
 
 func test_finalizar_apaga_la_polvora_y_avisa_al_terminar() -> void:
 	watch_signals(_alborada)
+	(_alborada.get_node("Fuegos") as FuegosArtificiales).iniciar_espectaculo()
 	_alborada.finalizar()
 	assert_false((_alborada.get_node("Fuegos") as FuegosArtificiales).activo)
 	await wait_for_signal(_alborada.evento_terminado, 3.0)
@@ -111,24 +102,3 @@ func test_el_claro_esta_libre_de_arboles_y_cerca_del_sendero() -> void:
 			cerca, rect.get_center().distance_to(datos.posicion) - rect.size.length() / 2.0
 		)
 	assert_lt(cerca, 160.0, "junto al sendero")
-
-
-func test_el_jugador_se_acerca_pulsa_e_un_elfo_le_ofrece_cerveza() -> void:
-	var granja := GRANJA.instantiate() as Node2D
-	add_child_autofree(granja)
-	var gestor := granja.get_node("GestorEventos") as GestorEventos
-	var datos: DatosEventoFestivo = RegistroEventos.buscar(&"alborada_diciembre")
-	gestor.lanzar_vista_previa(datos)
-	var jugador := granja.get_node("Jugador") as Jugador
-	var alborada := granja.get_node_or_null("AlboradaDiciembre") as AlboradaDiciembre
-	assert_not_null(alborada, "el gestor instanció la alborada en la granja")
-	var zona := alborada.get_node("ZonaBrindis") as Area2D
-	jugador.global_position = zona.global_position + Vector2(0, 52)
-	jugador.mirar_hacia(Vector2.UP)
-	await wait_physics_frames(3)
-	assert_true(jugador.interactuar(), "E funciona junto a la mesa")
-	var dijeron: Array[String] = []
-	for elfo: Elfo in alborada.elfos:
-		if elfo.globo_actual() != null:
-			dijeron.append(elfo.globo_actual().texto())
-	assert_has(dijeron, OFRECIMIENTO)

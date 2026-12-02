@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/entidades/elfo.tscn" id="3_elfo"]
 [ext_resource type="PackedScene" path="res://scenes/eventos/velita.tscn" id="4_velita"]
 [ext_resource type="PackedScene" path="res://scenes/eventos/velita_perdida.tscn" id="5_perdida"]
-[ext_resource type="Script" path="res://scripts/presentacion/eventos/zona_entrega_velitas.gd" id="6_zona"]
+[ext_resource type="Script" path="res://scripts/presentacion/eventos/zona_entrega.gd" id="6_zona"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_entrega"]
 size = Vector2(56, 104)

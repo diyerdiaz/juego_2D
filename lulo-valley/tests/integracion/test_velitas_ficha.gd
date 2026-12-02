@@ -81,7 +81,7 @@ func test_al_pasar_a_otro_evento_con_f9_no_quedan_velitas_sueltas() -> void:
 	await wait_physics_frames(2)
 	for nodo: Node in get_tree().get_nodes_in_group(&"interactuables"):
 		assert_false(nodo is VelitaPerdida)
-		assert_false(nodo is ZonaEntregaVelitas)
+		assert_false(nodo is ZonaEntrega)
 
 
 func test_f9_hacia_otro_evento_suelta_la_fecha_de_las_velitas() -> void:

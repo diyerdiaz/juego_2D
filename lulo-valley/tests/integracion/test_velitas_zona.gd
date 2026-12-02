@@ -30,7 +30,7 @@ func _recoger(cantidad: int) -> void:
 
 
 func test_la_zona_de_entrega_es_interactuable_y_entrega_al_pulsar_e() -> void:
-	var zona := _evento.get_node("ZonaEntrega") as ZonaEntregaVelitas
+	var zona := _evento.get_node("ZonaEntrega") as ZonaEntrega
 	assert_true(zona.is_in_group(&"interactuables"))
 	assert_eq(zona.collision_layer, CAPA_INTERACTUABLES)
 	_recoger(2)
@@ -39,7 +39,7 @@ func test_la_zona_de_entrega_es_interactuable_y_entrega_al_pulsar_e() -> void:
 
 
 func test_la_zona_solo_devuelve_true_si_entrego_o_aviso_y_el_aviso_tiene_enfriamiento() -> void:
-	var zona := _evento.get_node("ZonaEntrega") as ZonaEntregaVelitas
+	var zona := _evento.get_node("ZonaEntrega") as ZonaEntrega
 	_evento.enfriamiento_aviso = ENFRIAMIENTO
 	assert_true(zona.interactuar(), "muestra el aviso de que llegó sin velitas")
 	var globo: GloboDialogo = _evento.elfos[0].globo_actual()
@@ -50,6 +50,6 @@ func test_la_zona_solo_devuelve_true_si_entrego_o_aviso_y_el_aviso_tiene_enfriam
 
 
 func test_la_zona_no_responde_al_terminar_el_evento() -> void:
-	var zona := _evento.get_node("ZonaEntrega") as ZonaEntregaVelitas
+	var zona := _evento.get_node("ZonaEntrega") as ZonaEntrega
 	_evento.finalizar()
 	assert_false(zona.interactuar())
