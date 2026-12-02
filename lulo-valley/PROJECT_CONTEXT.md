@@ -57,3 +57,8 @@ Todo `CollisionObject2D` debe tener forma de colisión (ERR-02). Nombrar las cap
 - Verificación única desde la raíz del repo: `./scripts_dev/check.sh` (importación, compilación de scripts, GUT, `gdlint`, `gdformat --check`).
 - Solo se formatean y lintan `scripts/` y `tests/`; `addons/` queda fuera.
 - Conventional Commits. Arte y audio solo propios o CC0 verificado, anotados en `docs/CREDITOS.md`.
+
+## Cómo añadir un evento festivo (3 pasos)
+1. Crear su escena en `scenes/eventos/` (un `EventoFestivo`), o dejar un nodo residente en la granja.
+2. Crear su ficha `datos/eventos/<id>.tres` (`DatosEventoFestivo`: fecha, hora, escena, posición).
+3. Añadir la ficha a `eventos` en `datos/eventos/indice_eventos.tres`. El registro no lista carpetas (falla en el juego exportado); si se olvida, `test_registro_eventos` falla indicando la ficha que falta.

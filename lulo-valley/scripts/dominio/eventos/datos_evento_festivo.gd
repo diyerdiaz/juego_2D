@@ -1,7 +1,7 @@
 class_name DatosEventoFestivo
 extends Resource
 ## Ficha de un evento festivo: cuándo ocurre (fecha real del sistema y hora del reloj del juego),
-## qué escena se instancia y dónde. Cada evento nuevo es un .tres en `datos/eventos/`.
+## qué escena se instancia y dónde. Cada evento nuevo es un .tres en `datos/eventos/` listado en `indice_eventos.tres`.
 
 const MESES: int = 12
 const DIAS_POR_MES: Array[int] = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]

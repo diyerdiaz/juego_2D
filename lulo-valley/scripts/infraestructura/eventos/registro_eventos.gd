@@ -1,33 +1,41 @@
 class_name RegistroEventos
 extends RefCounted
-## Catálogo de eventos festivos: carga todos los .tres de una carpeta. Un evento nuevo solo añade
-## su ficha y su escena; ningún código común cambia.
+## Catálogo de eventos festivos: lee el índice `datos/eventos/indice_eventos.tres`, que referencia
+## cada ficha (no lista carpetas, que en el juego exportado puede fallar).
+##
+## Cómo añadir un evento (3 pasos):
+##   1. Crear su escena (si no es un evento residente en la granja).
+##   2. Crear su ficha `datos/eventos/<id>.tres` (DatosEventoFestivo).
+##   3. Añadir la ficha a `eventos` en `datos/eventos/indice_eventos.tres`.
+## Si se olvida el paso 3, el test del índice falla indicando la ficha que falta.
 
-const CARPETA: String = "res://datos/eventos/"
+const INDICE: String = "res://datos/eventos/indice_eventos.tres"
 const SUFIJO_REMAP: String = ".remap"
 const EXTENSION: String = ".tres"
 
 
-static func cargar_todos(carpeta: String = CARPETA) -> Array[DatosEventoFestivo]:
+static func cargar_todos(indice: IndiceEventos = null) -> Array[DatosEventoFestivo]:
+	var origen: IndiceEventos = indice if indice != null else load(INDICE) as IndiceEventos
 	var lista: Array[DatosEventoFestivo] = []
-	if not DirAccess.dir_exists_absolute(carpeta):
+	if origen == null:
 		return lista
-	for archivo: String in DirAccess.get_files_at(carpeta):
-		var nombre: String = archivo.trim_suffix(SUFIJO_REMAP)
-		if not nombre.ends_with(EXTENSION):
-			continue
-		var datos := ResourceLoader.load(carpeta + nombre) as DatosEventoFestivo
+	for datos: DatosEventoFestivo in origen.eventos:
 		if datos != null:
 			lista.append(datos)
 	lista.sort_custom(_antes_en_el_calendario)
 	return lista
 
 
-static func buscar(id: StringName, carpeta: String = CARPETA) -> DatosEventoFestivo:
-	for datos: DatosEventoFestivo in cargar_todos(carpeta):
+static func buscar(id: StringName, indice: IndiceEventos = null) -> DatosEventoFestivo:
+	for datos: DatosEventoFestivo in cargar_todos(indice):
 		if datos.id == id:
 			return datos
 	return null
+
+
+## Nombre real de un archivo listado: en una exportación aparece como `x.tres.remap`.
+static func nombre_de_ficha(archivo: String) -> String:
+	return archivo.trim_suffix(SUFIJO_REMAP)
 
 
 static func errores(lista: Array[DatosEventoFestivo]) -> PackedStringArray:

@@ -110,3 +110,25 @@ func test_la_granja_tiene_gestor_y_menu_conectados_con_el_registro() -> void:
 	menu.abrir()
 	assert_eq(menu.botones().size(), RegistroEventos.cargar_todos().size())
 	menu.cerrar()
+
+
+func test_si_el_menu_sale_del_arbol_abierto_devuelve_la_pausa() -> void:
+	_menu.abrir()
+	remove_child(_menu)
+	assert_false(get_tree().paused, "el juego no queda congelado")
+	add_child_autofree(_menu)
+
+
+func test_si_el_menu_sale_del_arbol_abierto_respeta_la_pausa_previa() -> void:
+	get_tree().paused = true
+	_menu.abrir()
+	remove_child(_menu)
+	assert_true(get_tree().paused)
+	add_child_autofree(_menu)
+
+
+func test_si_el_menu_sale_del_arbol_cerrado_no_toca_la_pausa() -> void:
+	get_tree().paused = true
+	remove_child(_menu)
+	assert_true(get_tree().paused)
+	add_child_autofree(_menu)

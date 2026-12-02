@@ -7,7 +7,7 @@ extends Node
 signal evento_iniciado(datos: DatosEventoFestivo)
 signal evento_finalizado(datos: DatosEventoFestivo)
 
-## Eventos a gestionar; si queda vacío se cargan todos los de `datos/eventos/`.
+## Eventos a gestionar; si queda vacío se cargan los del índice de `datos/eventos/`.
 @export var eventos: Array[DatosEventoFestivo] = []
 ## Dónde se instancian las escenas (por defecto, el padre del gestor).
 @export var contenedor: Node2D

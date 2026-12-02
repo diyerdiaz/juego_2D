@@ -190,15 +190,106 @@ func test_la_vista_previa_repetida_reemplaza_al_evento_en_marcha() -> void:
 
 
 func test_la_vista_previa_de_un_evento_residente_lo_reevalua_sin_instanciar() -> void:
-	var residente := ResidenteDePrueba.new()
-	residente.name = "Residente"
-	_contenedor.add_child(residente)
-	_datos.escena = null
-	_datos.nodo_residente = &"Residente"
+	var residente: ResidenteDePrueba = _crear_residente(_datos)
 	_gestor.lanzar_vista_previa(_datos)
 	assert_eq(residente.reevaluaciones, 1)
 	assert_eq(_eventos_en_escena().size(), 0)
+	assert_eq(residente.fechas_vistas[0], TemporadaNavidad.fecha_forzada, "ve la fecha forzada")
+
+
+func test_dos_vistas_previas_encadenadas_conservan_la_fecha_hasta_que_termine_la_ultima() -> void:
+	var otro: DatosEventoFestivo = _crear_datos(&"otro", 12, 1)
+	_gestor.lanzar_vista_previa(_datos)
+	_gestor.lanzar_vista_previa(otro)
+	var primero := _eventos_en_escena()[0] as EventoDePrueba
+	var segundo := _eventos_en_escena()[1] as EventoDePrueba
+	primero.terminar_ya()
+	await wait_process_frames(2)
+	assert_false(TemporadaNavidad.fecha_forzada.is_empty(), "la otra vista previa sigue activa")
+	segundo.terminar_ya()
+	await wait_process_frames(2)
 	assert_true(TemporadaNavidad.fecha_forzada.is_empty())
+
+
+func test_reemplazar_una_vista_previa_no_borra_la_fecha_forzada() -> void:
+	_gestor.lanzar_vista_previa(_datos)
+	_gestor.lanzar_vista_previa(_datos)
+	await wait_process_frames(2)
+	assert_false(TemporadaNavidad.fecha_forzada.is_empty())
+	(_eventos_en_escena()[0] as EventoDePrueba).terminar_ya()
+	await wait_process_frames(2)
+	assert_true(TemporadaNavidad.fecha_forzada.is_empty())
+
+
+func test_al_liberar_el_gestor_con_una_vista_previa_activa_restaura_la_fecha() -> void:
+	_gestor.lanzar_vista_previa(_datos)
+	assert_false(TemporadaNavidad.fecha_forzada.is_empty())
+	_gestor.free()
+	assert_true(TemporadaNavidad.fecha_forzada.is_empty())
+
+
+func test_al_liberar_el_gestor_sin_vista_previa_no_toca_la_fecha() -> void:
+	_gestor.free()
+	assert_eq(TemporadaNavidad.fecha_forzada, FECHA_DEL_EVENTO)
+
+
+func test_la_vista_previa_residente_mantiene_la_fecha_y_bloquea_otros_eventos() -> void:
+	var residente: ResidenteDePrueba = _crear_residente(_datos)
+	var otro: DatosEventoFestivo = _crear_datos(&"otro", 12, 1)
+	_gestor.eventos = [_datos, otro] as Array[DatosEventoFestivo]
+	_gestor.lanzar_vista_previa(_datos)
+	_gestor.evaluar()
+	assert_eq(_eventos_en_escena().size(), 0, "con fecha forzada por la vista previa no hay otros")
+	assert_eq(residente.reevaluaciones, 1)
+
+
+func test_la_vista_previa_residente_termina_al_cambiar_el_dia_y_vuelve_a_la_fecha_real() -> void:
+	var residente: ResidenteDePrueba = _crear_residente(_datos)
+	_gestor.lanzar_vista_previa(_datos)
+	EstadoJuego.calendario.dormir()
+	_gestor.evaluar()
+	assert_true(TemporadaNavidad.fecha_forzada.is_empty())
+	assert_eq(residente.reevaluaciones, 2, "se reevalúa con la fecha real")
+	assert_eq(residente.ultima_fecha_efectiva, Time.get_date_dict_from_system())
+
+
+func test_la_vista_previa_residente_termina_tras_su_duracion() -> void:
+	_datos.duracion_minutos = 30
+	var residente: ResidenteDePrueba = _crear_residente(_datos)
+	_gestor.lanzar_vista_previa(_datos)
+	_poner_hora(HORA + 29)
+	assert_eq(residente.reevaluaciones, 1)
+	_poner_hora(HORA + 30)
+	assert_eq(residente.reevaluaciones, 2)
+	assert_true(TemporadaNavidad.fecha_forzada.is_empty())
+
+
+func test_la_vista_previa_residente_no_borra_la_fecha_si_hay_otra_vista_previa_en_marcha() -> void:
+	var escena: DatosEventoFestivo = _crear_datos(&"escena", 12, 1)
+	_crear_residente(_datos)
+	_gestor.lanzar_vista_previa(escena)
+	_gestor.lanzar_vista_previa(_datos)
+	EstadoJuego.calendario.dormir()
+	_gestor.evaluar()
+	assert_false(TemporadaNavidad.fecha_forzada.is_empty(), "la vista previa de escena sigue")
+
+
+func test_un_evento_en_la_medianoche_no_se_repite_a_lo_largo_de_la_madrugada() -> void:
+	_datos.hora_inicio_juego = 1440
+	_poner_hora(1440)
+	(_eventos_en_escena()[0] as EventoDePrueba).terminar_ya()
+	await wait_process_frames(2)
+	_poner_hora(1559)
+	assert_eq(_eventos_en_escena().size(), 0, "no se repite en el mismo día de juego")
+
+
+func _crear_residente(datos: DatosEventoFestivo) -> ResidenteDePrueba:
+	var residente := ResidenteDePrueba.new()
+	residente.name = "Residente"
+	_contenedor.add_child(residente)
+	datos.escena = null
+	datos.nodo_residente = &"Residente"
+	return residente
 
 
 func test_elegir_en_el_menu_lanza_el_evento_en_vista_previa() -> void:
@@ -217,6 +308,10 @@ func test_elegir_en_el_menu_lanza_el_evento_en_vista_previa() -> void:
 class ResidenteDePrueba:
 	extends Node
 	var reevaluaciones: int = 0
+	var fechas_vistas: Array[Dictionary] = []
+	var ultima_fecha_efectiva: Dictionary = {}
 
 	func reevaluar() -> void:
 		reevaluaciones += 1
+		fechas_vistas.append(TemporadaNavidad.fecha_forzada)
+		ultima_fecha_efectiva = TemporadaNavidad.fecha_o_sistema()
