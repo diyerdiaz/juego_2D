@@ -1,6 +1,7 @@
 extends GutTest
 
 const ESCENA: PackedScene = preload("res://scenes/mundo/granja.tscn")
+const FECHA_SIN_TEMPORADA: Dictionary = {"year": 2026, "month": 7, "day": 4}
 const COLUMNAS: int = 6
 const FILAS: int = 4
 const LADO_CELDA: int = 32
@@ -12,6 +13,7 @@ var _transicion: TransicionDormir
 
 
 func before_each() -> void:
+	TemporadaNavidad.fecha_forzada = FECHA_SIN_TEMPORADA
 	EstadoJuego.nueva_partida()
 	_granja = ESCENA.instantiate() as Node2D
 	add_child_autofree(_granja)
@@ -23,6 +25,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	TemporadaNavidad.fecha_forzada = {}
 	get_tree().paused = false
 	EstadoJuego.nueva_partida()
 

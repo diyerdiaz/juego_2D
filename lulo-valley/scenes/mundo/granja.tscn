@@ -1,4 +1,4 @@
-[gd_scene load_steps=37 format=3]
+[gd_scene load_steps=39 format=3]
 
 [ext_resource type="Script" path="res://scripts/presentacion/mundo/enlace_jugador_hud.gd" id="9_enlace"]
 [ext_resource type="Texture2D" path="res://assets/sprites/pasto.png" id="2_pasto"]
@@ -35,6 +35,8 @@
 [ext_resource type="PackedScene" path="res://scenes/mundo/ciclo_dia.tscn" id="36_ciclo"]
 [ext_resource type="PackedScene" path="res://scenes/ui/menu_eventos.tscn" id="37_menu"]
 [ext_resource type="Script" path="res://scripts/presentacion/eventos/gestor_eventos.gd" id="38_gestor"]
+[ext_resource type="PackedScene" path="res://scenes/navidad/camino_navideno.tscn" id="39_camino"]
+[ext_resource type="Script" path="res://scripts/presentacion/navidad/interruptor_temporada.gd" id="40_interruptor"]
 
 [node name="Granja" type="Node2D"]
 y_sort_enabled = true
@@ -76,6 +78,13 @@ textura_navidad = ExtResource("34_borde_nieve")
 
 [node name="CampoCultivo" parent="." instance=ExtResource("3_campo")]
 z_index = -1
+
+[node name="InterruptorCampo" type="Node" parent="." node_paths=PackedStringArray("objetivo")]
+script = ExtResource("40_interruptor")
+objetivo = NodePath("../CampoCultivo")
+invertido = true
+
+[node name="CaminoNavideno" parent="." instance=ExtResource("39_camino")]
 
 [node name="Cerramiento" type="Node2D" parent="."]
 y_sort_enabled = true

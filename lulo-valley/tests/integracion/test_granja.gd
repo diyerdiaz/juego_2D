@@ -1,13 +1,16 @@
 extends GutTest
 
 const ESCENA: PackedScene = preload("res://scenes/mundo/granja.tscn")
+const FECHA_SIN_TEMPORADA: Dictionary = {"year": 2026, "month": 7, "day": 4}
 
 
 func before_each() -> void:
+	TemporadaNavidad.fecha_forzada = FECHA_SIN_TEMPORADA
 	EstadoJuego.nueva_partida()
 
 
 func after_each() -> void:
+	TemporadaNavidad.fecha_forzada = {}
 	EstadoJuego.nueva_partida()
 
 
