@@ -15,7 +15,7 @@ const DISPERSION_HORIZONTAL: float = 24.0
 const CABEZA_COHETE: Vector2 = Vector2(2, 4)
 const ESTELA_CANTIDAD: int = 16
 const ESTELA_VIDA: float = 0.45
-const ESTELA_ESCALA: float = 1.6
+const ESTELA_ESCALA: float = 3.0
 const COLOR_ESTELA: Color = Color(1.0, 0.8, 0.45, 1.0)
 const AMORTIGUACION_MIN: float = 25.0
 const AMORTIGUACION_MAX: float = 55.0
@@ -172,11 +172,8 @@ func _configurar_chispas_del_texto() -> void:
 	_chispas_texto.gravity = Vector2(0, 14)
 	_chispas_texto.color = Color("ffe08a")
 	_chispas_texto.color_ramp = _rampa
-	var material := CanvasItemMaterial.new()
-	material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	_chispas_texto.material = material
-	_chispas_texto.scale_amount_min = 1.5
-	_chispas_texto.scale_amount_max = 3.0
+	_chispas_texto.scale_amount_min = 2.0
+	_chispas_texto.scale_amount_max = 4.0
 
 
 ## Coloca el texto centrado en el tercio alto de la pantalla y ajusta sus chispas a su tamaño.
@@ -269,13 +266,10 @@ func _crear_chispas(color: Color) -> CPUParticles2D:
 	return chispas
 
 
-## Chispa luminosa: color base, se apaga con el tiempo y suma luz (mezcla aditiva).
+## Chispa luminosa: color base que se apaga con el tiempo.
 func _estilizar(particulas: CPUParticles2D, color: Color) -> void:
 	particulas.color = color
 	particulas.color_ramp = _rampa
-	var material := CanvasItemMaterial.new()
-	material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	particulas.material = material
 	particulas.scale_amount_min = datos.escala_chispas * 0.6
 	particulas.scale_amount_max = datos.escala_chispas
 

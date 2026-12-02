@@ -105,7 +105,9 @@ func _alborada() -> void:
 	await _esperar(PAUSA_ALBORADA)
 	if alborada == null:
 		return
-	elfos_brindaron = alborada.elfos.all(func(elfo: Elfo) -> bool: return elfo.animacion() == &"brindar")
+	elfos_brindaron = alborada.elfos.all(
+		func(elfo: Elfo) -> bool: return elfo.animacion() == &"brindar"
+	)
 	alborada.cerveza_ofrecida.connect(func() -> void: recibio_cerveza = true)
 	_texto.text = TEXTO_CERVEZA
 	await get_tree().physics_frame

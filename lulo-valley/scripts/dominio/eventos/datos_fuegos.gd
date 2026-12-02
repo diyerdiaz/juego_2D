@@ -24,7 +24,7 @@ extends Resource
 @export var velocidad_chispas_min: float = 40.0
 @export var velocidad_chispas_max: float = 95.0
 @export var gravedad: float = 55.0
-@export var escala_chispas: float = 2.0
+@export var escala_chispas: float = 4.5
 @export var intensidad_destello: float = 0.14
 @export var duracion_destello: float = 0.3
 

@@ -50,7 +50,7 @@ Las capas de la guía de referencia, para Fase 2 en adelante:
 Todo `CollisionObject2D` debe tener forma de colisión (ERR-02). Nombrar las capas en Project Settings cuando se usen.
 
 ## InputMap (acciones en español)
-`mover_arriba`, `mover_abajo`, `mover_izquierda`, `mover_derecha` (WASD y flechas), `interactuar` (E), `usar_herramienta` (clic izquierdo, Espacio), `herramienta_siguiente` / `herramienta_anterior` (rueda), `abrir_inventario` (I, Tab), `pausar` (Esc, P). Los nodos de UI con pausa usan `process_mode = PROCESS_MODE_ALWAYS`; restaurar `get_tree().paused = false` antes de cambiar de escena.
+`mover_arriba`, `mover_abajo`, `mover_izquierda`, `mover_derecha` (WASD y flechas), `interactuar` (E), `usar_herramienta` (clic izquierdo, Espacio), `herramienta_siguiente` / `herramienta_anterior` (rueda), `abrir_inventario` (I, Tab), `pausar` (Esc, P), `menu_eventos` (F9: vista previa de eventos festivos, pausa el juego). Los nodos de UI con pausa usan `process_mode = PROCESS_MODE_ALWAYS`; restaurar `get_tree().paused = false` antes de cambiar de escena.
 
 ## Flujo y verificación
 - TDD con GUT 9.7.x: primero el test (`test:`), luego el código (`feat:`), luego `refactor:`. Tests en `tests/unit/` (dominio y aplicación) y `tests/integracion/`.
