@@ -2,7 +2,7 @@ class_name DemoVelitas
 extends Node2D
 ## Demostración guionizada del camino navideño y del reto del Día de las velitas en la granja
 ## real: en diciembre el camino decorado reemplaza al cultivo; el 7 de diciembre, a las 18:00, un
-## elfo avisa que se perdieron las velitas; el jugador las busca por la granja, las recoge con E,
+## elfo avisa que se perdieron las velitas; el jugador las busca por la granja, las recoge al pasar,
 ## las entrega a los elfos (en varios viajes) y los elfos las colocan y las prenden; con todas
 ## encendidas aparece el mensaje festivo y celebran; al salir de la temporada vuelve el cultivo.
 
@@ -35,7 +35,7 @@ const PARCELAS_A_SEMBRAR: int = 8
 const TEXTO_CAMINO: String = "1. Diciembre: el camino navideño reemplaza al cultivo"
 const TEXTO_ANOCHECER: String = "2. 7 de diciembre, anochece: Día de las velitas"
 const TEXTO_AVISO: String = "3. ¡Se perdieron las velitas! Hay que buscarlas"
-const TEXTO_BUSCAR: String = "4. Las encuentras por la granja y las recoges con E"
+const TEXTO_BUSCAR: String = "4. Las encuentras por la granja y las recoges al pasarles cerca"
 const TEXTO_ENTREGAR: String = "5. Se las entregas a los elfos con E"
 const TEXTO_ELFOS: String = "6. Los elfos las colocan en el camino y las prenden"
 const TEXTO_SEGUIR: String = "7. Sigues buscando: la entrega es de a poco"
@@ -158,7 +158,7 @@ func _viaje(evento: EventoVelitas, cantidad: int, caminando: bool) -> void:
 	for _vuelta in cantidad:
 		if evento.perdidas.is_empty():
 			break
-		await _recoger_con_e(evento.perdidas[0], caminando)
+		await _recoger(evento.perdidas[0], caminando)
 	_texto.text = TEXTO_ENTREGAR
 	await _entregar_con_e(evento, caminando)
 	_texto.text = TEXTO_ELFOS
@@ -172,10 +172,12 @@ func _todas_prendidas(evento: EventoVelitas) -> bool:
 	)
 
 
-func _recoger_con_e(perdida: VelitaPerdida, caminando: bool) -> void:
+## Basta con pasarle cerca; si al llegar sigue en el mapa, la recoge con E.
+func _recoger(perdida: VelitaPerdida, caminando: bool) -> void:
+	perdida.recogida.connect(func(_velita: VelitaPerdida) -> void: velitas_recogidas += 1)
 	await _acudir(perdida.global_position + FRENTE_A_LA_VELITA, Vector2.DOWN, caminando)
-	if await _pulsar_e():
-		velitas_recogidas += 1
+	if is_instance_valid(perdida) and not perdida.esta_recogida():
+		await _pulsar_e()
 	await _esperar(PAUSA_TRAS_E)
 
 

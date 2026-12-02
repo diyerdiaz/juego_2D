@@ -62,7 +62,7 @@ func test_la_demo_muestra_el_reto_completo_y_vuelve_el_cultivo() -> void:
 	assert_true(demo.vio_camino, "diciembre: camino en lugar del cultivo")
 	assert_true(demo.hubo_velitas, "el evento arrancó solo a las 18:00")
 	assert_true(demo.hubo_aviso, "un elfo avisó que se perdieron las velitas")
-	assert_eq(demo.velitas_recogidas, 10, "el jugador recogió las diez con E")
+	assert_eq(demo.velitas_recogidas, 10, "el jugador recogió las diez al pasarles cerca o con E")
 	assert_gte(demo.entregas_hechas, 2, "la entrega es incremental: al menos dos viajes")
 	assert_eq(demo.encendidas_por_elfos, 10, "los elfos prendieron las diez")
 	assert_true(demo.hubo_mensaje, "apareció el mensaje festivo")
