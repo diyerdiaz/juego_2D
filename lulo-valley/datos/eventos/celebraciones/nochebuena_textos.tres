@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DatosNochebuena" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dominio/eventos/datos_nochebuena.gd" id="1_datos"]
+
+[resource]
+script = ExtResource("1_datos")
+cantidad_regalos = 4
+saludo_papa_noel = "¡Jo, jo, jo!"
+mensaje_mision = "¡Los Gruñones se llevaron los regalos! Alcánzalos (o pulsa E cerca) antes del amanecer."
+mensaje_victoria = "¡Recuperaste todos los regalos! Los elfos llegan al amanecer."
+mensaje_derrota = "Los Gruñones escaparon con algunos regalos... Pero la Navidad sigue en el corazón."
+frases_regalo = PackedStringArray("¡Un trompo! ¡Gracias, vecino!", "¡Una muñeca de trapo! ¡Qué lindura!", "¡Un balón! ¡Ya quiero jugar!", "¡Un libro de cuentos! ¡Qué dicha!")
+frases_sin_regalo = PackedStringArray("¡Feliz Navidad, vecino!", "Lo importante es estar juntos.", "Gracias por intentarlo, vecino.", "¡Que tengas una linda Navidad!")
