@@ -45,9 +45,8 @@ func test_papa_noel_dice_jo_jo_jo_en_un_globo() -> void:
 
 func test_papa_noel_se_va_volando_y_desaparece_de_la_escena() -> void:
 	evento.iniciar()
-	var trineo: TrineoPapaNoel = evento.papa_noel
-	await esperar_a(func() -> bool: return not is_instance_valid(trineo))
-	assert_false(is_instance_valid(trineo))
+	await esperar_a(func() -> bool: return evento.regalos.size() == TEXTOS.cantidad_regalos)
+	await esperar_a(func() -> bool: return evento.papa_noel == null)
 	assert_null(evento.papa_noel)
 
 
@@ -85,7 +84,7 @@ func test_los_grunones_se_mueven_dentro_de_la_zona_de_la_granja() -> void:
 		assert_true(evento.zona_grunones.grow(1.0).has_point(grunon.position), "%s" % grunon.position)
 
 
-func test_acelerar_apura_el_trineo_y_los_grunones() -> void:
-	var velocidad: float = evento.velocidad_elfos
+func test_acelerar_multiplica_el_ritmo_de_todo_el_evento() -> void:
+	var antes: float = evento.ritmo()
 	evento.acelerar(2.0)
-	assert_eq(evento.velocidad_elfos, velocidad * 2.0)
+	assert_eq(evento.ritmo(), antes * 2.0)

@@ -1,0 +1,57 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/presentacion/eventos/evento_nochebuena.gd" id="1_evento"]
+[ext_resource type="Resource" path="res://datos/eventos/celebraciones/nochebuena.tres" id="2_celebracion"]
+[ext_resource type="Resource" path="res://datos/eventos/celebraciones/nochebuena_textos.tres" id="3_textos"]
+[ext_resource type="PackedScene" path="res://scenes/entidades/elfo.tscn" id="4_elfo"]
+[ext_resource type="PackedScene" path="res://scenes/eventos/trineo_papa_noel.tscn" id="5_trineo"]
+[ext_resource type="PackedScene" path="res://scenes/eventos/regalo.tscn" id="6_regalo"]
+[ext_resource type="PackedScene" path="res://scenes/eventos/grunon.tscn" id="7_grunon"]
+
+[node name="Nochebuena" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_evento")
+datos = ExtResource("3_textos")
+escena_papa_noel = ExtResource("5_trineo")
+escena_regalo = ExtResource("6_regalo")
+escena_grunon = ExtResource("7_grunon")
+puntos_regalos = PackedVector2Array(-44, 52, -22, 58, 22, 58, 44, 52)
+puntos_entrada_grunones = PackedVector2Array(386, -30, 386, 0, 386, 30, 386, 60)
+zona_grunones = Rect2(-68, 58, 420, 180)
+celebracion = ExtResource("2_celebracion")
+escena_elfo = ExtResource("4_elfo")
+
+[node name="TemporizadorFrases" type="Timer" parent="."]
+
+[node name="Marcador" type="CanvasLayer" parent="."]
+layer = 20
+visible = false
+
+[node name="Panel" type="PanelContainer" parent="Marcador"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -240.0
+offset_top = 8.0
+offset_right = 240.0
+offset_bottom = 60.0
+grow_horizontal = 2
+
+[node name="Caja" type="VBoxContainer" parent="Marcador/Panel"]
+layout_mode = 2
+
+[node name="Contador" type="Label" parent="Marcador/Panel/Caja"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Regalos recuperados: 0/4"
+horizontal_alignment = 1
+
+[node name="Mensaje" type="Label" parent="Marcador/Panel/Caja"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+autowrap_mode = 3

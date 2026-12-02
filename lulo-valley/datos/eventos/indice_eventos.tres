@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="IndiceEventos" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="IndiceEventos" load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/infraestructura/eventos/indice_eventos.gd" id="1_indice"]
 [ext_resource type="Script" path="res://scripts/dominio/eventos/datos_evento_festivo.gd" id="2_datos"]
@@ -6,7 +6,8 @@
 [ext_resource type="Resource" path="res://datos/eventos/alborada_diciembre.tres" id="4_alborada"]
 [ext_resource type="Resource" path="res://datos/eventos/anio_nuevo.tres" id="5_anio"]
 [ext_resource type="Resource" path="res://datos/eventos/velitas.tres" id="6_velitas"]
+[ext_resource type="Resource" path="res://datos/eventos/nochebuena.tres" id="7_nochebuena"]
 
 [resource]
 script = ExtResource("1_indice")
-eventos = Array[ExtResource("2_datos")]([ExtResource("3_novena"), ExtResource("4_alborada"), ExtResource("5_anio"), ExtResource("6_velitas")])
+eventos = Array[ExtResource("2_datos")]([ExtResource("3_novena"), ExtResource("4_alborada"), ExtResource("5_anio"), ExtResource("6_velitas"), ExtResource("7_nochebuena")])

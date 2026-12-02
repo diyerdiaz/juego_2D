@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DatosCelebracion" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dominio/eventos/datos_celebracion.gd" id="1_datos"]
+
+[resource]
+script = ExtResource("1_datos")
+posiciones = PackedVector2Array(-54, 88, -18, 96, 18, 96, 54, 88)
+accion = &"quieto"
+frases = PackedStringArray("¡Feliz Navidad, vecino!", "Lo importante es estar juntos.", "Gracias por intentarlo, vecino.", "¡Que tengas una linda Navidad!")
+intervalo_frases = 3.0
+duracion_globo = 3.4

@@ -18,10 +18,10 @@ func _esperar_las_frases_de_los_elfos() -> void:
 func test_el_amanecer_llega_a_las_6_de_la_manana_del_reloj() -> void:
 	evento.iniciar()
 	EstadoJuego.calendario.adelantar_a(AMANECER - 1)
-	await wait_physics_frames(2)
+	await wait_seconds(0.2)
 	assert_false(evento.esta_amanecido())
 	EstadoJuego.calendario.adelantar_a(AMANECER)
-	await wait_physics_frames(2)
+	await wait_seconds(0.2)
 	assert_true(evento.esta_amanecido())
 
 
@@ -29,6 +29,7 @@ func test_amanecer_dos_veces_no_repite_nada() -> void:
 	await llegar_a_la_persecucion()
 	llegar_el_amanecer()
 	llegar_el_amanecer()
+	await esperar_a(func() -> bool: return evento.elfos.size() == 4)
 	await wait_seconds(0.3)
 	assert_eq(evento.elfos.size(), 4)
 

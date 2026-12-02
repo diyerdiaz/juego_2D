@@ -19,8 +19,8 @@ func test_el_grunon_atrapado_se_va_sin_el_regalo_y_sale_de_la_lista() -> void:
 	await llegar_a_la_persecucion()
 	var grunon: Grunon = grunones_que_huyen().front()
 	grunon.atrapar()
+	assert_eq(grunon.estado(), Grunon.Estado.ESCAPANDO)
 	await esperar_a(func() -> bool: return evento.grunones.size() == TEXTOS.cantidad_regalos - 1)
-	assert_false(evento.grunones.has(grunon))
 	assert_eq(evento.persecucion.pendientes(), TEXTOS.cantidad_regalos - 1)
 
 

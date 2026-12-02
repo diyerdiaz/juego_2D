@@ -8,7 +8,7 @@ const TEXTOS: DatosNochebuena = preload("res://datos/eventos/celebraciones/noche
 const FECHA: Dictionary = {"year": 2026, "month": 12, "day": 24}
 const AMANECER: int = 30 * 60
 const NOCHE_LARGA: int = AMANECER + 90
-const ACELERACION: float = 40.0
+const ACELERACION: float = 10.0
 const ESPERA: float = 12.0
 
 var evento: EventoNochebuena
@@ -50,7 +50,7 @@ func grunones_que_huyen() -> Array[Grunon]:
 
 func recuperar(cuantos: int) -> void:
 	for _vuelta in cuantos:
-		grunones_que_huyen().front().atrapar()
+		(grunones_que_huyen().front() as Grunon).atrapar()
 
 
 func llegar_el_amanecer() -> void:

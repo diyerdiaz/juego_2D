@@ -9,6 +9,7 @@ const ESPERA: float = 20.0
 var _granja: Node2D
 var _gestor: GestorEventos
 var _datos: DatosEventoFestivo
+var _avisos_de_dormir: int = 0
 
 
 func before_each() -> void:
@@ -17,12 +18,19 @@ func before_each() -> void:
 	add_child_autofree(_granja)
 	_gestor = _granja.get_node("GestorEventos") as GestorEventos
 	_datos = RegistroEventos.buscar(&"nochebuena")
+	_avisos_de_dormir = 0
+	BusEventos.dormir_solicitado.connect(_contar_aviso_de_dormir)
 
 
 func after_each() -> void:
+	BusEventos.dormir_solicitado.disconnect(_contar_aviso_de_dormir)
 	TemporadaNavidad.fecha_forzada = {}
 	get_tree().paused = false
 	EstadoJuego.nueva_partida()
+
+
+func _contar_aviso_de_dormir() -> void:
+	_avisos_de_dormir += 1
 
 
 func _evento() -> EventoNochebuena:
@@ -35,22 +43,20 @@ func test_la_vista_previa_adelanta_a_las_12_y_muestra_solo_nochebuena() -> void:
 	_gestor.lanzar_vista_previa(_datos)
 	assert_eq(EstadoJuego.calendario.minutos_del_dia, MEDIANOCHE)
 	assert_true(_gestor.esta_activo(&"nochebuena"))
-	assert_eq(TemporadaNavidad.fecha_forzada["day"], 24)
-	assert_eq(TemporadaNavidad.fecha_forzada["month"], 12)
+	assert_eq(TemporadaNavidad.fecha_forzada["day"] as int, 24)
+	assert_eq(TemporadaNavidad.fecha_forzada["month"] as int, 12)
 	for otro: DatosEventoFestivo in _gestor.eventos:
 		if otro.id != &"nochebuena":
 			assert_false(_gestor.esta_activo(otro.id), String(otro.id))
 
 
 func test_no_manda_a_dormir_a_las_2_ni_en_medio_de_la_noche() -> void:
-	var avisos: Array[int] = [0]
-	BusEventos.dormir_solicitado.connect(func() -> void: avisos[0] += 1)
 	_gestor.lanzar_vista_previa(_datos)
 	EstadoJuego.calendario.adelantar_a(HORA_LIMITE + 10)
 	EstadoJuego.calendario.avanzar(5.0)
 	EstadoJuego.calendario.adelantar_a(AMANECER - 1)
 	EstadoJuego.calendario.avanzar(0.5)
-	assert_eq(avisos[0], 0)
+	assert_eq(_avisos_de_dormir, 0)
 	assert_eq(EstadoJuego.calendario.dia, 1)
 	assert_true(_gestor.esta_activo(&"nochebuena"))
 
