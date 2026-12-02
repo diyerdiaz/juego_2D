@@ -1,18 +1,11 @@
 extends GutTest
 
-const CARPETA_PRUEBA: String = "user://eventos_prueba/"
+const INDICE_NOMBRE: String = "indice_eventos.tres"
 const IDS_ESPERADOS: Array[StringName] = [&"novena", &"alborada_diciembre", &"anio_nuevo"]
+const CARPETA_FICHAS: String = "res://datos/eventos/"
 
 
-func after_each() -> void:
-	if not DirAccess.dir_exists_absolute(CARPETA_PRUEBA):
-		return
-	for archivo: String in DirAccess.get_files_at(CARPETA_PRUEBA):
-		DirAccess.remove_absolute(CARPETA_PRUEBA + archivo)
-
-
-func _guardar_en_carpeta_de_prueba(id: StringName, mes: int) -> void:
-	DirAccess.make_dir_recursive_absolute(CARPETA_PRUEBA)
+func _crear_datos(id: StringName, mes: int) -> DatosEventoFestivo:
 	var datos := DatosEventoFestivo.new()
 	datos.id = id
 	datos.nombre = "Prueba %s" % id
@@ -20,7 +13,22 @@ func _guardar_en_carpeta_de_prueba(id: StringName, mes: int) -> void:
 	datos.dia = 1
 	datos.hora_inicio_juego = 20 * 60
 	datos.nodo_residente = &"Algo"
-	ResourceSaver.save(datos, CARPETA_PRUEBA + "%s.tres" % id)
+	return datos
+
+
+func _indice_con(fichas: Array[DatosEventoFestivo]) -> IndiceEventos:
+	var indice := IndiceEventos.new()
+	indice.eventos = fichas
+	return indice
+
+
+func _fichas_en_la_carpeta() -> PackedStringArray:
+	var rutas: PackedStringArray = []
+	for archivo: String in DirAccess.get_files_at(CARPETA_FICHAS):
+		var nombre: String = RegistroEventos.nombre_de_ficha(archivo)
+		if nombre.ends_with(RegistroEventos.EXTENSION) and nombre != INDICE_NOMBRE:
+			rutas.append(CARPETA_FICHAS + nombre)
+	return rutas
 
 
 func _ids(lista: Array[DatosEventoFestivo]) -> Array[StringName]:
@@ -58,23 +66,56 @@ func test_cada_escena_de_evento_es_un_evento_festivo() -> void:
 			evento.free()
 
 
-func test_un_evento_nuevo_solo_necesita_su_tres_en_la_carpeta() -> void:
-	_guardar_en_carpeta_de_prueba(&"prueba_a", 3)
-	_guardar_en_carpeta_de_prueba(&"prueba_b", 5)
-	var ids: Array[StringName] = _ids(RegistroEventos.cargar_todos(CARPETA_PRUEBA))
+func test_el_indice_incluye_todas_las_fichas_de_la_carpeta() -> void:
+	var indice := load(RegistroEventos.INDICE) as IndiceEventos
+	assert_not_null(indice, "falta %s" % RegistroEventos.INDICE)
+	if indice == null:
+		return
+	var rutas_indexadas: PackedStringArray = []
+	for ficha: DatosEventoFestivo in indice.eventos:
+		rutas_indexadas.append(ficha.resource_path)
+	for ruta: String in _fichas_en_la_carpeta():
+		assert_has(
+			rutas_indexadas,
+			ruta,
+			"'%s' no está en datos/eventos/indice_eventos.tres: añádelo al índice" % ruta
+		)
+
+
+func test_el_indice_no_referencia_fichas_que_no_esten_en_la_carpeta() -> void:
+	var indice := load(RegistroEventos.INDICE) as IndiceEventos
+	assert_not_null(indice)
+	if indice == null:
+		return
+	var rutas: PackedStringArray = _fichas_en_la_carpeta()
+	for ficha: DatosEventoFestivo in indice.eventos:
+		assert_has(rutas, ficha.resource_path, "índice con ficha ajena a la carpeta")
+
+
+func test_un_evento_nuevo_solo_necesita_estar_en_el_indice() -> void:
+	var indice: IndiceEventos = _indice_con(
+		[_crear_datos(&"prueba_a", 3), _crear_datos(&"prueba_b", 5)] as Array[DatosEventoFestivo]
+	)
+	var ids: Array[StringName] = _ids(RegistroEventos.cargar_todos(indice))
 	assert_eq(ids.size(), 2)
 	assert_has(ids, &"prueba_a")
 	assert_has(ids, &"prueba_b")
 
 
-func test_una_carpeta_inexistente_da_lista_vacia() -> void:
-	assert_eq(RegistroEventos.cargar_todos("user://no_existe_jamas/").size(), 0)
+func test_un_indice_vacio_da_lista_vacia() -> void:
+	assert_eq(RegistroEventos.cargar_todos(IndiceEventos.new()).size(), 0)
 
 
 func test_el_registro_se_ordena_por_fecha_del_calendario() -> void:
-	_guardar_en_carpeta_de_prueba(&"mayo", 5)
-	_guardar_en_carpeta_de_prueba(&"marzo", 3)
-	assert_eq(_ids(RegistroEventos.cargar_todos(CARPETA_PRUEBA)), [&"marzo", &"mayo"])
+	var indice: IndiceEventos = _indice_con(
+		[_crear_datos(&"mayo", 5), _crear_datos(&"marzo", 3)] as Array[DatosEventoFestivo]
+	)
+	assert_eq(_ids(RegistroEventos.cargar_todos(indice)), [&"marzo", &"mayo"])
+
+
+func test_el_nombre_de_ficha_ignora_el_sufijo_remap_de_la_exportacion() -> void:
+	assert_eq(RegistroEventos.nombre_de_ficha("novena.tres.remap"), "novena.tres")
+	assert_eq(RegistroEventos.nombre_de_ficha("novena.tres"), "novena.tres")
 
 
 func test_los_errores_detectan_ids_repetidos_y_eventos_invalidos() -> void:
