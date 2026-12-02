@@ -1,4 +1,4 @@
-[gd_scene load_steps=34 format=3]
+[gd_scene load_steps=35 format=3]
 
 [ext_resource type="Script" path="res://scripts/presentacion/mundo/enlace_jugador_hud.gd" id="9_enlace"]
 [ext_resource type="Texture2D" path="res://assets/sprites/pasto.png" id="2_pasto"]
@@ -32,6 +32,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/navidad/sendero_nevado.png" id="33_sendero_nevado"]
 [ext_resource type="Texture2D" path="res://assets/sprites/navidad/sendero_borde_nieve.png" id="34_borde_nieve"]
 [ext_resource type="Script" path="res://scripts/presentacion/mundo/enlace_clima_exterior.gd" id="35_enlace_clima"]
+[ext_resource type="PackedScene" path="res://scenes/mundo/ciclo_dia.tscn" id="36_ciclo"]
 
 [node name="Granja" type="Node2D"]
 y_sort_enabled = true
@@ -170,3 +171,6 @@ limites = Rect2i(-512, -512, 1600, 1024)
 script = ExtResource("35_enlace_clima")
 limites = NodePath("../LimitesCamara")
 clima = NodePath("../Jugador/Camera2D/ClimaNavidad")
+
+[node name="CicloDia" parent="." node_paths=PackedStringArray("limites") instance=ExtResource("36_ciclo")]
+limites = NodePath("../LimitesCamara")

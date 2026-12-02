@@ -1,0 +1,109 @@
+extends GutTest
+
+const CARPETA_PRUEBA: String = "user://eventos_prueba/"
+const IDS_ESPERADOS: Array[StringName] = [&"novena", &"alborada_diciembre", &"anio_nuevo"]
+
+
+func after_each() -> void:
+	for archivo: String in DirAccess.get_files_at(CARPETA_PRUEBA):
+		DirAccess.remove_absolute(CARPETA_PRUEBA + archivo)
+
+
+func _guardar_en_carpeta_de_prueba(id: StringName, mes: int) -> void:
+	DirAccess.make_dir_recursive_absolute(CARPETA_PRUEBA)
+	var datos := DatosEventoFestivo.new()
+	datos.id = id
+	datos.nombre = "Prueba %s" % id
+	datos.mes = mes
+	datos.dia = 1
+	datos.hora_inicio_juego = 20 * 60
+	datos.nodo_residente = &"Algo"
+	ResourceSaver.save(datos, CARPETA_PRUEBA + "%s.tres" % id)
+
+
+func _ids(lista: Array[DatosEventoFestivo]) -> Array[StringName]:
+	var ids: Array[StringName] = []
+	for datos: DatosEventoFestivo in lista:
+		ids.append(datos.id)
+	return ids
+
+
+func test_carga_todos_los_eventos_de_la_carpeta_de_datos() -> void:
+	var ids: Array[StringName] = _ids(RegistroEventos.cargar_todos())
+	for esperado: StringName in IDS_ESPERADOS:
+		assert_has(ids, esperado)
+
+
+func test_todos_los_eventos_del_registro_son_validos() -> void:
+	for datos: DatosEventoFestivo in RegistroEventos.cargar_todos():
+		assert_true(datos.es_valido(), "evento inválido: %s" % datos.id)
+	assert_eq(RegistroEventos.errores(RegistroEventos.cargar_todos()).size(), 0)
+
+
+func test_los_ids_son_unicos() -> void:
+	var ids: Array[StringName] = _ids(RegistroEventos.cargar_todos())
+	for id: StringName in ids:
+		assert_eq(ids.count(id), 1, "id repetido: %s" % id)
+
+
+func test_cada_escena_de_evento_es_un_evento_festivo() -> void:
+	for datos: DatosEventoFestivo in RegistroEventos.cargar_todos():
+		if datos.es_residente():
+			continue
+		var evento := datos.escena.instantiate() as EventoFestivo
+		assert_not_null(evento, "la escena de %s no es un EventoFestivo" % datos.id)
+		if evento != null:
+			evento.free()
+
+
+func test_un_evento_nuevo_solo_necesita_su_tres_en_la_carpeta() -> void:
+	_guardar_en_carpeta_de_prueba(&"prueba_a", 3)
+	_guardar_en_carpeta_de_prueba(&"prueba_b", 5)
+	var ids: Array[StringName] = _ids(RegistroEventos.cargar_todos(CARPETA_PRUEBA))
+	assert_eq(ids.size(), 2)
+	assert_has(ids, &"prueba_a")
+	assert_has(ids, &"prueba_b")
+
+
+func test_una_carpeta_inexistente_da_lista_vacia() -> void:
+	assert_eq(RegistroEventos.cargar_todos("user://no_existe_jamas/").size(), 0)
+
+
+func test_el_registro_se_ordena_por_fecha_del_calendario() -> void:
+	_guardar_en_carpeta_de_prueba(&"mayo", 5)
+	_guardar_en_carpeta_de_prueba(&"marzo", 3)
+	assert_eq(_ids(RegistroEventos.cargar_todos(CARPETA_PRUEBA)), [&"marzo", &"mayo"])
+
+
+func test_los_errores_detectan_ids_repetidos_y_eventos_invalidos() -> void:
+	var a := DatosEventoFestivo.new()
+	var b := DatosEventoFestivo.new()
+	var errores: PackedStringArray = RegistroEventos.errores([a, b] as Array[DatosEventoFestivo])
+	assert_gt(errores.size(), 0)
+
+
+func test_buscar_devuelve_el_evento_por_id() -> void:
+	var novena: DatosEventoFestivo = RegistroEventos.buscar(&"novena")
+	assert_not_null(novena)
+	assert_eq(novena.id, &"novena")
+	assert_null(RegistroEventos.buscar(&"no_existe"))
+
+
+func test_la_novena_dura_del_16_al_24_de_diciembre_de_noche() -> void:
+	var novena: DatosEventoFestivo = RegistroEventos.buscar(&"novena")
+	assert_eq(novena.mes, 12)
+	assert_eq(novena.dia, 16)
+	assert_eq(novena.dia_fin, 24)
+	assert_eq(novena.hora_inicio_juego, 20 * 60)
+
+
+func test_la_alborada_es_el_1_de_diciembre_a_las_20() -> void:
+	var alborada: DatosEventoFestivo = RegistroEventos.buscar(&"alborada_diciembre")
+	assert_eq([alborada.mes, alborada.dia], [12, 1])
+	assert_eq(alborada.hora_inicio_juego, 20 * 60)
+
+
+func test_el_anio_nuevo_es_el_1_de_enero_a_las_00_del_dia_de_juego() -> void:
+	var anio_nuevo: DatosEventoFestivo = RegistroEventos.buscar(&"anio_nuevo")
+	assert_eq([anio_nuevo.mes, anio_nuevo.dia], [1, 1])
+	assert_eq(anio_nuevo.hora_inicio_juego, 24 * 60)

@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="DatosCicloDia" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dominio/mundo/datos_ciclo_dia.gd" id="1_datos"]
+
+[resource]
+script = ExtResource("1_datos")
+minutos = PackedInt32Array(300, 360, 450, 1020, 1080, 1200)
+colores = PackedColorArray(0.3, 0.37, 0.7, 1, 1, 0.78, 0.66, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.68, 0.5, 1, 0.3, 0.37, 0.7, 1)
+color_interior = Color(1, 0.96, 0.88, 1)

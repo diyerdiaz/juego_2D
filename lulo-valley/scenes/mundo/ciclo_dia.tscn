@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/presentacion/mundo/ciclo_dia.gd" id="1_ciclo"]
+[ext_resource type="Resource" path="res://datos/mundo/ciclo_dia.tres" id="2_datos"]
+
+[node name="CicloDia" type="Node"]
+script = ExtResource("1_ciclo")
+datos = ExtResource("2_datos")
+
+[node name="CanvasModulate" type="CanvasModulate" parent="."]
