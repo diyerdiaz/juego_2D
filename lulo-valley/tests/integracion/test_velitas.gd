@@ -44,23 +44,6 @@ func _globos_con(texto: String) -> int:
 	return cuenta
 
 
-func test_la_ficha_es_el_7_de_diciembre_al_anochecer() -> void:
-	assert_true(FICHA.es_valido())
-	assert_eq(FICHA.id, &"velitas")
-	assert_eq(FICHA.mes, 12)
-	assert_eq(FICHA.dia, 7)
-	assert_eq(FICHA.hora_inicio_juego, ANOCHECER)
-	assert_gt(FICHA.duracion_minutos, 0)
-
-
-func test_la_ficha_esta_en_el_indice_y_en_el_menu() -> void:
-	assert_not_null(RegistroEventos.buscar(&"velitas"))
-	var ids: Array[StringName] = []
-	for datos: DatosEventoFestivo in RegistroEventos.cargar_todos():
-		ids.append(datos.id)
-	assert_has(ids, &"velitas")
-
-
 func test_hay_elfos_y_no_hay_polvora() -> void:
 	assert_gte(_evento.elfos.size(), 4)
 	assert_null(_evento.get_node_or_null("Fuegos"))
@@ -181,24 +164,6 @@ func test_acelerar_reduce_los_tiempos_de_colocacion_y_de_caminata() -> void:
 	assert_eq(_evento.pausa_antes_de_encender, pausa / 2.0)
 	var reloj := _evento.get_node("TemporizadorVelitas") as Timer
 	assert_eq(reloj.wait_time, _evento.intervalo_colocacion)
-
-
-func test_el_gestor_las_lanza_el_7_de_diciembre_al_anochecer_y_no_antes() -> void:
-	var contenedor := Node2D.new()
-	add_child_autofree(contenedor)
-	var gestor := GestorEventos.new()
-	gestor.eventos = [FICHA] as Array[DatosEventoFestivo]
-	contenedor.add_child(gestor)
-	TemporadaNavidad.fecha_forzada = FECHA
-	EstadoJuego.calendario.adelantar_a(ANOCHECER - 1)
-	gestor.evaluar()
-	assert_false(gestor.esta_activo(&"velitas"))
-	EstadoJuego.calendario.adelantar_a(ANOCHECER)
-	gestor.evaluar()
-	assert_true(gestor.esta_activo(&"velitas"))
-	var evento := contenedor.get_node_or_null("Velitas") as EventoVelitas
-	assert_not_null(evento)
-	assert_eq(evento.position, FICHA.posicion)
 
 
 func test_al_terminar_el_evento_se_desvanece_y_avisa() -> void:

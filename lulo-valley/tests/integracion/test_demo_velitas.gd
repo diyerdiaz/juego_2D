@@ -2,7 +2,7 @@ extends GutTest
 
 const ESCENA: PackedScene = preload("res://scenes/demo/demo_velitas.tscn")
 const ESPERA_MAXIMA: float = 90.0
-const ACELERACION_DE_PRUEBA: float = 30.0
+const ACELERACION_DE_PRUEBA: float = 4.0
 const ZOOM_ESPERADO: Vector2 = Vector2(2.5, 2.5)
 
 

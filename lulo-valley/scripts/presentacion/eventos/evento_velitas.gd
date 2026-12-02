@@ -70,7 +70,9 @@ func colocar_siguiente() -> Velita:
 func _enviar_elfo(elfo: Elfo, velita: Velita) -> void:
 	var destino: Vector2 = velita.position + junto_a_la_velita
 	var tween: Tween = elfo.create_tween()
-	tween.tween_property(elfo, "position", destino, elfo.position.distance_to(destino) / velocidad_elfos)
+	tween.tween_property(
+		elfo, "position", destino, elfo.position.distance_to(destino) / velocidad_elfos
+	)
 	tween.tween_interval(pausa_antes_de_encender)
 	tween.tween_callback(_encender_si_sigue_apagada.bind(velita))
 
