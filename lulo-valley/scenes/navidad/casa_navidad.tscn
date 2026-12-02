@@ -1,8 +1,20 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/navidad/casa_decoracion.png" id="1_decoracion"]
 [ext_resource type="SpriteFrames" path="res://assets/sprites/navidad/casa_luces_frames.tres" id="2_luces"]
 [ext_resource type="Script" path="res://scripts/presentacion/navidad/interruptor_temporada.gd" id="3_interruptor"]
+
+[sub_resource type="Gradient" id="Gradient_resplandor"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 0.86, 0.55, 1, 1, 0.86, 0.55, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_resplandor"]
+gradient = SubResource("Gradient_resplandor")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
 
 [node name="CasaNavidad" type="Node2D"]
 z_index = 1
@@ -14,6 +26,13 @@ texture = ExtResource("1_decoracion")
 sprite_frames = ExtResource("2_luces")
 animation = &"luces"
 autoplay = "luces"
+
+[node name="Resplandor" type="PointLight2D" parent="."]
+position = Vector2(0, -8)
+color = Color(1, 0.8, 0.5, 1)
+energy = 0.6
+texture = SubResource("GradientTexture2D_resplandor")
+texture_scale = 1.9
 
 [node name="InterruptorTemporada" type="Node" parent="." node_paths=PackedStringArray("objetivo")]
 script = ExtResource("3_interruptor")

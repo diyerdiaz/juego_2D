@@ -57,6 +57,24 @@ func test_la_granja_tiene_ciclo_dia_noche_conectado_a_los_limites() -> void:
 	assert_eq(modulador.color, DATOS.color_interior, "dentro de la casa se ve con luz de interior")
 
 
+func test_de_noche_brillan_las_luces_del_pesebre_el_arbol_y_la_casa() -> void:
+	TemporadaNavidad.modo = TemporadaNavidad.Modo.ACTIVADA
+	var granja: Node2D = GRANJA.instantiate() as Node2D
+	add_child_autofree(granja)
+	EstadoJuego.calendario.adelantar_a(22 * 60)
+	var luces: Array[Node] = granja.find_children("*", "PointLight2D", true, false)
+	var duenos: Array[String] = []
+	for nodo: Node in luces:
+		var luz := nodo as PointLight2D
+		assert_gt(luz.energy, 0.0)
+		assert_not_null(luz.texture)
+		duenos.append(luz.get_parent().name)
+	assert_has(duenos, "Pesebre")
+	assert_has(duenos, "Copa")
+	assert_has(duenos, "CasaNavidad")
+	TemporadaNavidad.modo = TemporadaNavidad.Modo.AUTOMATICO
+
+
 func test_el_hud_y_el_inventario_van_en_capas_aparte_y_no_se_oscurecen() -> void:
 	var granja: Node2D = GRANJA.instantiate() as Node2D
 	add_child_autofree(granja)

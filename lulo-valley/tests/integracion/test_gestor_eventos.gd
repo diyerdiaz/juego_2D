@@ -46,7 +46,9 @@ func _crear_gestor(lista: Array[DatosEventoFestivo]) -> GestorEventos:
 
 
 func _eventos_en_escena() -> Array[Node]:
-	return _contenedor.get_children().filter(func(nodo: Node) -> bool: return nodo is EventoDePrueba)
+	return _contenedor.get_children().filter(
+		func(nodo: Node) -> bool: return nodo is EventoDePrueba
+	)
 
 
 func _poner_hora(minutos: int) -> void:

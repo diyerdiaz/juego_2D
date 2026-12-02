@@ -107,7 +107,9 @@ func test_el_claro_esta_libre_de_arboles_y_cerca_del_sendero() -> void:
 	var cerca: float = INF
 	for tramo: Rect2i in sendero.tramos:
 		var rect: Rect2 = Rect2(MedidasMundo.a_pixeles(tramo))
-		cerca = minf(cerca, rect.get_center().distance_to(datos.posicion) - rect.size.length() / 2.0)
+		cerca = minf(
+			cerca, rect.get_center().distance_to(datos.posicion) - rect.size.length() / 2.0
+		)
 	assert_lt(cerca, 160.0, "junto al sendero")
 
 

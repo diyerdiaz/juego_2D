@@ -83,14 +83,10 @@ func avanzar(delta: float) -> void:
 
 
 func lanzar_cohete() -> Node2D:
-	var area: Rect2 = _area_de_cielo()
-	var x_inicial: float = _azar.randf_range(area.position.x, area.end.x)
-	var salida := Vector2(x_inicial, area.end.y)
-	var altura: float = _azar.randf_range(area.position.y, area.position.y + area.size.y * datos.fraccion_cielo)
-	var destino := Vector2(x_inicial + _azar.randf_range(-DISPERSION_HORIZONTAL, DISPERSION_HORIZONTAL), altura)
-	var cohete: Node2D = _crear_cohete(salida)
+	var trayecto: Array[Vector2] = _trayecto_al_azar()
+	var cohete: Node2D = _crear_cohete(trayecto[0])
 	_capa_mundo.add_child(cohete)
-	_elevar(cohete, destino, _color_al_azar())
+	_elevar(cohete, trayecto[1], _color_al_azar())
 	cohetes_lanzados += 1
 	cohete_lanzado.emit()
 	return cohete
@@ -200,11 +196,24 @@ func _ajustar_texto() -> void:
 	_chispas_texto.color = datos.color_texto
 
 
+## Salida (abajo) y destino (en el cielo) de un cohete: [salida, destino].
+func _trayecto_al_azar() -> Array[Vector2]:
+	var area: Rect2 = _area_de_cielo()
+	var x_inicial: float = _azar.randf_range(area.position.x, area.end.x)
+	var techo: float = area.position.y + area.size.y * datos.fraccion_cielo
+	var desvio: float = _azar.randf_range(-DISPERSION_HORIZONTAL, DISPERSION_HORIZONTAL)
+	var altura: float = _azar.randf_range(area.position.y, techo)
+	return [Vector2(x_inicial, area.end.y), Vector2(x_inicial + desvio, altura)]
+
+
 func _elevar(cohete: Node2D, destino: Vector2, color: Color) -> void:
 	var tween: Tween = cohete.create_tween()
-	tween.tween_property(cohete, "position", destino, datos.duracion_vuelo).set_ease(
-		Tween.EASE_OUT
-	).set_trans(Tween.TRANS_QUAD)
+	(
+		tween
+		. tween_property(cohete, "position", destino, datos.duracion_vuelo)
+		. set_ease(Tween.EASE_OUT)
+		. set_trans(Tween.TRANS_QUAD)
+	)
 	tween.tween_callback(_detonar.bind(cohete, color))
 	tween.tween_interval(datos.velocidad_estela)
 	tween.tween_callback(cohete.queue_free)
@@ -317,5 +326,8 @@ func _area_de_cielo() -> Rect2:
 	var transformacion: Transform2D = get_viewport().get_canvas_transform().affine_inverse()
 	var visible_en_mundo: Rect2 = transformacion * vista
 	return visible_en_mundo.grow_individual(
-		-visible_en_mundo.size.x * MARGEN_LATERAL, 0.0, -visible_en_mundo.size.x * MARGEN_LATERAL, 0.0
+		-visible_en_mundo.size.x * MARGEN_LATERAL,
+		0.0,
+		-visible_en_mundo.size.x * MARGEN_LATERAL,
+		0.0
 	)
