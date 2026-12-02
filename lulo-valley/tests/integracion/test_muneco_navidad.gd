@@ -18,22 +18,26 @@ func _muneco(variante: MunecoNavidad.Variante) -> MunecoNavidad:
 	return muneco
 
 
+func _sprite_de(muneco: MunecoNavidad) -> AnimatedSprite2D:
+	return muneco.get_node("AnimatedSprite2D") as AnimatedSprite2D
+
+
 func test_el_muneco_de_nieve_usa_su_animacion_de_tres_cuadros() -> void:
-	var sprite := _muneco(MunecoNavidad.Variante.NIEVE).get_node("AnimatedSprite2D") as AnimatedSprite2D
+	var sprite := _sprite_de(_muneco(MunecoNavidad.Variante.NIEVE))
 	assert_eq(sprite.animation, &"nieve")
 	assert_eq(sprite.sprite_frames.get_frame_count(&"nieve"), 3)
 	assert_true(sprite.is_playing())
 
 
 func test_papa_noel_usa_su_propia_animacion() -> void:
-	var sprite := _muneco(MunecoNavidad.Variante.PAPA_NOEL).get_node("AnimatedSprite2D") as AnimatedSprite2D
+	var sprite := _sprite_de(_muneco(MunecoNavidad.Variante.PAPA_NOEL))
 	assert_eq(sprite.animation, &"papa_noel")
 	assert_eq(sprite.sprite_frames.get_frame_count(&"papa_noel"), 3)
 
 
 func test_las_dos_variantes_se_ven_distintas() -> void:
-	var nieve := _muneco(MunecoNavidad.Variante.NIEVE).get_node("AnimatedSprite2D") as AnimatedSprite2D
-	var noel := _muneco(MunecoNavidad.Variante.PAPA_NOEL).get_node("AnimatedSprite2D") as AnimatedSprite2D
+	var nieve := _sprite_de(_muneco(MunecoNavidad.Variante.NIEVE))
+	var noel := _sprite_de(_muneco(MunecoNavidad.Variante.PAPA_NOEL))
 	var imagen_nieve: Image = nieve.sprite_frames.get_frame_texture(&"nieve", 0).get_image()
 	var imagen_noel: Image = noel.sprite_frames.get_frame_texture(&"papa_noel", 0).get_image()
 	assert_ne(imagen_nieve.get_data(), imagen_noel.get_data())
@@ -47,7 +51,7 @@ func test_cambiar_la_variante_en_marcha_cambia_la_animacion() -> void:
 
 
 func test_la_idle_cambia_de_cuadro() -> void:
-	var sprite := _muneco(MunecoNavidad.Variante.NIEVE).get_node("AnimatedSprite2D") as AnimatedSprite2D
+	var sprite := _sprite_de(_muneco(MunecoNavidad.Variante.NIEVE))
 	var visto: Dictionary = {}
 	for i: int in 60:
 		visto[sprite.frame] = true

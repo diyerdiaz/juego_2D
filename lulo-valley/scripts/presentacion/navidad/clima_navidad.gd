@@ -61,7 +61,9 @@ func _al_vencer_temporizador() -> void:
 func _rafaga_aleatoria() -> Vector2:
 	var fuerza: float = _azar.randf_range(datos.fuerza_rafaga_min, datos.fuerza_rafaga_max)
 	var lado: float = 1.0 if _azar.randf() < 0.5 else -1.0
-	var desvio: float = _azar.randf_range(-datos.desvio_vertical_rafaga, datos.desvio_vertical_rafaga)
+	var desvio: float = _azar.randf_range(
+		-datos.desvio_vertical_rafaga, datos.desvio_vertical_rafaga
+	)
 	return Vector2(lado, desvio) * fuerza
 
 

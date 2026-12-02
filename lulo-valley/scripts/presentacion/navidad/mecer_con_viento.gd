@@ -3,6 +3,8 @@ extends Node
 ## Inclina (skew) un Node2D según el viento, con suavizado. Se añade como hijo de cualquier
 ## Sprite2D o Node2D cuyo origen esté en la base. Toma el viento de una ClimaNavidad:
 ## la indicada en `fuente` o, si no hay, la primera del grupo `fuentes_viento`.
+## Para mecer el árbol normal: en arbol.tscn añadir un Node con este script como hijo de
+## la raíz y apuntar `objetivo` a su Sprite2D (el origen del árbol ya está en la base).
 
 @export var objetivo: Node2D
 @export var fuente: ClimaNavidad

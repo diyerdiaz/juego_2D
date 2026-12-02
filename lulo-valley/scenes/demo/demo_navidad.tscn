@@ -26,10 +26,10 @@ region_rect = Rect2(0, 0, 640, 480)
 [node name="DecoracionNavidad" parent="." instance=ExtResource("4_decoracion")]
 
 [node name="Jugador" parent="." instance=ExtResource("5_jugador")]
-position = Vector2(-110, 88)
+position = Vector2(-110, 78)
 
 [node name="Camera2D" type="Camera2D" parent="."]
-position = Vector2(0, 10)
+position = Vector2(0, 15)
 zoom = Vector2(3, 3)
 
 [node name="ClimaNavidad" parent="Camera2D" instance=ExtResource("6_clima")]

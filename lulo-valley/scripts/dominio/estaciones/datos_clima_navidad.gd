@@ -8,7 +8,7 @@ extends Resource
 @export var margen_superior: float = 12.0
 
 @export_group("Bolas de Navidad")
-@export var cantidad_bolas: int = 40
+@export var cantidad_bolas: int = 70
 @export var vida_bolas: float = 9.0
 @export var velocidad_caida: float = 30.0
 @export var amortiguacion_min: float = 0.8
@@ -29,8 +29,8 @@ extends Resource
 @export var duracion_bajada: float = 2.5
 
 @export_group("Hilos de viento")
-@export var cantidad_hilos: int = 14
+@export var cantidad_hilos: int = 36
 @export var vida_hilos: float = 1.4
 @export var umbral_hilos: float = 25.0
 @export var factor_velocidad_hilos: float = 2.5
-@export var opacidad_hilos: float = 0.5
+@export var opacidad_hilos: float = 0.65

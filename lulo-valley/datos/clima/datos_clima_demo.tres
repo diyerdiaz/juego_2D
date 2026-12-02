@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_datos")
-cantidad_bolas = 55
+cantidad_bolas = 100
 intervalo_rafaga_min = 60.0
 intervalo_rafaga_max = 90.0
 duracion_subida = 0.6

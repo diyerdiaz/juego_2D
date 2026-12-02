@@ -5,10 +5,10 @@ extends Node2D
 
 signal demo_terminada
 
-const POSICION_INICIAL: Vector2 = Vector2(-110, 88)
+const POSICION_INICIAL: Vector2 = Vector2(-110, 78)
 const VELOCIDAD_DEMO: float = 70.0
-const PUNTO_MUNECOS: Vector2 = Vector2(-30, 88)
-const PUNTO_ARBOL: Vector2 = Vector2(114, 88)
+const PUNTO_MUNECOS: Vector2 = Vector2(-30, 78)
+const PUNTO_ARBOL: Vector2 = Vector2(114, 78)
 const PUNTO_BAJO_EL_ARBOL: Vector2 = Vector2(114, 28)
 const RAFAGA_A_LA_DERECHA: Vector2 = Vector2(100, 8)
 const RAFAGA_A_LA_IZQUIERDA: Vector2 = Vector2(-100, -8)
