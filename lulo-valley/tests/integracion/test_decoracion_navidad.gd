@@ -26,7 +26,8 @@ func test_agrupa_casa_arbol_y_tres_munecos() -> void:
 
 
 func test_la_capa_de_la_casa_queda_en_el_origen_del_grupo() -> void:
-	assert_eq(_decoracion().get_node("CasaNavidad").position, Vector2.ZERO)
+	var casa := _decoracion().get_node("CasaNavidad") as Node2D
+	assert_eq(casa.position, Vector2.ZERO)
 
 
 func test_hay_munecos_de_nieve_y_papa_noel() -> void:

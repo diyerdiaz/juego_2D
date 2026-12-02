@@ -1,0 +1,56 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/navidad/arbol_navidad.png" id="1_arbol"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/navidad/arbol_luces_frames.tres" id="2_luces"]
+[ext_resource type="Script" path="res://scripts/presentacion/navidad/mecer_con_viento.gd" id="3_mecer"]
+[ext_resource type="Script" path="res://scripts/presentacion/navidad/interruptor_temporada.gd" id="4_interruptor"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_tronco"]
+size = Vector2(8, 8)
+
+[sub_resource type="Gradient" id="Gradient_halo"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 0.86, 0.55, 1, 1, 0.86, 0.55, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_halo"]
+gradient = SubResource("Gradient_halo")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="ArbolNavidad" type="StaticBody2D"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_tronco")
+
+[node name="Copa" type="Node2D" parent="."]
+
+[node name="Sprite2D" type="Sprite2D" parent="Copa"]
+position = Vector2(0, -40)
+texture = ExtResource("1_arbol")
+
+[node name="Luces" type="AnimatedSprite2D" parent="Copa"]
+position = Vector2(0, -40)
+sprite_frames = ExtResource("2_luces")
+animation = &"luces"
+autoplay = "luces"
+
+[node name="Halo" type="PointLight2D" parent="Copa"]
+position = Vector2(0, -38)
+color = Color(1, 0.86, 0.55, 1)
+energy = 0.45
+texture = SubResource("GradientTexture2D_halo")
+texture_scale = 1.1
+
+[node name="MecerConViento" type="Node" parent="." node_paths=PackedStringArray("objetivo")]
+script = ExtResource("3_mecer")
+objetivo = NodePath("../Copa")
+
+[node name="InterruptorTemporada" type="Node" parent="." node_paths=PackedStringArray("objetivo")]
+script = ExtResource("4_interruptor")
+objetivo = NodePath("..")

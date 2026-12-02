@@ -1,0 +1,27 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/presentacion/navidad/muneco_navidad.gd" id="1_muneco"]
+[ext_resource type="Script" path="res://scripts/presentacion/navidad/interruptor_temporada.gd" id="2_interruptor"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/navidad/muneco_frames.tres" id="3_frames"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_base"]
+size = Vector2(12, 6)
+
+[node name="MunecoNavidad" type="StaticBody2D"]
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1_muneco")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -24)
+sprite_frames = ExtResource("3_frames")
+animation = &"nieve"
+autoplay = "nieve"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -3)
+shape = SubResource("RectangleShape2D_base")
+
+[node name="InterruptorTemporada" type="Node" parent="." node_paths=PackedStringArray("objetivo")]
+script = ExtResource("2_interruptor")
+objetivo = NodePath("..")

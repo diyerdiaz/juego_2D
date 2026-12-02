@@ -1,0 +1,20 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/navidad/casa_decoracion.png" id="1_decoracion"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/navidad/casa_luces_frames.tres" id="2_luces"]
+[ext_resource type="Script" path="res://scripts/presentacion/navidad/interruptor_temporada.gd" id="3_interruptor"]
+
+[node name="CasaNavidad" type="Node2D"]
+z_index = 1
+
+[node name="Decoracion" type="Sprite2D" parent="."]
+texture = ExtResource("1_decoracion")
+
+[node name="Luces" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("2_luces")
+animation = &"luces"
+autoplay = "luces"
+
+[node name="InterruptorTemporada" type="Node" parent="." node_paths=PackedStringArray("objetivo")]
+script = ExtResource("3_interruptor")
+objetivo = NodePath("..")

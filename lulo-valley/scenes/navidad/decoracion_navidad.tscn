@@ -1,0 +1,23 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/navidad/casa_navidad.tscn" id="1_casa"]
+[ext_resource type="PackedScene" path="res://scenes/navidad/arbol_navidad.tscn" id="2_arbol"]
+[ext_resource type="PackedScene" path="res://scenes/navidad/muneco_navidad.tscn" id="3_muneco"]
+
+[node name="DecoracionNavidad" type="Node2D"]
+y_sort_enabled = true
+
+[node name="CasaNavidad" parent="." instance=ExtResource("1_casa")]
+
+[node name="ArbolNavidad" parent="." instance=ExtResource("2_arbol")]
+position = Vector2(96, 10)
+
+[node name="MunecoNieve" parent="." instance=ExtResource("3_muneco")]
+position = Vector2(-74, 54)
+
+[node name="PapaNoel" parent="." instance=ExtResource("3_muneco")]
+position = Vector2(-40, 66)
+variante = 1
+
+[node name="MunecoNieveChico" parent="." instance=ExtResource("3_muneco")]
+position = Vector2(74, 60)

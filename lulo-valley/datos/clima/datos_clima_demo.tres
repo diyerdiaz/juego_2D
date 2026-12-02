@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="DatosClimaNavidad" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dominio/estaciones/datos_clima_navidad.gd" id="1_datos"]
+
+[resource]
+script = ExtResource("1_datos")
+cantidad_bolas = 55
+intervalo_rafaga_min = 60.0
+intervalo_rafaga_max = 90.0
+duracion_subida = 0.6
+duracion_sostenida = 1.3
+duracion_bajada = 1.2
