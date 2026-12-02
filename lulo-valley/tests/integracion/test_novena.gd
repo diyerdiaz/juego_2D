@@ -16,32 +16,6 @@ func _crear(guion: GuionNovena = null, fecha: Dictionary = FECHA_NOVENA) -> Nove
 	return novena
 
 
-func _paso(
-	elfo: int, accion: StringName, frase: String, etapa: StringName = &"gozos"
-) -> PasoNovena:
-	var paso := PasoNovena.new()
-	paso.elfo = elfo
-	paso.accion = accion
-	paso.frase = frase
-	paso.duracion = 2.0
-	paso.etapa = etapa
-	return paso
-
-
-func _guion_corto() -> GuionNovena:
-	var guion := GuionNovena.new()
-	guion.bienvenida = "¡Bienvenido!"
-	guion.duracion_bienvenida = 2.0
-	var pasos: Array[PasoNovena] = [
-		_paso(PasoNovena.TODOS, &"rezar", "Uno", &"oracion"),
-		_paso(PasoNovena.TODOS, &"cantar", "Dos", &"gozos"),
-		_paso(1, &"aplaudir", "Tres", &"villancicos"),
-		_paso(PasoNovena.TODOS, &"quieto", "", &"pausa"),
-	]
-	guion.pasos = pasos
-	return guion
-
-
 func _zona(novena: Novena) -> Area2D:
 	return novena.get_node("ZonaNovena") as Area2D
 
@@ -76,7 +50,7 @@ func test_el_guion_real_se_carga_y_es_valido() -> void:
 
 
 func test_al_iniciar_aplica_el_primer_paso() -> void:
-	var novena := _crear(_guion_corto())
+	var novena := _crear(GuionDePrueba.corto())
 	watch_signals(novena)
 	novena.iniciar()
 	assert_eq(novena.indice_actual(), 0)
@@ -86,7 +60,7 @@ func test_al_iniciar_aplica_el_primer_paso() -> void:
 
 
 func test_recorre_los_pasos_en_orden() -> void:
-	var novena := _crear(_guion_corto())
+	var novena := _crear(GuionDePrueba.corto())
 	watch_signals(novena)
 	novena.iniciar()
 	for esperado: int in [1, 2, 3]:
@@ -96,7 +70,7 @@ func test_recorre_los_pasos_en_orden() -> void:
 
 
 func test_no_cambia_de_paso_antes_de_cumplirse_la_duracion() -> void:
-	var novena := _crear(_guion_corto())
+	var novena := _crear(GuionDePrueba.corto())
 	novena.iniciar()
 	novena.avanzar(1.9)
 	assert_eq(novena.indice_actual(), 0)
@@ -105,7 +79,7 @@ func test_no_cambia_de_paso_antes_de_cumplirse_la_duracion() -> void:
 
 
 func test_al_terminar_vuelve_a_empezar() -> void:
-	var novena := _crear(_guion_corto())
+	var novena := _crear(GuionDePrueba.corto())
 	watch_signals(novena)
 	novena.iniciar()
 	for i in 4:
@@ -128,7 +102,7 @@ func test_cada_accion_pone_la_animacion_correcta_en_los_elfos() -> void:
 
 
 func test_un_paso_individual_solo_mueve_a_ese_elfo() -> void:
-	var novena := _crear(_guion_corto())
+	var novena := _crear(GuionDePrueba.corto())
 	novena.iniciar()
 	novena.avanzar(2.0)
 	novena.avanzar(2.0)
@@ -143,7 +117,7 @@ func test_el_portavoz_es_un_elfo_del_extremo_para_no_tapar_el_pesebre() -> void:
 
 
 func test_un_paso_para_todos_muestra_la_frase_en_el_globo_del_portavoz() -> void:
-	var novena := _crear(_guion_corto())
+	var novena := _crear(GuionDePrueba.corto())
 	novena.iniciar()
 	var globo: GloboDialogo = novena.portavoz().globo_actual()
 	assert_not_null(globo)
@@ -151,7 +125,7 @@ func test_un_paso_para_todos_muestra_la_frase_en_el_globo_del_portavoz() -> void
 
 
 func test_la_pausa_no_muestra_globo_y_deja_a_todos_quietos() -> void:
-	var novena := _crear(_guion_corto())
+	var novena := _crear(GuionDePrueba.corto())
 	novena.iniciar()
 	for i in 3:
 		novena.avanzar(2.0)
@@ -161,7 +135,7 @@ func test_la_pausa_no_muestra_globo_y_deja_a_todos_quietos() -> void:
 
 
 func test_la_novena_avanza_al_cumplirse_el_tiempo() -> void:
-	var novena := _crear(_guion_corto())
+	var novena := _crear(GuionDePrueba.corto())
 	novena.iniciar()
 	novena.avanzar(2.0)
 	assert_gt(novena.indice_actual(), 0)
@@ -185,14 +159,14 @@ func test_la_zona_esta_en_el_grupo_de_interactuables_y_es_detectable() -> void:
 
 
 func test_interactuar_hace_que_un_elfo_de_la_bienvenida() -> void:
-	var novena := _crear(_guion_corto())
+	var novena := _crear(GuionDePrueba.corto())
 	novena.iniciar()
 	assert_true(_zona(novena).call("interactuar") as bool)
 	assert_eq(novena.elfo_de_bienvenida().globo_actual().texto(), "¡Bienvenido!")
 
 
 func test_saludar_en_plena_novena_no_cambia_el_paso() -> void:
-	var novena := _crear(_guion_corto())
+	var novena := _crear(GuionDePrueba.corto())
 	novena.iniciar()
 	novena.avanzar(2.0)
 	_zona(novena).call("interactuar")
@@ -200,7 +174,7 @@ func test_saludar_en_plena_novena_no_cambia_el_paso() -> void:
 
 
 func test_saludar_en_la_pausa_empieza_el_siguiente_villancico() -> void:
-	var novena := _crear(_guion_corto())
+	var novena := _crear(GuionDePrueba.corto())
 	novena.iniciar()
 	for i in 3:
 		novena.avanzar(2.0)
@@ -213,7 +187,7 @@ func test_saludar_en_la_pausa_empieza_el_siguiente_villancico() -> void:
 
 
 func test_el_jugador_frente_a_la_novena_pulsa_interactuar_y_recibe_la_bienvenida() -> void:
-	var novena := _crear(_guion_corto())
+	var novena := _crear(GuionDePrueba.corto())
 	novena.iniciar()
 	var jugador := ESCENA_JUGADOR.instantiate() as Jugador
 	jugador.position = novena.to_global(Vector2(0, 74))
@@ -231,64 +205,3 @@ func test_el_jugador_lejos_de_la_novena_no_interactua() -> void:
 	add_child_autofree(jugador)
 	await wait_physics_frames(3)
 	assert_false(jugador.interactuar())
-
-
-func test_la_bienvenida_la_da_un_elfo_distinto_del_portavoz_del_paso() -> void:
-	var novena := _crear(_guion_corto())
-	novena.iniciar()
-	_zona(novena).call("interactuar")
-	assert_ne(novena.elfo_de_bienvenida(), novena.portavoz())
-	assert_eq(novena.portavoz().globo_actual().texto(), "Uno", "no pisa la frase del paso")
-	assert_eq(novena.elfo_de_bienvenida().globo_actual().texto(), "¡Bienvenido!")
-
-
-func test_la_bienvenida_tambien_esquiva_al_hablante_de_un_paso_individual() -> void:
-	var guion := _guion_corto()
-	guion.elfo_bienvenida = 1
-	var novena := _crear(guion)
-	novena.iniciar()
-	novena.avanzar(2.0)
-	novena.avanzar(2.0)
-	_zona(novena).call("interactuar")
-	assert_eq(novena.elfos[1].globo_actual().texto(), "Tres")
-	assert_ne(novena.elfo_de_bienvenida(), novena.elfos[1])
-	assert_eq(novena.elfo_de_bienvenida().globo_actual().texto(), "¡Bienvenido!")
-
-
-func test_el_elfo_de_bienvenida_sigue_el_guion_si_no_choca() -> void:
-	var guion := _guion_corto()
-	guion.elfo_bienvenida = 3
-	var novena := _crear(guion)
-	novena.iniciar()
-	assert_eq(novena.elfo_de_bienvenida(), novena.elfos[3])
-
-
-func test_la_duracion_sobrante_de_un_paso_se_arrastra_al_siguiente() -> void:
-	var novena := _crear(_guion_corto())
-	novena.iniciar()
-	novena.avanzar(2.5)
-	assert_eq(novena.indice_actual(), 1)
-	novena.avanzar(1.4)
-	assert_eq(novena.indice_actual(), 1, "al paso le quedaban 1.5 s")
-	novena.avanzar(0.2)
-	assert_eq(novena.indice_actual(), 2)
-
-
-func test_reiniciar_la_novena_no_hereda_tiempo_del_ciclo_anterior() -> void:
-	var novena := _crear(_guion_corto())
-	novena.iniciar()
-	novena.avanzar(2.5)
-	novena.iniciar()
-	novena.avanzar(1.9)
-	assert_eq(novena.indice_actual(), 0)
-
-
-func test_saludar_en_la_pausa_no_hereda_el_tiempo_de_la_pausa() -> void:
-	var novena := _crear(_guion_corto())
-	novena.iniciar()
-	for i in 3:
-		novena.avanzar(2.0)
-	novena.avanzar(1.5)
-	_zona(novena).call("interactuar")
-	novena.avanzar(1.9)
-	assert_eq(novena.indice_actual(), 2, "el villancico dura sus 2 s completos")

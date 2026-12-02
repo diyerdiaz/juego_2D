@@ -220,7 +220,9 @@ func test_dentro_de_la_casa_no_caen_bolas_y_fuera_si() -> void:
 	await wait_physics_frames(2)
 	assert_true(bolas.visible, "en el exterior caen bolas")
 	var afuera: Vector2 = jugador.global_position
-	jugador.global_position = (granja.get_node("Interior/MarcadorEntrada") as Node2D).global_position
+	jugador.global_position = (
+		(granja.get_node("Interior/MarcadorEntrada") as Node2D).global_position
+	)
 	await wait_physics_frames(3)
 	assert_false(bolas.visible, "dentro de la casa no caen bolas")
 	assert_false((clima.get_node("Hilos") as CPUParticles2D).visible)

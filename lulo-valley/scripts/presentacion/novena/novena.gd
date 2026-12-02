@@ -39,8 +39,9 @@ static func es_temporada_novena(fecha_a_revisar: Dictionary) -> bool:
 
 
 func _ready() -> void:
-	_activa = _guion_utilizable() and (
-		not activa_por_fecha or TemporadaNovena.esta_activa(fecha, forzar_activa)
+	_activa = (
+		_guion_utilizable()
+		and (not activa_por_fecha or TemporadaNovena.esta_activa(fecha, forzar_activa))
 	)
 	if not _activa:
 		_desactivar()

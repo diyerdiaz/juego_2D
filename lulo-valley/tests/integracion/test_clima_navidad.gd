@@ -126,3 +126,26 @@ func test_con_navidad_desactivada_el_clima_queda_oculto_y_quieto() -> void:
 func test_el_clima_se_anuncia_como_fuente_de_viento() -> void:
 	var clima: ClimaNavidad = _clima()
 	assert_true(clima.is_in_group(ClimaNavidad.GRUPO_VIENTO))
+
+
+func test_aplicar_datos_reconfigura_el_area_y_la_cantidad_de_bolas() -> void:
+	var clima: ClimaNavidad = _clima()
+	var amplios := DatosClimaNavidad.new()
+	amplios.ancho_area = 600.0
+	amplios.alto_area = 300.0
+	amplios.cantidad_bolas = 120
+	clima.aplicar_datos(amplios)
+	var bolas := clima.get_node("Bolas") as CPUParticles2D
+	assert_eq(clima.datos, amplios)
+	assert_eq(bolas.amount, 120)
+	assert_eq(bolas.emission_rect_extents.x, 300.0)
+
+
+func test_mostrar_precipitacion_oculta_bolas_e_hilos_sin_apagar_el_clima() -> void:
+	var clima: ClimaNavidad = _clima()
+	clima.mostrar_precipitacion(false)
+	assert_false((clima.get_node("Bolas") as CPUParticles2D).visible)
+	assert_false((clima.get_node("Hilos") as CPUParticles2D).visible)
+	assert_true(clima.visible)
+	clima.mostrar_precipitacion(true)
+	assert_true((clima.get_node("Bolas") as CPUParticles2D).visible)

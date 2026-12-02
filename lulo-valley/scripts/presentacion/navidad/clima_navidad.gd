@@ -38,6 +38,15 @@ func _ready() -> void:
 	_reiniciar_temporizador()
 
 
+## Cambia los datos del clima en marcha (p. ej. para cubrir una vista más amplia).
+func aplicar_datos(nuevos: DatosClimaNavidad) -> void:
+	datos = nuevos
+	_configurar_bolas()
+	_configurar_hilos()
+	_aplicar_viento()
+	_bolas.restart()
+
+
 ## Muestra u oculta las bolas y los hilos sin detener la simulación (al volver no hay "vacío").
 func mostrar_precipitacion(visible_ahora: bool) -> void:
 	_bolas.visible = visible_ahora
