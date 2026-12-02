@@ -200,3 +200,21 @@ class ResidenteDePrueba:
 		reevaluaciones += 1
 		fechas_vistas.append(TemporadaNavidad.fecha_forzada)
 		ultima_fecha_efectiva = TemporadaNavidad.fecha_o_sistema()
+
+
+func test_un_evento_real_que_termina_no_borra_la_fecha_forzada() -> void:
+	_poner_hora(HORA)
+	(_eventos_en_escena()[0] as EventoDePrueba).terminar_ya()
+	await wait_process_frames(2)
+	assert_eq(TemporadaNavidad.fecha_forzada, FECHA_DEL_EVENTO)
+
+
+func test_al_terminar_la_vista_previa_los_residentes_vuelven_a_la_fecha_real() -> void:
+	var residente: ResidenteDePrueba = _crear_residente(_datos)
+	var otro: DatosEventoFestivo = _crear_datos(&"otro", 1, 1)
+	_gestor.eventos = [_datos, otro] as Array[DatosEventoFestivo]
+	_gestor.lanzar_vista_previa(otro)
+	(_eventos_en_escena()[0] as EventoDePrueba).terminar_ya()
+	await wait_process_frames(2)
+	assert_eq(residente.reevaluaciones, 2)
+	assert_eq(residente.ultima_fecha_efectiva, Time.get_date_dict_from_system())
