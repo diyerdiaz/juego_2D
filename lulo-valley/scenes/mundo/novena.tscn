@@ -1,0 +1,29 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/presentacion/novena/novena.gd" id="1_novena"]
+[ext_resource type="PackedScene" path="res://scenes/objetos/pesebre.tscn" id="2_pesebre"]
+[ext_resource type="PackedScene" path="res://scenes/entidades/elfo.tscn" id="3_elfo"]
+[ext_resource type="Resource" path="res://datos/novena/guion_novena.tres" id="4_guion"]
+[ext_resource type="Script" path="res://scripts/presentacion/novena/zona_novena.gd" id="5_zona"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_zona"]
+size = Vector2(150, 24)
+
+[node name="Novena" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_novena")
+guion = ExtResource("4_guion")
+escena_elfo = ExtResource("3_elfo")
+
+[node name="Pesebre" parent="." instance=ExtResource("2_pesebre")]
+position = Vector2(0, -20)
+
+[node name="ZonaNovena" type="Area2D" parent="." groups=["interactuables"]]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("5_zona")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ZonaNovena"]
+position = Vector2(0, 52)
+shape = SubResource("RectangleShape2D_zona")

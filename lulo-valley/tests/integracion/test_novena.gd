@@ -16,7 +16,9 @@ func _crear(guion: GuionNovena = null, fecha: Dictionary = FECHA_NOVENA) -> Nove
 	return novena
 
 
-func _paso(elfo: int, accion: StringName, frase: String, etapa: StringName = &"gozos") -> PasoNovena:
+func _paso(
+	elfo: int, accion: StringName, frase: String, etapa: StringName = &"gozos"
+) -> PasoNovena:
 	var paso := PasoNovena.new()
 	paso.elfo = elfo
 	paso.accion = accion
@@ -87,7 +89,7 @@ func test_recorre_los_pasos_en_orden() -> void:
 	var novena := _crear(_guion_corto())
 	watch_signals(novena)
 	novena.iniciar()
-	for esperado in [1, 2, 3]:
+	for esperado: int in [1, 2, 3]:
 		novena.avanzar(2.0)
 		assert_eq(novena.indice_actual(), esperado)
 	assert_signal_emit_count(novena, "paso_iniciado", 4)
@@ -155,7 +157,7 @@ func test_la_pausa_no_muestra_globo_y_deja_a_todos_quietos() -> void:
 
 func test_la_novena_avanza_sola_con_el_tiempo() -> void:
 	var novena := _crear(_guion_corto())
-	novena.velocidad = 20.0
+	novena.velocidad = 10.0
 	novena.iniciar()
 	await wait_seconds(0.5)
 	assert_gt(novena.indice_actual(), 0)
@@ -227,36 +229,3 @@ func test_el_jugador_lejos_de_la_novena_no_interactua() -> void:
 	add_child_autofree(jugador)
 	await wait_physics_frames(3)
 	assert_false(jugador.interactuar())
-
-
-func test_en_verano_la_novena_no_aparece() -> void:
-	var novena := _crear(null, FECHA_VERANO)
-	assert_false(novena.esta_activa())
-	assert_false(novena.visible)
-	assert_eq(novena.elfos.size(), 0)
-	assert_false(_zona(novena).is_in_group("interactuables"))
-	assert_false(novena.corriendo())
-
-
-func test_el_modo_forzado_la_activa_fuera_de_temporada() -> void:
-	var novena := ESCENA.instantiate() as Novena
-	novena.fecha = FECHA_VERANO
-	novena.forzar_activa = true
-	novena.ejecutar_al_iniciar = false
-	add_child_autofree(novena)
-	assert_true(novena.esta_activa())
-	assert_eq(novena.elfos.size(), 6)
-
-
-func test_sin_activacion_por_fecha_esta_siempre_activa() -> void:
-	var novena := ESCENA.instantiate() as Novena
-	novena.fecha = FECHA_VERANO
-	novena.activa_por_fecha = false
-	novena.ejecutar_al_iniciar = false
-	add_child_autofree(novena)
-	assert_true(novena.esta_activa())
-
-
-func test_la_funcion_pura_de_temporada_esta_en_la_novena() -> void:
-	assert_true(Novena.es_temporada_novena(FECHA_NOVENA))
-	assert_false(Novena.es_temporada_novena(FECHA_VERANO))

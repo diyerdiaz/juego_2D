@@ -33,10 +33,11 @@ func test_aparece_con_un_desvanecimiento_de_entrada() -> void:
 
 func test_se_desvanece_y_se_elimina_al_terminar() -> void:
 	var globo := _crear()
-	watch_signals(globo)
+	var avisos: Array[bool] = []
+	globo.desaparecido.connect(func() -> void: avisos.append(true))
 	globo.mostrar("Hola", 0.8)
 	await wait_for_signal(globo.desaparecido, 3.0)
-	assert_signal_emitted(globo, "desaparecido")
+	assert_eq(avisos.size(), 1, "avisa que desaparecio")
 	await wait_process_frames(2)
 	assert_false(is_instance_valid(globo))
 

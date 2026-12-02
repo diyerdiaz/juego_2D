@@ -1,0 +1,22 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/presentacion/novena/elfo.gd" id="1_elfo"]
+[ext_resource type="PackedScene" path="res://scenes/ui/globo_dialogo.tscn" id="2_globo"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/novena/elfo_frames_0.tres" id="3_f0"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/novena/elfo_frames_1.tres" id="4_f1"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/novena/elfo_frames_2.tres" id="5_f2"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/novena/elfo_frames_3.tres" id="6_f3"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/novena/elfo_frames_4.tres" id="7_f4"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/novena/elfo_frames_5.tres" id="8_f5"]
+
+[node name="Elfo" type="Node2D"]
+script = ExtResource("1_elfo")
+variantes = Array[SpriteFrames]([ExtResource("3_f0"), ExtResource("4_f1"), ExtResource("5_f2"), ExtResource("6_f3"), ExtResource("7_f4"), ExtResource("8_f5")])
+escena_globo = ExtResource("2_globo")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("3_f0")
+animation = &"quieto"
+
+[node name="PuntoGlobo" type="Marker2D" parent="."]
+position = Vector2(0, -18)

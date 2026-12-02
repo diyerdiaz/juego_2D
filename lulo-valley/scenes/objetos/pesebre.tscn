@@ -1,0 +1,40 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/presentacion/novena/pesebre.gd" id="1_pesebre"]
+[ext_resource type="Texture2D" path="res://assets/sprites/novena/pesebre.png" id="2_sprite"]
+[ext_resource type="Texture2D" path="res://assets/sprites/novena/estrella.png" id="3_estrella"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_base"]
+size = Vector2(48, 8)
+
+[sub_resource type="Gradient" id="Gradient_luz"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 0.9, 0.55, 1, 1, 0.9, 0.55, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_luz"]
+gradient = SubResource("Gradient_luz")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="Pesebre" type="StaticBody2D"]
+script = ExtResource("1_pesebre")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_sprite")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 17)
+shape = SubResource("RectangleShape2D_base")
+
+[node name="Estrella" type="Sprite2D" parent="."]
+position = Vector2(0, -30)
+texture = ExtResource("3_estrella")
+
+[node name="Luz" type="PointLight2D" parent="."]
+position = Vector2(0, -30)
+energy = 0.8
+texture = SubResource("GradientTexture2D_luz")
+texture_scale = 1.6

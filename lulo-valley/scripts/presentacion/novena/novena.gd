@@ -1,0 +1,146 @@
+class_name Novena
+extends Node2D
+## La novena de aguinaldos: un pesebre con elfos en semicírculo que ejecutan un guion en bucle.
+## Solo aparece en su temporada (16 al 24 de diciembre), salvo que se fuerce.
+
+signal paso_iniciado(indice: int)
+signal ciclo_completado
+signal bienvenida_dada
+
+const ARCO_INICIO_GRADOS: float = 160.0
+const ARCO_FIN_GRADOS: float = 20.0
+
+@export var guion: GuionNovena
+@export var escena_elfo: PackedScene
+@export var cantidad_elfos: int = 6
+@export var centro_arco: Vector2 = Vector2(0, -10)
+@export var radio_arco: Vector2 = Vector2(62, 40)
+@export var activa_por_fecha: bool = true
+@export var forzar_activa: bool = false
+## Fecha a usar para decidir la temporada; vacía significa la fecha del sistema.
+@export var fecha: Dictionary = {}
+@export var ejecutar_al_iniciar: bool = true
+@export var velocidad: float = 1.0
+
+var elfos: Array[Elfo] = []
+
+var _activa: bool = false
+var _corriendo: bool = false
+var _indice: int = -1
+var _restante: float = 0.0
+
+@onready var _zona: ZonaNovena = $ZonaNovena
+
+
+static func es_temporada_novena(fecha_a_revisar: Dictionary) -> bool:
+	return TemporadaNovena.es_temporada_novena(fecha_a_revisar)
+
+
+func _ready() -> void:
+	var fecha_actual: Dictionary = Time.get_date_dict_from_system() if fecha.is_empty() else fecha
+	_activa = not activa_por_fecha or TemporadaNovena.esta_activa(fecha_actual, forzar_activa)
+	if not _activa:
+		_desactivar()
+		return
+	_crear_elfos()
+	_zona.interactuada.connect(saludar)
+	if ejecutar_al_iniciar:
+		iniciar()
+
+
+func _process(delta: float) -> void:
+	avanzar(delta * velocidad)
+
+
+func esta_activa() -> bool:
+	return _activa
+
+
+func corriendo() -> bool:
+	return _corriendo
+
+
+func indice_actual() -> int:
+	return _indice
+
+
+func portavoz() -> Elfo:
+	return elfos[elfos.size() / 2]
+
+
+func en_pausa() -> bool:
+	return _indice >= 0 and guion.pasos[_indice].etapa == PasoNovena.ETAPA_PAUSA
+
+
+func iniciar() -> void:
+	_corriendo = true
+	_ir_al_paso(0)
+
+
+func avanzar(segundos: float) -> void:
+	if not _corriendo:
+		return
+	_restante -= segundos
+	if _restante > 0.0:
+		return
+	var siguiente: int = (_indice + 1) % guion.pasos.size()
+	if siguiente == 0:
+		ciclo_completado.emit()
+	_ir_al_paso(siguiente)
+
+
+func saludar() -> void:
+	if not _corriendo:
+		return
+	if en_pausa():
+		_ir_al_paso(guion.indice_siguiente_villancico(_indice))
+	var saludador: Elfo = elfos[clampi(guion.elfo_bienvenida, 0, elfos.size() - 1)]
+	saludador.decir(guion.bienvenida, _en_tiempo_real(guion.duracion_bienvenida))
+	bienvenida_dada.emit()
+
+
+func _ir_al_paso(indice: int) -> void:
+	_indice = indice
+	var paso: PasoNovena = guion.pasos[indice]
+	_restante = paso.duracion
+	_aplicar(paso)
+	paso_iniciado.emit(indice)
+
+
+func _aplicar(paso: PasoNovena) -> void:
+	var voz: Elfo = portavoz() if paso.elfo == PasoNovena.TODOS else elfos[paso.elfo]
+	if paso.elfo == PasoNovena.TODOS:
+		for elfo: Elfo in elfos:
+			elfo.actuar(paso.accion)
+	else:
+		voz.actuar(paso.accion)
+	voz.decir(paso.frase, _en_tiempo_real(paso.duracion))
+
+
+func _en_tiempo_real(segundos_de_guion: float) -> float:
+	return segundos_de_guion / maxf(velocidad, 0.01)
+
+
+func _crear_elfos() -> void:
+	for indice in cantidad_elfos:
+		var elfo := escena_elfo.instantiate() as Elfo
+		elfo.variante = indice
+		elfo.position = _posicion_en_el_arco(indice)
+		add_child(elfo)
+		elfos.append(elfo)
+
+
+func _posicion_en_el_arco(indice: int) -> Vector2:
+	var avance: float = float(indice) / maxf(cantidad_elfos - 1, 1)
+	var grados: float = lerpf(ARCO_INICIO_GRADOS, ARCO_FIN_GRADOS, avance)
+	var angulo: float = deg_to_rad(grados)
+	return centro_arco + Vector2(radio_arco.x * cos(angulo), radio_arco.y * sin(angulo))
+
+
+func _desactivar() -> void:
+	visible = false
+	set_process(false)
+	_zona.remove_from_group(&"interactuables")
+	_zona.set_deferred("monitorable", false)
+	for forma: Node in find_children("*", "CollisionShape2D", true, false):
+		forma.set_deferred("disabled", true)

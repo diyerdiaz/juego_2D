@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="GuionNovena" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/dominio/novena/guion_novena.gd" id="1_guion"]
+[ext_resource type="Script" path="res://scripts/dominio/novena/paso_novena.gd" id="2_paso"]
+
+[sub_resource type="Resource" id="paso_oracion"]
+script = ExtResource("2_paso")
+accion = &"rezar"
+frase = "Benignísimo Dios de infinita caridad…"
+duracion = 4.5
+etapa = &"oracion"
+
+[sub_resource type="Resource" id="paso_gozos_1"]
+script = ExtResource("2_paso")
+accion = &"cantar"
+frase = "¡Ven, ven, ven!"
+duracion = 3.0
+etapa = &"gozos"
+
+[sub_resource type="Resource" id="paso_gozos_2"]
+script = ExtResource("2_paso")
+accion = &"cantar"
+frase = "Ven a nuestras almas, Jesús, ven, no tardes tanto"
+duracion = 4.5
+etapa = &"gozos"
+
+[sub_resource type="Resource" id="paso_villancico_1"]
+script = ExtResource("2_paso")
+accion = &"tocar_instrumento"
+frase = "Tutaina tuturumá"
+duracion = 3.5
+etapa = &"villancicos"
+
+[sub_resource type="Resource" id="paso_villancico_2"]
+script = ExtResource("2_paso")
+elfo = 3
+accion = &"cantar"
+frase = "Los peces en el río"
+duracion = 3.5
+etapa = &"villancicos"
+
+[sub_resource type="Resource" id="paso_villancico_3"]
+script = ExtResource("2_paso")
+accion = &"aplaudir"
+frase = "Pero mira cómo beben"
+duracion = 3.5
+etapa = &"villancicos"
+
+[sub_resource type="Resource" id="paso_pausa"]
+script = ExtResource("2_paso")
+accion = &"quieto"
+duracion = 3.5
+etapa = &"pausa"
+
+[resource]
+script = ExtResource("1_guion")
+pasos = Array[ExtResource("2_paso")]([SubResource("paso_oracion"), SubResource("paso_gozos_1"), SubResource("paso_gozos_2"), SubResource("paso_villancico_1"), SubResource("paso_villancico_2"), SubResource("paso_villancico_3"), SubResource("paso_pausa")])
+bienvenida = "¡Bienvenido a la novena, vecino!"
+elfo_bienvenida = 2
+duracion_bienvenida = 3.5
