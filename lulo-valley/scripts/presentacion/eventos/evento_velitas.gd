@@ -56,13 +56,15 @@ func colocar_siguiente() -> Velita:
 		return null
 	var indice: int = velitas.size()
 	var velita := escena_velita.instantiate() as Velita
-	velita.color_indice = indice
+	velita.color_indice = indice % Velita.CANTIDAD_COLORES
 	velita.position = puntos_velitas[indice]
 	add_child(velita)
 	velitas.append(velita)
 	velita.encendida.connect(_al_encenderse)
 	_enviar_elfo(elfos[indice % elfos.size()], velita)
 	velita_colocada.emit(velita)
+	if velitas.size() == puntos_velitas.size():
+		_reloj_velitas.stop()
 	_revisar_final()
 	return velita
 
