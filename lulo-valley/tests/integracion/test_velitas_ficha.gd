@@ -4,6 +4,7 @@ const FICHA: DatosEventoFestivo = preload("res://datos/eventos/velitas.tres")
 const FECHA: Dictionary = {"year": 2026, "month": 12, "day": 7}
 const ANOCHECER: int = 18 * 60
 const HORA_LIMITE: int = 26 * 60
+const VELOCIDAD_INSTANTANEA: float = 100000.0
 
 
 func before_each() -> void:
@@ -81,3 +82,41 @@ func test_al_pasar_a_otro_evento_con_f9_no_quedan_velitas_sueltas() -> void:
 	for nodo: Node in get_tree().get_nodes_in_group(&"interactuables"):
 		assert_false(nodo is VelitaPerdida)
 		assert_false(nodo is ZonaEntregaVelitas)
+
+
+func test_f9_hacia_otro_evento_suelta_la_fecha_de_las_velitas() -> void:
+	var nochebuena: DatosEventoFestivo = RegistroEventos.buscar(&"nochebuena")
+	var gestor: GestorEventos = _gestor_con([FICHA, nochebuena] as Array[DatosEventoFestivo])
+	gestor.lanzar_vista_previa(FICHA)
+	gestor.lanzar_vista_previa(nochebuena)
+	assert_false(gestor.esta_activo(&"velitas"))
+	assert_eq(TemporadaNavidad.fecha_forzada["day"], 24)
+
+
+func test_dormir_cierra_la_vista_previa_y_suelta_la_fecha_forzada() -> void:
+	var gestor: GestorEventos = _gestor_con([FICHA] as Array[DatosEventoFestivo])
+	gestor.lanzar_vista_previa(FICHA)
+	EstadoJuego.calendario.dormir()
+	gestor.evaluar()
+	await wait_for_signal(gestor.evento_finalizado, 3.0)
+	assert_false(gestor.esta_activo(&"velitas"))
+	assert_true(TemporadaNavidad.fecha_forzada.is_empty())
+	assert_eq(EstadoJuego.calendario.hora_limite(), HORA_LIMITE)
+
+
+func test_completar_el_reto_con_el_gestor_restaura_la_hora_limite() -> void:
+	var gestor: GestorEventos = _gestor_con([FICHA] as Array[DatosEventoFestivo])
+	TemporadaNavidad.fecha_forzada = FECHA
+	EstadoJuego.calendario.adelantar_a(ANOCHECER)
+	gestor.evaluar()
+	assert_gt(EstadoJuego.calendario.hora_limite(), HORA_LIMITE)
+	var evento := gestor.contenedor.get_node("Velitas") as EventoVelitas
+	evento.velocidad_elfos = VELOCIDAD_INSTANTANEA
+	evento.pausa_antes_de_encender = 0.0
+	evento.pausa_tras_celebrar = 0.1
+	for _vuelta in evento.puntos_velitas.size():
+		evento.perdidas[0].interactuar()
+	evento.entregar()
+	await wait_for_signal(gestor.evento_finalizado, 5.0)
+	assert_false(gestor.esta_activo(&"velitas"))
+	assert_eq(EstadoJuego.calendario.hora_limite(), HORA_LIMITE)

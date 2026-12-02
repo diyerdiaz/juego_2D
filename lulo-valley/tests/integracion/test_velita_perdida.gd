@@ -44,8 +44,8 @@ func test_interactuar_la_recoge_avisa_una_vez_y_deja_de_ser_interactuable() -> v
 
 func test_una_vez_recogida_desaparece_del_mapa() -> void:
 	_velita.interactuar()
-	await wait_physics_frames(2)
-	assert_false(is_instance_valid(_velita) and _velita.is_inside_tree())
+	await wait_physics_frames(1)
+	assert_false(is_instance_valid(_velita), "la velita recogida fue liberada")
 
 
 func test_cada_color_usa_su_propio_grupo_de_cuadros() -> void:

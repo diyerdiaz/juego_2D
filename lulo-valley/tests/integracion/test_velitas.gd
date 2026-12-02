@@ -8,6 +8,7 @@ const AREA_DEL_CAMINO: Rect2 = Rect2(0, 0, 192, 128)
 const CAPA_INTERACTUABLES: int = 4
 const VELOCIDAD_INSTANTANEA: float = 100000.0
 const ESPERA_ELFOS: float = 3.0
+const ENFRIAMIENTO: float = 0.3
 
 var _evento: EventoVelitas
 
@@ -171,3 +172,20 @@ func test_al_terminar_se_desvanece_se_oculta_el_marcador_y_se_retiran_las_escond
 	await wait_for_signal(_evento.evento_terminado, 3.0)
 	assert_signal_emitted(_evento, "evento_terminado")
 	assert_lte(_evento.modulate.a, 0.01)
+
+
+func test_la_zona_solo_devuelve_true_si_entrego_o_aviso_y_el_aviso_tiene_enfriamiento() -> void:
+	var zona := _evento.get_node("ZonaEntrega") as ZonaEntregaVelitas
+	_evento.enfriamiento_aviso = ENFRIAMIENTO
+	assert_true(zona.interactuar(), "muestra el aviso de que llegó sin velitas")
+	var globo: GloboDialogo = _evento.elfos[0].globo_actual()
+	assert_false(zona.interactuar(), "en enfriamiento no hace nada")
+	assert_eq(_evento.elfos[0].globo_actual(), globo, "el globo no parpadea")
+	await wait_seconds(ENFRIAMIENTO + 0.1)
+	assert_true(zona.interactuar())
+
+
+func test_la_zona_no_responde_al_terminar_el_evento() -> void:
+	var zona := _evento.get_node("ZonaEntrega") as ZonaEntregaVelitas
+	_evento.finalizar()
+	assert_false(zona.interactuar())
