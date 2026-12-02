@@ -136,6 +136,7 @@ position_smoothing_enabled = true
 [node name="ClimaNavidad" parent="Jugador/Camera2D" instance=ExtResource("29_clima")]
 
 [node name="HUD" parent="." instance=ExtResource("5_hud")]
+visible = false
 
 [node name="Casa" parent="." instance=ExtResource("11_casa")]
 position = Vector2(-112, -64)
