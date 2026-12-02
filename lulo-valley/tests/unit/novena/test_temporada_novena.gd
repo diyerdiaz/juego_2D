@@ -1,6 +1,10 @@
 extends GutTest
 
 
+func after_each() -> void:
+	TemporadaNavidad.modo = TemporadaNavidad.Modo.AUTOMATICO
+
+
 func _fecha(mes: int, dia: int) -> Dictionary:
 	return {"year": 2026, "month": mes, "day": dia}
 
@@ -39,3 +43,29 @@ func test_el_modo_forzado_activa_la_novena_en_cualquier_fecha() -> void:
 	assert_true(TemporadaNovena.esta_activa(_fecha(6, 1), true))
 	assert_false(TemporadaNovena.esta_activa(_fecha(6, 1), false))
 	assert_true(TemporadaNovena.esta_activa(_fecha(12, 18), false))
+
+
+func test_el_modo_de_navidad_activada_activa_la_novena_en_cualquier_fecha() -> void:
+	TemporadaNavidad.modo = TemporadaNavidad.Modo.ACTIVADA
+	assert_true(TemporadaNovena.esta_activa(_fecha(6, 1)))
+
+
+func test_el_modo_de_navidad_desactivada_apaga_la_novena_en_plena_temporada() -> void:
+	TemporadaNavidad.modo = TemporadaNavidad.Modo.DESACTIVADA
+	assert_false(TemporadaNovena.esta_activa(_fecha(12, 20)))
+
+
+func test_el_modo_forzado_propio_gana_al_modo_desactivado() -> void:
+	TemporadaNavidad.modo = TemporadaNavidad.Modo.DESACTIVADA
+	assert_true(TemporadaNovena.esta_activa(_fecha(6, 1), true))
+
+
+func test_en_modo_automatico_conserva_su_rango_del_16_al_24() -> void:
+	assert_true(TemporadaNovena.esta_activa(_fecha(12, 16)))
+	assert_false(TemporadaNovena.esta_activa(_fecha(12, 25)))
+	assert_false(TemporadaNovena.esta_activa(_fecha(12, 15)))
+
+
+func test_sin_fecha_usa_la_fecha_del_sistema_como_navidad() -> void:
+	var hoy: Dictionary = Time.get_date_dict_from_system()
+	assert_eq(TemporadaNovena.esta_activa(), TemporadaNovena.es_temporada_novena(hoy))

@@ -11,6 +11,12 @@ const VELOCIDAD_DEMO: float = 60.0
 const TIEMPO_MAXIMO_CAMINATA: float = 4.0
 const PAUSA_ANTES_DE_SALUDAR: float = 0.6
 const PAUSA_FINAL: float = 1.5
+const TEXTO_ORACION: String = "1. Los elfos rezan la oración"
+const TEXTO_GOZOS: String = "2. Cantan los gozos"
+const TEXTO_VILLANCICOS: String = "3. Villancicos: maracas y aplausos"
+const TEXTO_LLEGADA: String = "4. Llega un vecino a la novena"
+const TEXTO_BIENVENIDA: String = "5. En la pausa pulsa E: ¡bienvenida!"
+const TEXTO_RETOMAN: String = "6. Los elfos retoman el villancico"
 
 @export var ritmo: float = 1.0
 @export var ejecutar_al_iniciar: bool = true
@@ -33,19 +39,19 @@ func _ready() -> void:
 
 
 func _ejecutar() -> void:
-	_texto.text = "1. Los elfos rezan la oración"
+	_texto.text = TEXTO_ORACION
 	await _esperar_paso(_es_etapa.bind(PasoNovena.ETAPA_GOZOS))
-	_texto.text = "2. Cantan los gozos"
+	_texto.text = TEXTO_GOZOS
 	await _esperar_paso(_es_etapa.bind(PasoNovena.ETAPA_VILLANCICOS))
-	_texto.text = "3. Villancicos: maracas y aplausos"
+	_texto.text = TEXTO_VILLANCICOS
 	await _esperar_paso(_es_accion.bind(&"aplaudir"))
-	_texto.text = "4. Llega un vecino a la novena"
+	_texto.text = TEXTO_LLEGADA
 	await _caminar_hasta_la_novena()
 	await _esperar_paso(_es_etapa.bind(PasoNovena.ETAPA_PAUSA))
-	await _narrar("5. En la pausa pulsa E: ¡bienvenida!", PAUSA_ANTES_DE_SALUDAR)
+	await _narrar(TEXTO_BIENVENIDA, PAUSA_ANTES_DE_SALUDAR)
 	_jugador.interactuar()
 	await _esperar_paso(_es_etapa.bind(PasoNovena.ETAPA_VILLANCICOS))
-	await _narrar("6. Los elfos retoman el villancico", PAUSA_FINAL)
+	await _narrar(TEXTO_RETOMAN, PAUSA_FINAL)
 	demo_terminada.emit()
 	if salir_al_terminar:
 		get_tree().quit()

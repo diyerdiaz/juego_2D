@@ -14,5 +14,10 @@ static func es_temporada_novena(fecha: Dictionary) -> bool:
 	return fecha["month"] as int == MES and dia >= DIA_INICIO and dia <= DIA_FIN
 
 
-static func esta_activa(fecha: Dictionary, forzada: bool) -> bool:
-	return forzada or es_temporada_novena(fecha)
+## Comparte con TemporadaNavidad la fuente de fecha y el modo forzado; solo el rango es propio.
+static func esta_activa(fecha: Dictionary = {}, forzada: bool = false) -> bool:
+	if forzada or TemporadaNavidad.forzada():
+		return true
+	if TemporadaNavidad.suprimida():
+		return false
+	return es_temporada_novena(TemporadaNavidad.fecha_o_sistema(fecha))

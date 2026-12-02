@@ -25,6 +25,16 @@ func esta_titilando() -> bool:
 	return _titileo != null and _titileo.is_running()
 
 
+func pausar_titileo() -> void:
+	if _titileo != null:
+		_titileo.pause()
+
+
+func reanudar_titileo() -> void:
+	if _titileo != null:
+		_titileo.play()
+
+
 func _brillar(intensidad: float) -> void:
 	_estrella.modulate.a = lerpf(ALFA_MINIMO, 1.0, intensidad)
 	_estrella.scale = Vector2.ONE * lerpf(ESCALA_MINIMA, ESCALA_MAXIMA, intensidad)

@@ -43,3 +43,21 @@ func test_modo_activada_ignora_la_fecha() -> void:
 func test_modo_desactivada_ignora_la_fecha() -> void:
 	TemporadaNavidad.modo = TemporadaNavidad.Modo.DESACTIVADA
 	assert_false(TemporadaNavidad.esta_activa(_fecha(12, 25)))
+
+
+func test_fecha_o_sistema_devuelve_la_fecha_dada() -> void:
+	assert_eq(TemporadaNavidad.fecha_o_sistema(_fecha(3, 9)), _fecha(3, 9))
+
+
+func test_fecha_o_sistema_sin_argumento_trae_la_del_sistema() -> void:
+	var fecha: Dictionary = TemporadaNavidad.fecha_o_sistema()
+	assert_true(fecha.has("month") and fecha.has("day"))
+
+
+func test_los_modos_forzados_se_consultan_por_separado() -> void:
+	assert_false(TemporadaNavidad.forzada())
+	assert_false(TemporadaNavidad.suprimida())
+	TemporadaNavidad.modo = TemporadaNavidad.Modo.ACTIVADA
+	assert_true(TemporadaNavidad.forzada())
+	TemporadaNavidad.modo = TemporadaNavidad.Modo.DESACTIVADA
+	assert_true(TemporadaNavidad.suprimida())

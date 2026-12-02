@@ -12,12 +12,25 @@ static var modo: Modo = Modo.AUTOMATICO
 
 
 static func esta_activa(fecha: Dictionary = {}) -> bool:
-	if modo == Modo.ACTIVADA:
+	if forzada():
 		return true
-	if modo == Modo.DESACTIVADA:
+	if suprimida():
 		return false
-	var dia_actual: Dictionary = fecha if not fecha.is_empty() else Time.get_date_dict_from_system()
+	var dia_actual: Dictionary = fecha_o_sistema(fecha)
 	return _en_temporada(dia_actual["month"] as int, dia_actual["day"] as int)
+
+
+static func forzada() -> bool:
+	return modo == Modo.ACTIVADA
+
+
+static func suprimida() -> bool:
+	return modo == Modo.DESACTIVADA
+
+
+## La fecha recibida o, si viene vacía, la del sistema. Fuente única de fecha de las temporadas.
+static func fecha_o_sistema(fecha: Dictionary = {}) -> Dictionary:
+	return fecha if not fecha.is_empty() else Time.get_date_dict_from_system()
 
 
 static func _en_temporada(mes: int, dia: int) -> bool:

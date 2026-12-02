@@ -31,6 +31,7 @@ var _indice: int = -1
 var _restante: float = 0.0
 
 @onready var _zona: ZonaNovena = $ZonaNovena
+@onready var _pesebre: Pesebre = $Pesebre
 
 
 static func es_temporada_novena(fecha_a_revisar: Dictionary) -> bool:
@@ -38,8 +39,9 @@ static func es_temporada_novena(fecha_a_revisar: Dictionary) -> bool:
 
 
 func _ready() -> void:
-	var fecha_actual: Dictionary = Time.get_date_dict_from_system() if fecha.is_empty() else fecha
-	_activa = not activa_por_fecha or TemporadaNovena.esta_activa(fecha_actual, forzar_activa)
+	_activa = _guion_utilizable() and (
+		not activa_por_fecha or TemporadaNovena.esta_activa(fecha, forzar_activa)
+	)
 	if not _activa:
 		_desactivar()
 		return
@@ -73,8 +75,16 @@ func en_pausa() -> bool:
 	return _indice >= 0 and guion.pasos[_indice].etapa == PasoNovena.ETAPA_PAUSA
 
 
+func elfo_de_bienvenida() -> Elfo:
+	var indice: int = clampi(guion.elfo_bienvenida, 0, elfos.size() - 1)
+	if _indice >= 0 and elfos[indice] == _voz_del_paso(guion.pasos[_indice]):
+		indice = (indice + 1) % elfos.size()
+	return elfos[indice]
+
+
 func iniciar() -> void:
 	_corriendo = true
+	_restante = 0.0
 	_ir_al_paso(0)
 
 
@@ -94,16 +104,16 @@ func saludar() -> void:
 	if not _corriendo:
 		return
 	if en_pausa():
+		_restante = 0.0
 		_ir_al_paso(guion.indice_siguiente_villancico(_indice))
-	var saludador: Elfo = elfos[clampi(guion.elfo_bienvenida, 0, elfos.size() - 1)]
-	saludador.decir(guion.bienvenida, _en_tiempo_real(guion.duracion_bienvenida))
+	elfo_de_bienvenida().decir(guion.bienvenida, _en_tiempo_real(guion.duracion_bienvenida))
 	bienvenida_dada.emit()
 
 
 func _ir_al_paso(indice: int) -> void:
 	_indice = indice
 	var paso: PasoNovena = guion.pasos[indice]
-	_restante = paso.duracion
+	_restante += paso.duracion
 	_aplicar(paso)
 	paso_iniciado.emit(indice)
 
@@ -111,8 +121,15 @@ func _ir_al_paso(indice: int) -> void:
 func _aplicar(paso: PasoNovena) -> void:
 	for elfo: Elfo in _elfos_del_paso(paso):
 		elfo.actuar(paso.accion)
-	var voz: Elfo = portavoz() if paso.elfo == PasoNovena.TODOS else elfos[paso.elfo]
-	voz.decir(paso.frase, _en_tiempo_real(paso.duracion))
+	_voz_del_paso(paso).decir(paso.frase, _en_tiempo_real(paso.duracion))
+
+
+func _voz_del_paso(paso: PasoNovena) -> Elfo:
+	return portavoz() if paso.elfo == PasoNovena.TODOS else elfos[paso.elfo]
+
+
+func _guion_utilizable() -> bool:
+	return guion != null and escena_elfo != null and guion.es_valido(cantidad_elfos)
 
 
 func _elfos_del_paso(paso: PasoNovena) -> Array[Elfo]:
@@ -144,6 +161,7 @@ func _posicion_en_el_arco(indice: int) -> Vector2:
 func _desactivar() -> void:
 	visible = false
 	set_process(false)
+	_pesebre.pausar_titileo()
 	_zona.remove_from_group(&"interactuables")
 	_zona.set_deferred("monitorable", false)
 	for forma: Node in find_children("*", "CollisionShape2D", true, false):

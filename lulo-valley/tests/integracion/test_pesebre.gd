@@ -45,3 +45,10 @@ func test_la_luz_de_la_estrella_acompana_el_titilar() -> void:
 	assert_not_null(luz)
 	assert_not_null(luz.texture)
 	assert_gt(luz.energy, 0.0)
+
+
+func test_se_puede_pausar_y_reanudar_el_titileo() -> void:
+	_pesebre.pausar_titileo()
+	assert_false(_pesebre.esta_titilando())
+	_pesebre.reanudar_titileo()
+	assert_true(_pesebre.esta_titilando())
