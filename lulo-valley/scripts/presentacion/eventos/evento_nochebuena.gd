@@ -10,6 +10,8 @@ signal regalo_robado(indice: int)
 signal regalo_recuperado(indice: int)
 signal amanecio
 signal elfos_entregaron
+## Un elfo acaba de decir su frase (en su turno).
+signal elfo_hablo(frase: String)
 
 const FORMATO_CONTADOR: String = "Regalos recuperados: %s"
 const ALTURA_DE_LA_MANO: Vector2 = Vector2(0, -8)
@@ -67,7 +69,7 @@ func iniciar() -> void:
 	persecucion = PersecucionRegalos.new(datos.cantidad_regalos)
 	_marcador.visible = false
 	_actualizar_contador()
-	_llamar_a_papa_noel()
+	_esperar_al_cartel_y_llamar_a_papa_noel()
 
 
 func _process(_delta: float) -> void:
@@ -167,7 +169,18 @@ func amanecer() -> void:
 	secuencia.tween_callback(_llegan_los_elfos)
 
 
+## El cartel de la fecha va primero: Papá Noel llega cuando el cartel ya se quitó del todo.
+## Sin cartel (pruebas aisladas) llega enseguida.
+func _esperar_al_cartel_y_llamar_a_papa_noel() -> void:
+	if cartel == null:
+		_llamar_a_papa_noel()
+	else:
+		cartel.ocultado.connect(_llamar_a_papa_noel, CONNECT_ONE_SHOT)
+
+
 func _llamar_a_papa_noel() -> void:
+	if esta_terminando():
+		return
 	papa_noel = escena_papa_noel.instantiate() as TrineoPapaNoel
 	papa_noel.position = origen_trineo
 	add_child(papa_noel)
@@ -299,7 +312,9 @@ func _hablar_el_turno(indice: int) -> void:
 		return
 	var regalo: int = persecucion.regalo_para_elfo(indice)
 	var duracion: float = maxf(celebracion.duracion_globo / _ritmo, duracion_minima_globo)
-	var globo: GloboDialogo = elfos[indice].decir(datos.frase_del_elfo(indice, regalo), duracion)
+	var frase: String = datos.frase_del_elfo(indice, regalo)
+	var globo: GloboDialogo = elfos[indice].decir(frase, duracion)
+	elfo_hablo.emit(frase)
 	globo.desaparecido.connect(_hablar_el_turno.bind(indice + 1), CONNECT_ONE_SHOT)
 
 

@@ -4,6 +4,9 @@ extends CanvasLayer
 ## significa en la tradición colombiana. Aparece y se desvanece suave, sin bloquear el juego.
 ## Un cartel nuevo reemplaza al que esté visible.
 
+## Se emite cuando el cartel ya se quitó del todo (el desvanecido terminó).
+signal ocultado
+
 const DURACION_TOTAL: float = 6.0
 const DURACION_APARICION: float = 0.6
 const DURACION_DESVANECIDO: float = 0.8
@@ -30,7 +33,10 @@ func mostrar(datos: DatosEventoFestivo) -> void:
 
 func ocultar() -> void:
 	_detener()
+	var estaba_visible: bool = visible
 	visible = false
+	if estaba_visible:
+		ocultado.emit()
 
 
 func esta_visible() -> bool:

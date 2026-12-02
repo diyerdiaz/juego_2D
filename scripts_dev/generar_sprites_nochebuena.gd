@@ -3,7 +3,7 @@ extends SceneTree
 ##   godot --headless --path lulo-valley -s ../scripts_dev/generar_sprites_nochebuena.gd
 ## Luego: godot --headless --path lulo-valley --import  (crea los .import)
 ## Hojas: grunon = 4 variantes x 2 cuadros de paso; regalo = 4 colores; trineo = trineo,
-## Papá Noel y dos renos (originales, sin nariz brillante).
+## Papá Noel y dos renos (originales, sin nariz brillante). Mira a la izquierda (renos al frente).
 
 const CARPETA: String = "res://assets/sprites/nochebuena/"
 const T := Color(0, 0, 0, 0)
@@ -34,6 +34,8 @@ const CUADROS_GRUNON: int = 2
 const LADO_REGALO: int = 14
 const ANCHO_TRINEO: int = 112
 const ALTO_TRINEO: int = 44
+const ANCHO_RENO: int = 25
+const ALTO_RENO: int = 30
 const SEMILLA: int = 2412
 const PROBABILIDAD_MECHON: float = 0.45
 
@@ -202,15 +204,23 @@ func _regalo(imagen: Image, color: Color, indice: int) -> void:
 func _trineo() -> Image:
 	var imagen := _nueva(ANCHO_TRINEO, ALTO_TRINEO)
 	_rect(imagen, 22, 25, 34, 1, ORO)
-	_reno(imagen, 0, 4)
-	_reno(imagen, 24, 6)
+	_reno_mirando_a_la_izquierda(imagen, 0, 4)
+	_reno_mirando_a_la_izquierda(imagen, 24, 6)
 	_sacos_y_trineo(imagen)
 	_papa_noel(imagen)
 	_contornear(imagen)
 	return imagen
 
 
-## Reno sencillo en pleno vuelo: cuerpo pardo, patas recogidas, astas y nariz oscura.
+## El trineo mira a la izquierda: los renos tiran hacia allá, con la cabeza y las astas delante.
+func _reno_mirando_a_la_izquierda(imagen: Image, x0: int, y0: int) -> void:
+	var reno: Image = _nueva(ANCHO_RENO, ALTO_RENO)
+	_reno(reno, 0, 0)
+	reno.flip_x()
+	imagen.blend_rect(reno, Rect2i(0, 0, ANCHO_RENO, ALTO_RENO), Vector2i(x0, y0))
+
+
+## Reno sencillo en pleno vuelo (dibujado mirando a la derecha): cuerpo pardo, patas recogidas, astas y nariz oscura.
 func _reno(imagen: Image, x0: int, y0: int) -> void:
 	_elipse(imagen, x0 + 11.0, y0 + 16.0, 9.0, 5.0, MARRON)
 	_elipse(imagen, x0 + 11.0, y0 + 18.0, 8.0, 3.0, MARRON_CLARO)

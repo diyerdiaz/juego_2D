@@ -9,6 +9,8 @@ const DURACION_DESVANECIDO: float = 1.0
 
 ## Fecha (year, month, day) en que ocurre el evento: la escena nunca lee el reloj del sistema.
 var fecha: Dictionary = {}
+## Cartel que anuncia el evento (lo asigna el GestorEventos); nulo en pruebas aisladas.
+var cartel: CartelEvento = null
 
 var _terminando: bool = false
 

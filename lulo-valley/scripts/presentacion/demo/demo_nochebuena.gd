@@ -36,6 +36,9 @@ const TEXTO_NUEVO_DIA: String = "7. Termina la noche: empieza el día 2"
 @export var salir_al_terminar: bool = true
 
 var llego_papa_noel: bool = false
+var textos_con_el_cartel_visible: Array[String] = []
+var cartel_visible_al_llegar_papa_noel: bool = true
+var texto_al_llegar_papa_noel: String = ""
 var dejo_regalos: bool = false
 var saludo_papa_noel: bool = false
 var narracion_del_saludo: String = ""
@@ -110,11 +113,15 @@ func _medianoche() -> EventoNochebuena:
 	llego_papa_noel = evento != null
 	if evento != null:
 		evento.acelerar(aceleracion)
+		evento.elfo_hablo.connect(_anotar_frase)
 	return evento
 
 
 func _papa_noel_deja_los_regalos(evento: EventoNochebuena) -> void:
+	await _esperar_hasta(func() -> bool: return _papa_noel_ya_llego(evento))
+	cartel_visible_al_llegar_papa_noel = _gestor.cartel.esta_visible()
 	_texto.text = TEXTO_PAPA_NOEL
+	texto_al_llegar_papa_noel = _texto.text
 	var cantidad: int = evento.datos.cantidad_regalos
 	await _esperar_hasta(func() -> bool: return evento.regalos.size() == cantidad)
 	dejo_regalos = true
@@ -125,6 +132,13 @@ func _papa_noel_deja_los_regalos(evento: EventoNochebuena) -> void:
 	narracion_del_saludo = PREFIJO_SALUDO + evento.datos.saludo_papa_noel + SUFIJO_SALUDO
 	_texto.text = narracion_del_saludo
 	await _esperar_hasta(func() -> bool: return evento.papa_noel == null)
+
+
+## Mientras el cartel está en pantalla la narración no adelanta a Papá Noel.
+func _papa_noel_ya_llego(evento: EventoNochebuena) -> bool:
+	if _gestor.cartel.esta_visible():
+		textos_con_el_cartel_visible.append(_texto.text)
+	return evento.papa_noel != null
 
 
 func _los_grunones_roban(evento: EventoNochebuena) -> void:
@@ -163,7 +177,7 @@ func _amanece(evento: EventoNochebuena) -> void:
 
 func _los_elfos_reciben(evento: EventoNochebuena) -> void:
 	_texto.text = TEXTO_ELFOS
-	await _esperar_hasta(func() -> bool: return _anotar_frases(evento))
+	await _esperar_hasta(func() -> bool: return _hablaron_todos(evento) or _evento_cerrado())
 	await _esperar_hasta(func() -> bool: return not _gestor.esta_activo(NOMBRE_DEL_EVENTO))
 	evento_termino = true
 
@@ -232,13 +246,19 @@ func _papa_noel_dice(evento: EventoNochebuena, frase: String) -> bool:
 	return globo != null and globo.texto() == frase
 
 
-## Los elfos hablan por turnos: anota cada frase cuando aparece. True con todas anotadas.
-func _anotar_frases(evento: EventoNochebuena) -> bool:
-	for elfo: Elfo in evento.elfos:
-		var globo: GloboDialogo = elfo.globo_actual()
-		if globo != null and not frases_de_los_elfos.has(globo.texto()):
-			frases_de_los_elfos.append(globo.texto())
+## Cada frase se anota en el instante en que el elfo la dice (señal), sin depender de cuándo
+## llegue la demo a esta etapa.
+func _anotar_frase(frase: String) -> void:
+	if not frases_de_los_elfos.has(frase):
+		frases_de_los_elfos.append(frase)
+
+
+func _hablaron_todos(evento: EventoNochebuena) -> bool:
 	return frases_de_los_elfos.size() == evento.datos.cantidad_regalos
+
+
+func _evento_cerrado() -> bool:
+	return not _gestor.esta_activo(NOMBRE_DEL_EVENTO)
 
 
 func _esperar(segundos: float) -> void:

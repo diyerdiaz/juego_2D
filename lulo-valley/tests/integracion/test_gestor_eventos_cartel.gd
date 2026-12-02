@@ -161,3 +161,12 @@ func test_elegir_un_evento_tras_otro_muestra_siempre_el_ultimo() -> void:
 		_verificar_cartel(cartel, datos)
 		await wait_seconds(0.3)
 		_verificar_cartel(cartel, datos)
+
+
+func test_el_cartel_ya_esta_en_pantalla_cuando_el_evento_empieza() -> void:
+	_crear_gestor([_ficha(&"uno", 12, 1)] as Array[DatosEventoFestivo])
+	EstadoJuego.calendario.adelantar_a(HORA)
+	_gestor.evaluar()
+	var evento := _contenedor.get_child(_contenedor.get_child_count() - 1) as EventoDePrueba
+	assert_true(evento.iniciado)
+	assert_true(evento.cartel_visible_al_iniciar)

@@ -74,3 +74,53 @@ func test_en_la_granja_con_vista_previa_el_cartel_va_primero() -> void:
 	assert_null(nochebuena.papa_noel)
 	await wait_until(func() -> bool: return nochebuena.papa_noel != null, ESPERA_CARTEL)
 	assert_false(cartel.esta_visible())
+
+
+func _trineos(raiz: Node) -> Array[Node]:
+	return raiz.find_children("*", "TrineoPapaNoel", true, false).filter(
+		func(nodo: Node) -> bool: return not nodo.is_queued_for_deletion()
+	)
+
+
+func test_con_el_cartel_ya_oculto_papa_noel_llega_al_instante() -> void:
+	_cartel = ESCENA_CARTEL.instantiate() as CartelEvento
+	add_child_autofree(_cartel)
+	evento.cartel = _cartel
+	evento.iniciar()
+	assert_not_null(evento.papa_noel)
+
+
+func test_si_otro_mostrar_reemplaza_al_cartel_papa_noel_llega_una_vez_al_final() -> void:
+	_preparar_cartel()
+	evento.iniciar()
+	await wait_seconds(DURACION_CARTEL / 2.0)
+	_cartel.mostrar(RegistroEventos.buscar(&"velitas"))
+	await wait_seconds(DURACION_CARTEL * 0.75)
+	assert_null(evento.papa_noel, "el segundo cartel sigue en pantalla")
+	await wait_until(_hay_papa_noel, ESPERA_CARTEL)
+	assert_false(_cartel.esta_visible())
+	await wait_seconds(DURACION_CARTEL)
+	assert_eq(_trineos(evento).size(), 1)
+
+
+func test_si_el_evento_se_libera_con_el_cartel_visible_no_pasa_nada_al_ocultarse() -> void:
+	_preparar_cartel()
+	evento.iniciar()
+	evento.free()
+	_cartel.ocultar()
+	await wait_frames(2)
+	assert_eq(_trineos(self).size(), 0)
+
+
+func test_f9_dos_veces_seguidas_deja_un_solo_papa_noel() -> void:
+	var granja := GRANJA.instantiate() as Node2D
+	add_child_autofree(granja)
+	(granja.get_node("CartelEvento") as CartelEvento).duracion_total = DURACION_CARTEL
+	var gestor := granja.get_node("GestorEventos") as GestorEventos
+	var ficha: DatosEventoFestivo = RegistroEventos.buscar(&"nochebuena")
+	gestor.lanzar_vista_previa(ficha)
+	await wait_seconds(DURACION_CARTEL / 3.0)
+	gestor.lanzar_vista_previa(ficha)
+	await wait_until(func() -> bool: return _trineos(granja).size() > 0, ESPERA_CARTEL)
+	await wait_seconds(DURACION_CARTEL)
+	assert_eq(_trineos(granja).size(), 1)

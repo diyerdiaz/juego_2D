@@ -143,6 +143,7 @@ func _lanzar(datos: DatosEventoFestivo, fecha: Dictionary, es_previa: bool) -> v
 	var evento := datos.escena.instantiate() as EventoFestivo
 	evento.fecha = fecha
 	evento.position = datos.posicion
+	evento.cartel = cartel
 	evento.evento_terminado.connect(_al_terminar.bind(datos, evento))
 	contenedor.add_child(evento)
 	_registrar(datos, evento)

@@ -117,3 +117,9 @@ func test_ocultar_a_mano_tambien_avisa() -> void:
 	watch_signals(_cartel)
 	_cartel.ocultar()
 	assert_signal_emit_count(_cartel, "ocultado", 1)
+
+
+func test_ocultar_con_el_cartel_ya_oculto_no_avisa() -> void:
+	watch_signals(_cartel)
+	_cartel.ocultar()
+	assert_signal_not_emitted(_cartel, "ocultado")

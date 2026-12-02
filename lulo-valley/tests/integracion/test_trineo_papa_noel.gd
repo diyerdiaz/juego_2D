@@ -95,3 +95,15 @@ func test_el_destino_en_la_misma_x_conserva_la_orientacion() -> void:
 	_trineo.aterrizar(ATERRIZAJE, DURACION)
 	_trineo.despegar(Vector2(ATERRIZAJE.x, -300), DURACION)
 	assert_true(_sprite().flip_h)
+
+
+func test_el_punto_del_globo_esta_sobre_la_cabeza_de_papa_noel() -> void:
+	assert_almost_eq(absf(_punto_globo().position.x), 16.0, 0.5)
+
+
+func test_el_globo_ya_creado_cambia_de_lado_al_voltear_el_trineo() -> void:
+	_trineo.position = ATERRIZAJE
+	var globo: GloboDialogo = _trineo.decir("Hola", 5.0)
+	var antes: float = globo.position.x
+	_trineo.despegar(SALIDA, DURACION)
+	assert_eq(globo.position.x, -antes)
