@@ -14,6 +14,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	TemporadaNavidad.modo = TemporadaNavidad.Modo.AUTOMATICO
 	EstadoJuego.nueva_partida()
 
 
@@ -72,7 +73,6 @@ func test_de_noche_brillan_las_luces_del_pesebre_el_arbol_y_la_casa() -> void:
 	assert_has(duenos, "Pesebre")
 	assert_has(duenos, "Copa")
 	assert_has(duenos, "CasaNavidad")
-	TemporadaNavidad.modo = TemporadaNavidad.Modo.AUTOMATICO
 
 
 func test_el_hud_y_el_inventario_van_en_capas_aparte_y_no_se_oscurecen() -> void:
@@ -81,3 +81,18 @@ func test_el_hud_y_el_inventario_van_en_capas_aparte_y_no_se_oscurecen() -> void
 	assert_true(granja.get_node("HUD") is CanvasLayer)
 	assert_true(granja.get_node("CapaInventario") is CanvasLayer)
 	assert_true(granja.get_node("TransicionDormir") is CanvasLayer)
+
+
+func test_la_polvora_queda_por_debajo_del_hud_y_del_inventario_y_estos_de_la_transicion() -> void:
+	var granja: Node2D = GRANJA.instantiate() as Node2D
+	add_child_autofree(granja)
+	var fuegos := (load("res://scenes/efectos/fuegos_artificiales.tscn") as PackedScene).instantiate()
+	add_child_autofree(fuegos)
+	var capa_mundo: int = (fuegos.get_node("CapaMundo") as CanvasLayer).layer
+	var capa_pantalla: int = (fuegos.get_node("CapaPantalla") as CanvasLayer).layer
+	var hud: int = (granja.get_node("HUD") as CanvasLayer).layer
+	var inventario: int = (granja.get_node("CapaInventario") as CanvasLayer).layer
+	var transicion: int = (granja.get_node("TransicionDormir") as CanvasLayer).layer
+	assert_lt(maxi(capa_mundo, capa_pantalla), hud, "la pólvora no tapa el HUD")
+	assert_lt(maxi(capa_mundo, capa_pantalla), inventario, "ni el inventario")
+	assert_lt(maxi(hud, inventario), transicion, "la transición cubre todo")

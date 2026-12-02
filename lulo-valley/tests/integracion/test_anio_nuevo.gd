@@ -91,7 +91,8 @@ func test_desde_la_vista_previa_el_anio_es_el_de_la_proxima_fecha() -> void:
 	(granja.get_node("GestorEventos") as GestorEventos).lanzar_vista_previa(datos)
 	var evento := granja.get_node("AnioNuevo") as AnioNuevo
 	var hoy: Dictionary = Time.get_date_dict_from_system()
-	var esperado: int = (hoy["year"] as int) + (0 if (hoy["month"] as int) == 1 else 1)
+	var es_primero_de_enero: bool = hoy["month"] as int == 1 and hoy["day"] as int == 1
+	var esperado: int = (hoy["year"] as int) + (0 if es_primero_de_enero else 1)
 	assert_eq(evento.anio, esperado)
 	var fuegos := evento.get_node("Fuegos") as FuegosArtificiales
 	assert_eq(fuegos.texto_en_el_cielo(), str(esperado))
