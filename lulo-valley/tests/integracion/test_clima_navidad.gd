@@ -11,8 +11,8 @@ func before_each() -> void:
 	_datos.duracion_subida = 0.1
 	_datos.duracion_sostenida = 0.1
 	_datos.duracion_bajada = 0.1
-	_datos.intervalo_rafaga_min = 0.2
-	_datos.intervalo_rafaga_max = 0.2
+	_datos.intervalo_rafaga_min = 50.0
+	_datos.intervalo_rafaga_max = 50.0
 
 
 func after_each() -> void:
@@ -57,9 +57,10 @@ func test_una_rafaga_cambia_el_viento_y_avisa() -> void:
 	var clima: ClimaNavidad = _clima()
 	watch_signals(clima)
 	clima.lanzar_rafaga(Vector2(90, 0))
-	await wait_seconds(0.15)
+	var umbral: float = _datos.viento_base.x + 20.0
+	await wait_until(func() -> bool: return clima.velocidad_viento.x > umbral, 1.0)
 	assert_signal_emitted(clima, "viento_cambiado")
-	assert_gt(clima.velocidad_viento.x, _datos.viento_base.x + 20.0)
+	assert_gt(clima.velocidad_viento.x, umbral)
 
 
 func test_el_viento_desvia_la_gravedad_de_las_bolas() -> void:
@@ -67,7 +68,7 @@ func test_el_viento_desvia_la_gravedad_de_las_bolas() -> void:
 	var bolas := clima.get_node("Bolas") as CPUParticles2D
 	var antes: float = bolas.gravity.x
 	clima.lanzar_rafaga(Vector2(90, 0))
-	await wait_seconds(0.15)
+	await wait_until(func() -> bool: return bolas.gravity.x > antes + 20.0, 1.0)
 	assert_gt(bolas.gravity.x, antes)
 
 
@@ -79,6 +80,8 @@ func test_tras_la_rafaga_el_viento_vuelve_al_base() -> void:
 
 
 func test_el_temporizador_lanza_rafagas_solo() -> void:
+	_datos.intervalo_rafaga_min = 0.2
+	_datos.intervalo_rafaga_max = 0.2
 	var clima: ClimaNavidad = _clima()
 	watch_signals(clima)
 	await wait_for_signal(clima.rafaga_iniciada, 2.0)
