@@ -48,10 +48,6 @@ func test_la_accion_alternar_pantalla_completa_usa_f11() -> void:
 	assert_eq(teclas, [F11])
 
 
-func test_el_hud_anuncia_f11() -> void:
-	assert_true(Hud.AYUDA.contains("F11"))
-
-
 func _texto(nombre: String) -> String:
 	return str(ProjectSettings.get_setting(nombre))
 

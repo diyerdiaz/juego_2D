@@ -27,6 +27,14 @@ func test_hud_muestra_la_herramienta_activa() -> void:
 	assert_string_contains(etiqueta.text, "Regadera")
 
 
+func test_hud_muestra_solo_la_herramienta_sin_instrucciones_de_teclas() -> void:
+	var hud := ESCENA_HUD.instantiate() as Hud
+	add_child_autofree(hud)
+	hud.mostrar_herramienta(Regadera.new())
+	var etiqueta := hud.get_node("EtiquetaHerramienta") as Label
+	assert_eq(etiqueta.text, "Herramienta: Regadera")
+
+
 func test_hud_muestra_el_icono_de_la_herramienta_activa() -> void:
 	var hud := ESCENA_HUD.instantiate() as Hud
 	add_child_autofree(hud)
