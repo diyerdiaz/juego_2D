@@ -14,6 +14,8 @@ const GRUPO_ESTACIONALES: StringName = &"estacionales"
 ## Dónde se instancian las escenas (por defecto, el padre del gestor).
 @export var contenedor: Node2D
 @export var menu: MenuEventos
+## Cartel que anuncia cada evento al empezar (por su fecha real o por vista previa).
+@export var cartel: CartelEvento
 
 var _dia_de_ultimo_lanzamiento: Dictionary = {}
 var _activos: Dictionary = {}
@@ -32,6 +34,7 @@ func _ready() -> void:
 	if contenedor == null:
 		contenedor = get_parent() as Node2D
 	conectar_menu()
+	conectar_cartel()
 
 
 func _exit_tree() -> void:
@@ -54,6 +57,11 @@ func conectar_menu() -> void:
 		menu.evento_elegido.connect(lanzar_vista_previa)
 
 
+func conectar_cartel() -> void:
+	if cartel != null and not evento_iniciado.is_connected(cartel.mostrar):
+		evento_iniciado.connect(cartel.mostrar)
+
+
 func esta_activo(id: StringName) -> bool:
 	return _activos.has(id)
 
@@ -65,7 +73,11 @@ func evaluar() -> void:
 	for datos: DatosEventoFestivo in eventos:
 		if _activos.has(datos.id):
 			_cerrar_si_cumplio(datos, calendario)
-		elif not hay_previa and _toca_lanzar(datos, calendario):
+		elif hay_previa:
+			continue
+		elif datos.es_residente():
+			_anunciar_residente(datos, calendario)
+		elif _toca_lanzar(datos, calendario):
 			_lanzar(datos, TemporadaNavidad.fecha_o_sistema(), false)
 
 
@@ -94,6 +106,17 @@ func _toca_lanzar(datos: DatosEventoFestivo, calendario: Calendario) -> bool:
 	if _dia_de_ultimo_lanzamiento.get(datos.id, -1) == calendario.dia:
 		return false
 	return _en_ventana(datos, calendario.minutos_del_dia)
+
+
+## Un residente ya vive en la granja: en su fecha y hora solo se anuncia (una vez por día de juego).
+func _anunciar_residente(datos: DatosEventoFestivo, calendario: Calendario) -> void:
+	var ya_anunciado: bool = _dia_de_ultimo_lanzamiento.get(datos.id, -1) == calendario.dia
+	if ya_anunciado or not datos.ocurre_en(TemporadaNavidad.fecha_o_sistema()):
+		return
+	if calendario.minutos_del_dia < datos.hora_inicio_juego:
+		return
+	_dia_de_ultimo_lanzamiento[datos.id] = calendario.dia
+	evento_iniciado.emit(datos)
 
 
 func _en_ventana(datos: DatosEventoFestivo, minutos: int) -> bool:

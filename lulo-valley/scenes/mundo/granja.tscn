@@ -1,4 +1,4 @@
-[gd_scene load_steps=39 format=3]
+[gd_scene load_steps=40 format=3]
 
 [ext_resource type="Script" path="res://scripts/presentacion/mundo/enlace_jugador_hud.gd" id="9_enlace"]
 [ext_resource type="Texture2D" path="res://assets/sprites/pasto.png" id="2_pasto"]
@@ -35,6 +35,7 @@
 [ext_resource type="PackedScene" path="res://scenes/mundo/ciclo_dia.tscn" id="36_ciclo"]
 [ext_resource type="PackedScene" path="res://scenes/ui/menu_eventos.tscn" id="37_menu"]
 [ext_resource type="Script" path="res://scripts/presentacion/eventos/gestor_eventos.gd" id="38_gestor"]
+[ext_resource type="PackedScene" path="res://scenes/ui/cartel_evento.tscn" id="39_cartel"]
 [ext_resource type="PackedScene" path="res://scenes/navidad/camino_navideno.tscn" id="39_camino"]
 [ext_resource type="Script" path="res://scripts/presentacion/navidad/interruptor_temporada.gd" id="40_interruptor"]
 
@@ -189,7 +190,10 @@ limites = NodePath("../LimitesCamara")
 
 [node name="MenuEventos" parent="." instance=ExtResource("37_menu")]
 
-[node name="GestorEventos" type="Node" parent="." node_paths=PackedStringArray("contenedor", "menu")]
+[node name="CartelEvento" parent="." instance=ExtResource("39_cartel")]
+
+[node name="GestorEventos" type="Node" parent="." node_paths=PackedStringArray("contenedor", "menu", "cartel")]
 script = ExtResource("38_gestor")
 contenedor = NodePath("..")
 menu = NodePath("../MenuEventos")
+cartel = NodePath("../CartelEvento")

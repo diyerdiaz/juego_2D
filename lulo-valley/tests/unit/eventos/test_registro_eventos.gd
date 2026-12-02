@@ -140,7 +140,9 @@ func test_cada_evento_dice_su_fecha_en_el_cartel() -> void:
 		&"anio_nuevo": "1 de enero",
 	}
 	for id: StringName in esperadas:
-		assert_eq(RegistroEventos.buscar(id).texto_fecha(), esperadas[id], "fecha de %s" % id)
+		assert_eq(
+			RegistroEventos.buscar(id).texto_fecha(), esperadas[id] as String, "fecha de %s" % id
+		)
 
 
 func test_buscar_devuelve_el_evento_por_id() -> void:

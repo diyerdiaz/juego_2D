@@ -11,7 +11,6 @@ const FECHA_NOCHEBUENA: Dictionary = {"year": 2026, "month": 12, "day": 24}
 const NOMBRE_DEL_EVENTO: StringName = &"nochebuena"
 const HORA_INICIAL: int = 23 * Calendario.MINUTOS_POR_HORA + 40
 const DURACION_ANTES_DE_MEDIANOCHE: float = 2.0
-const DURACION_AMANECER: float = 4.0
 const POSICION_INICIAL: Vector2 = Vector2(-70, 4)
 const VELOCIDAD_RELATIVA_DEL_JUGADOR: float = 1.15
 const DISTANCIA_PARA_USAR_E: float = 26.0
@@ -27,8 +26,8 @@ const PREFIJO_SALUDO: String = "   "
 const SUFIJO_SALUDO: String = " (y se va volando)"
 const TEXTO_ROBO: String = "3. ¡Los Gruñones se llevan los regalos!"
 const TEXTO_PERSECUCION: String = "4. Persíguelos: tócalos o pulsa E"
-const TEXTO_REGRESO: String = "   ¡Los 4 regalos recuperados! A esperar el amanecer"
-const TEXTO_AMANECER: String = "5. Amanece: se acaba el tiempo"
+const TEXTO_REGRESO: String = "   ¡Los 4 regalos recuperados! La noche pasa volando"
+const TEXTO_AMANECER: String = "5. Amanece enseguida: ya están todos los regalos"
 const TEXTO_ELFOS: String = "6. Llegan los elfos: cada uno recibe un regalo"
 const TEXTO_NUEVO_DIA: String = "7. Termina la noche: empieza el día 2"
 
@@ -97,7 +96,7 @@ func _ejecutar() -> void:
 		await _los_elfos_reciben(evento)
 		await _empieza_el_dia()
 	demo_terminada.emit()
-	if salir_al_terminar:
+	if salir_al_terminar and is_inside_tree():
 		get_tree().quit()
 
 
@@ -158,12 +157,7 @@ func _perseguirlos(evento: EventoNochebuena) -> void:
 
 func _amanece(evento: EventoNochebuena) -> void:
 	_texto.text = TEXTO_AMANECER
-	_reloj.multiplicador = (
-		float(PersecucionRegalos.MINUTO_AMANECER - EstadoJuego.calendario.minutos_del_dia)
-		/ DURACION_AMANECER
-	)
 	await _esperar_hasta(evento.esta_amanecido)
-	_reloj.multiplicador = 1.0
 	amanecio = true
 
 
@@ -248,11 +242,13 @@ func _anotar_frases(evento: EventoNochebuena) -> bool:
 
 
 func _esperar(segundos: float) -> void:
+	if not is_inside_tree():
+		return
 	await get_tree().create_timer(segundos).timeout
 
 
 func _esperar_hasta(condicion: Callable, maximo: float = ESPERA_MAXIMA) -> void:
 	var restante: float = maximo
-	while not (condicion.call() as bool) and restante > 0.0:
+	while is_inside_tree() and not (condicion.call() as bool) and restante > 0.0:
 		await get_tree().process_frame
 		restante -= get_process_delta_time()

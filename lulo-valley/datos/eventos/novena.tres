@@ -6,6 +6,7 @@
 script = ExtResource("1_datos")
 id = &"novena"
 nombre = "Novena de aguinaldos"
+descripcion = "Durante nueve noches, familia y vecinos rezan, cantan villancicos y comparten buñuelos y natilla mientras esperan la Navidad."
 mes = 12
 dia = 16
 dia_fin = 24

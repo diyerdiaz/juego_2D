@@ -7,6 +7,7 @@
 script = ExtResource("1_datos")
 id = &"nochebuena"
 nombre = "Nochebuena"
+descripcion = "Es la noche en que se celebra el nacimiento del Niño Dios y se comparten regalos en familia."
 mes = 12
 dia = 24
 hora_inicio_juego = 1440

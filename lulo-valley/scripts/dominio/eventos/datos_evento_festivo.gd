@@ -9,6 +9,8 @@ const DIAS_POR_MES: Array[int] = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31
 
 @export var id: StringName = &""
 @export var nombre: String = ""
+## Mensaje corto (1 o 2 frases) del cartel: qué significa la fecha en la tradición colombiana.
+@export_multiline var descripcion: String = ""
 @export_range(1, 12) var mes: int = 1
 @export_range(1, 31) var dia: int = 1
 ## Último día del rango (0 = el evento dura solo `dia`).
@@ -25,6 +27,10 @@ const DIAS_POR_MES: Array[int] = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31
 ## Si es mayor que 0, mientras el evento está en marcha la hora límite se aplaza hasta este
 ## minuto (no se manda a dormir a las 2:00). Debe pasar de la hora límite normal.
 @export var extiende_noche_hasta: int = 0
+
+
+func texto_fecha() -> String:
+	return FormatoFecha.rango(dia, dia_fin, mes)
 
 
 func es_residente() -> bool:

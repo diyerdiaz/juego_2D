@@ -1,0 +1,65 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/presentacion/eventos/cartel_evento.gd" id="1_cartel"]
+
+[node name="CartelEvento" type="CanvasLayer"]
+layer = 10
+visible = false
+script = ExtResource("1_cartel")
+
+[node name="Panel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -240.0
+offset_top = 128.0
+offset_right = 240.0
+offset_bottom = 232.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="Margen" type="MarginContainer" parent="Panel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
+
+[node name="Caja" type="VBoxContainer" parent="Panel/Margen"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Fecha" type="Label" parent="Panel/Margen/Caja"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.4, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 24
+text = "7 de diciembre"
+horizontal_alignment = 1
+
+[node name="Nombre" type="Label" parent="Panel/Margen/Caja"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 18
+text = "Nombre del evento"
+horizontal_alignment = 1
+
+[node name="Separador" type="HSeparator" parent="Panel/Margen/Caja"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Descripcion" type="Label" parent="Panel/Margen/Caja"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Mensaje"
+horizontal_alignment = 1
+autowrap_mode = 3

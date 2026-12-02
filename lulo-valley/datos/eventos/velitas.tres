@@ -7,6 +7,7 @@
 script = ExtResource("1_datos")
 id = &"velitas"
 nombre = "Día de las velitas"
+descripcion = "Es la víspera de la Inmaculada Concepción. Las familias encienden velitas y faroles para iluminar la noche y pedir deseos."
 mes = 12
 dia = 7
 hora_inicio_juego = 1080

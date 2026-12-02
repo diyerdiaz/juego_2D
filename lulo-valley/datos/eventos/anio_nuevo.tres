@@ -7,6 +7,7 @@
 script = ExtResource("1_datos")
 id = &"anio_nuevo"
 nombre = "Año nuevo"
+descripcion = "Despedimos el año viejo y recibimos el nuevo con abrazos, buenos deseos y pólvora."
 mes = 1
 dia = 1
 hora_inicio_juego = 1440

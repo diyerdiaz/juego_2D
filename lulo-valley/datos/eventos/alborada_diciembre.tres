@@ -7,6 +7,7 @@
 script = ExtResource("1_datos")
 id = &"alborada_diciembre"
 nombre = "Alborada de diciembre"
+descripcion = "En Colombia se recibe diciembre a la medianoche con pólvora y alegría. Es el comienzo de la temporada navideña."
 mes = 12
 dia = 1
 hora_inicio_juego = 1200

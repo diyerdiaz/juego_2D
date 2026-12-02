@@ -38,6 +38,10 @@ const DURACION_ENTREGA: float = 0.7
 @export var ruta_elfos: PackedVector2Array = PackedVector2Array()
 @export var velocidad_elfos: float = 42.0
 @export var pausa_antes_de_elfos: float = 5.0
+## Si se recuperaron los 4 regalos, el reloj corre hasta el amanecer en estos segundos reales...
+@export var duracion_amanecer_rapido: float = 2.5
+## ...y los elfos llegan tras esta pausa (en lugar de la de arriba).
+@export var pausa_elfos_tras_victoria: float = 1.0
 @export var pausa_tras_entregar: float = 1.5
 ## Cada elfo habla en su turno: su globo dura al menos esto (segundos reales) para poder leerlo.
 @export var duracion_minima_globo: float = 2.5
@@ -159,7 +163,7 @@ func amanecer() -> void:
 		_mostrar_mensaje(datos.mensaje_derrota)
 	amanecio.emit()
 	var secuencia: Tween = _nueva_secuencia()
-	secuencia.tween_interval(pausa_antes_de_elfos)
+	secuencia.tween_interval(_pausa_de_los_elfos())
 	secuencia.tween_callback(_llegan_los_elfos)
 
 
@@ -235,6 +239,30 @@ func _al_atrapar(_grunon: Grunon, regalo: Regalo) -> void:
 	regalo_recuperado.emit(regalo.indice)
 	if persecucion.resultado() == PersecucionRegalos.Resultado.VICTORIA:
 		_mostrar_mensaje(datos.mensaje_victoria)
+		_acelerar_hasta_el_amanecer()
+
+
+## Con los 4 regalos de vuelta no hay nada que esperar: el reloj corre hasta el amanecer.
+func _acelerar_hasta_el_amanecer() -> void:
+	var desde: int = EstadoJuego.calendario.minutos_del_dia
+	if _amanecio or PersecucionRegalos.es_amanecer(desde):
+		return
+	var secuencia: Tween = _nueva_secuencia()
+	secuencia.tween_method(
+		_poner_la_hora,
+		float(desde),
+		float(PersecucionRegalos.MINUTO_AMANECER),
+		duracion_amanecer_rapido
+	)
+
+
+func _poner_la_hora(minutos: float) -> void:
+	EstadoJuego.calendario.adelantar_a(roundi(minutos))
+
+
+func _pausa_de_los_elfos() -> float:
+	var victoria: bool = persecucion.resultado() == PersecucionRegalos.Resultado.VICTORIA
+	return pausa_elfos_tras_victoria if victoria else pausa_antes_de_elfos
 
 
 func _al_desaparecer(grunon: Grunon) -> void:
