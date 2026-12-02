@@ -39,6 +39,23 @@ const PIEL := Color("f0c8a0")
 const PIEL_SOMBRA := Color("d9a67c")
 const MEJILLA := Color("d97a6a")
 const MADERA := Color("7a5025")
+const NIEVE_MEDIA := Color("e6eff9")
+const NIEVE_AZULADA := Color("d3e3f4")
+const NIEVE_SOMBRA_PROFUNDA := Color("b4cbe6")
+const BROTE_CLARO := Color("6cb04f")
+const BROTE_OSCURO := Color("3f8a38")
+const CARPETA_BASE: String = "res://assets/sprites/"
+const LADO_BALDOSA: int = 32
+const SEMILLA_NIEVE: int = 2412
+const PROBABILIDAD_NIEVE_MEDIA: float = 0.25
+const PROBABILIDAD_NIEVE_AZULADA: float = 0.18
+const MANCHAS_DE_SOMBRA: int = 7
+const BROTES_DE_PASTO: int = 22
+const COPOS_EN_SENDERO: int = 70
+const PROFUNDIDAD_BORDE_MINIMA: int = 3
+const PROFUNDIDAD_BORDE_EXTRA: int = 3
+const CAPAS_DE_NIEVE_EN_COPA: int = 3
+const PROBABILIDAD_CAPA_EXTRA_COPA: float = 0.5
 const BOLAS_ARBOL: Array = [
 	[14, 24, 0], [30, 22, 2], [22, 38, 1], [34, 44, 3], [12, 50, 2], [26, 56, 0], [38, 62, 1],
 	[10, 64, 3], [20, 66, 2]
@@ -57,6 +74,11 @@ func _init() -> void:
 	_guardar(_hoja_muneco(), "muneco_hoja.png")
 	_guardar(_bola(), "bola_navidad.png")
 	_guardar(_hilo_viento(), "hilo_viento.png")
+	_guardar(_pasto_nevado(), "pasto_nevado.png")
+	_guardar(_sendero_nevado(), "sendero_nevado.png")
+	_guardar(_borde_nieve_sendero(), "sendero_borde_nieve.png")
+	for nombre: String in ["arbol", "arbol_2", "arbusto"]:
+		_guardar(_copa_nevada(nombre), nombre + "_nevado.png")
 	var luces: Array = [["luces", 0, CUADROS_LUCES, FPS_LUCES]]
 	_frames("casa_luces.png", "casa_luces", LADO_CASA, LADO_CASA, luces)
 	_frames("arbol_luces.png", "arbol_luces", ANCHO_ARBOL, ALTO_ARBOL, luces)
@@ -341,6 +363,108 @@ func _hilo_viento() -> Image:
 		var alfa: float = sin(PI * (float(y) + 0.5) / 16.0)
 		imagen.set_pixel(0, y, Color(1, 1, 1, alfa))
 	return imagen
+
+
+# --- Piso y bosque nevados -------------------------------------------------------------
+
+
+func _azar() -> RandomNumberGenerator:
+	var azar := RandomNumberGenerator.new()
+	azar.seed = SEMILLA_NIEVE
+	return azar
+
+
+func _cargar_original(nombre: String) -> Image:
+	var imagen: Image = Image.load_from_file(ProjectSettings.globalize_path(CARPETA_BASE + nombre + ".png"))
+	imagen.convert(Image.FORMAT_RGBA8)
+	return imagen
+
+
+func _pasto_nevado() -> Image:
+	var azar: RandomNumberGenerator = _azar()
+	var imagen := _nueva(LADO_BALDOSA, LADO_BALDOSA)
+	for y: int in LADO_BALDOSA:
+		for x: int in LADO_BALDOSA:
+			imagen.set_pixel(x, y, _nieve_al_azar(azar))
+	for i: int in MANCHAS_DE_SOMBRA:
+		_mancha_de_sombra(imagen, azar.randi_range(0, LADO_BALDOSA - 1), azar.randi_range(0, LADO_BALDOSA - 1))
+	for i: int in BROTES_DE_PASTO:
+		_brote(imagen, azar.randi_range(1, LADO_BALDOSA - 2), azar.randi_range(3, LADO_BALDOSA - 2), azar)
+	return imagen
+
+
+func _nieve_al_azar(azar: RandomNumberGenerator) -> Color:
+	var dado: float = azar.randf()
+	if dado < PROBABILIDAD_NIEVE_AZULADA:
+		return NIEVE_AZULADA
+	if dado < PROBABILIDAD_NIEVE_AZULADA + PROBABILIDAD_NIEVE_MEDIA:
+		return NIEVE_MEDIA
+	return NIEVE
+
+
+## Sombra suave: dos filas de 4 y 3 píxeles; envuelve los bordes para que el mosaico encaje.
+func _mancha_de_sombra(imagen: Image, x: int, y: int) -> void:
+	for i: int in 4:
+		imagen.set_pixel((x + i) % LADO_BALDOSA, y, NIEVE_SOMBRA_PROFUNDA)
+	for i: int in 3:
+		imagen.set_pixel((x + i + 1) % LADO_BALDOSA, (y + 1) % LADO_BALDOSA, NIEVE_SOMBRA)
+
+
+func _brote(imagen: Image, x: int, y: int, azar: RandomNumberGenerator) -> void:
+	var alto: int = azar.randi_range(2, 3)
+	for k: int in alto:
+		imagen.set_pixel(x, y - k, BROTE_CLARO if k == alto - 1 else BROTE_OSCURO)
+	if azar.randf() < 0.5:
+		imagen.set_pixel(x + 1, y - 1, BROTE_CLARO)
+
+
+func _sendero_nevado() -> Image:
+	var azar: RandomNumberGenerator = _azar()
+	var imagen: Image = _cargar_original("sendero")
+	for i: int in COPOS_EN_SENDERO:
+		var x: int = azar.randi_range(0, LADO_BALDOSA - 1)
+		var y: int = azar.randi_range(0, LADO_BALDOSA - 1)
+		imagen.set_pixel(x, y, NIEVE if azar.randf() < 0.6 else NIEVE_AZULADA)
+	return imagen
+
+
+## Franja de nieve pegada al lado superior; el Sendero la gira hacia cada lado sin vecino.
+func _borde_nieve_sendero() -> Image:
+	var azar: RandomNumberGenerator = _azar()
+	var imagen := _nueva(LADO_BALDOSA, LADO_BALDOSA)
+	for x: int in LADO_BALDOSA:
+		var profundidad: int = PROFUNDIDAD_BORDE_MINIMA + azar.randi_range(0, PROFUNDIDAD_BORDE_EXTRA)
+		for y: int in profundidad:
+			imagen.set_pixel(x, y, NIEVE if y < profundidad - 1 else NIEVE_AZULADA)
+		imagen.set_pixel(x, profundidad, Color(NIEVE_SOMBRA_PROFUNDA, 0.55))
+	return imagen
+
+
+## Árbol o arbusto con nieve sobre lo más alto de cada columna de copa (el verde conserva su forma).
+func _copa_nevada(nombre: String) -> Image:
+	var azar: RandomNumberGenerator = _azar()
+	var imagen: Image = _cargar_original(nombre)
+	var original: Image = imagen.duplicate() as Image
+	for x: int in imagen.get_width():
+		for y: int in imagen.get_height():
+			var arriba_es_opaco: bool = y > 0 and original.get_pixel(x, y - 1).a > 0.5
+			if _es_copa(original.get_pixel(x, y)) and not arriba_es_opaco:
+				_nevar_columna(imagen, original, x, y, azar)
+	return imagen
+
+
+func _nevar_columna(
+	imagen: Image, original: Image, x: int, y: int, azar: RandomNumberGenerator
+) -> void:
+	var capas: int = CAPAS_DE_NIEVE_EN_COPA + (1 if azar.randf() < PROBABILIDAD_CAPA_EXTRA_COPA else 0)
+	for k: int in capas:
+		if y + k >= imagen.get_height() or not _es_copa(original.get_pixel(x, y + k)):
+			return
+		imagen.set_pixel(x, y + k, NIEVE if k < capas - 1 else NIEVE_AZULADA)
+
+
+func _es_copa(color: Color) -> bool:
+	return color.a > 0.5 and color.g >= color.r
 
 
 # --- SpriteFrames (texto, como el generador del caballo) -------------------------------
