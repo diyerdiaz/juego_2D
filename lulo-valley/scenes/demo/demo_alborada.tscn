@@ -1,0 +1,29 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/presentacion/demo/demo_alborada.gd" id="1_demo"]
+[ext_resource type="PackedScene" path="res://scenes/mundo/granja.tscn" id="2_granja"]
+
+[node name="DemoAlborada" type="Node2D"]
+script = ExtResource("1_demo")
+
+[node name="Granja" parent="." instance=ExtResource("2_granja")]
+
+[node name="Narracion" type="CanvasLayer" parent="."]
+layer = 80
+
+[node name="Texto" type="Label" parent="Narracion"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = -48.0
+offset_right = -8.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+text = "Narración"

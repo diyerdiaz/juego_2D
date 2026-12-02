@@ -1,8 +1,9 @@
 class_name DemoEventos1
 extends Node2D
 ## Demostración guionizada de los eventos festivos en la granja real: anochece con el ciclo
-## acelerado, a las 20:00 arranca sola la alborada (el reto de las cervezas; E sin cervezas hace que un
-## elfo las pida) y la vista previa (F9) salta al Año nuevo, con el año escrito en el cielo.
+## acelerado, a las 20:00 arranca sola la alborada (el reto de las cervezas; E sin cervezas
+## hace que un elfo las pida) y la vista previa (F9) salta al Año nuevo, con el año escrito en
+## el cielo.
 
 signal demo_terminada
 
