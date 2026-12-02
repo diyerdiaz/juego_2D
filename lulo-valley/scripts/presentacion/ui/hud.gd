@@ -2,7 +2,10 @@ class_name Hud
 extends CanvasLayer
 ## Muestra la herramienta activa y los contadores de semillas y lulos.
 
-const AYUDA: String = "[1-4] Herramienta  Rueda  Espacio: usar  I: inventario  E: interactuar"
+const AYUDA: String = (
+	"[1-4] Herramienta  Rueda  Espacio: usar  I: inventario  E: interactuar\n"
+	+ "F11: pantalla completa"
+)
 
 var _calendario: Calendario = null
 var _inventario: Inventario = null
