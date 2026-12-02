@@ -59,3 +59,33 @@ func test_aplicar_emite_la_senal_con_el_estado() -> void:
 	watch_signals(interruptor)
 	interruptor.aplicar()
 	assert_signal_emitted_with_parameters(interruptor, "temporada_aplicada", [true])
+
+
+func test_reevalua_la_temporada_con_el_temporizador() -> void:
+	TemporadaNavidad.modo = TemporadaNavidad.Modo.DESACTIVADA
+	var objetivo := Node2D.new()
+	var interruptor := InterruptorTemporada.new()
+	interruptor.objetivo = objetivo
+	interruptor.intervalo_reevaluacion = 0.05
+	objetivo.add_child(interruptor)
+	add_child_autofree(objetivo)
+	assert_false(objetivo.visible)
+	TemporadaNavidad.modo = TemporadaNavidad.Modo.ACTIVADA
+	await wait_until(func() -> bool: return objetivo.visible, 1.0)
+	assert_true(objetivo.visible)
+
+
+func test_restaura_la_colision_de_los_hijos_con_su_capa_original() -> void:
+	TemporadaNavidad.modo = TemporadaNavidad.Modo.DESACTIVADA
+	var objetivo := Node2D.new()
+	var hijo := Area2D.new()
+	hijo.collision_layer = 4
+	objetivo.add_child(hijo)
+	var interruptor := InterruptorTemporada.new()
+	interruptor.objetivo = objetivo
+	objetivo.add_child(interruptor)
+	add_child_autofree(objetivo)
+	assert_eq(hijo.collision_layer, 0)
+	TemporadaNavidad.modo = TemporadaNavidad.Modo.ACTIVADA
+	interruptor.aplicar()
+	assert_eq(hijo.collision_layer, 4)

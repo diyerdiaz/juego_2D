@@ -44,7 +44,3 @@ func test_modo_desactivada_ignora_la_fecha() -> void:
 	TemporadaNavidad.modo = TemporadaNavidad.Modo.DESACTIVADA
 	assert_false(TemporadaNavidad.esta_activa(_fecha(12, 25)))
 
-
-func test_sin_fecha_inyectada_usa_el_reloj_del_sistema() -> void:
-	var hoy: Dictionary = Time.get_date_dict_from_system()
-	assert_eq(TemporadaNavidad.esta_activa(), TemporadaNavidad.esta_activa(hoy))

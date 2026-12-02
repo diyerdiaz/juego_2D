@@ -42,10 +42,27 @@ func test_las_bolas_emiten_con_la_cantidad_y_colores_de_los_datos() -> void:
 	assert_gt(bolas.color_initial_ramp.get_point_count(), 3)
 
 
-func test_las_bolas_giran_y_caen() -> void:
+func test_las_bolas_giran_y_caen_segun_los_datos() -> void:
 	var bolas := _clima().get_node("Bolas") as CPUParticles2D
-	assert_gt(bolas.angular_velocity_max, 0.0)
-	assert_gt(bolas.gravity.y, 0.0)
+	var media: float = (_datos.amortiguacion_min + _datos.amortiguacion_max) * 0.5
+	assert_eq(bolas.angular_velocity_max, _datos.giro_max_grados)
+	assert_eq(bolas.angular_velocity_min, -_datos.giro_max_grados)
+	assert_almost_eq(bolas.gravity.y, _datos.velocidad_caida * media, 0.001)
+	assert_eq(bolas.initial_velocity_max, _datos.velocidad_caida)
+	assert_almost_eq(
+		bolas.initial_velocity_min,
+		_datos.velocidad_caida * _datos.proporcion_velocidad_caida_min,
+		0.001
+	)
+
+
+func test_los_hilos_toman_su_velocidad_minima_de_los_datos() -> void:
+	var hilos := _clima().get_node("Hilos") as CPUParticles2D
+	var rapidez: float = _datos.viento_base.length() * _datos.factor_velocidad_hilos
+	assert_almost_eq(hilos.initial_velocity_max, rapidez, 0.001)
+	assert_almost_eq(
+		hilos.initial_velocity_min, rapidez * _datos.proporcion_rapidez_hilos_min, 0.001
+	)
 
 
 func test_sin_ninguna_rafaga_el_viento_es_el_base() -> void:

@@ -65,3 +65,16 @@ func test_el_jugador_recorre_la_escena_hacia_la_derecha() -> void:
 	var inicio: float = jugador.position.x
 	await wait_for_signal(demo.demo_terminada, 20.0)
 	assert_gt(jugador.position.x, inicio + 50.0)
+
+
+func test_si_la_demo_sale_del_arbol_el_guion_se_corta_sin_terminar() -> void:
+	var demo := ESCENA.instantiate() as DemoNavidad
+	demo.ritmo = 0.0
+	demo.salir_al_terminar = false
+	add_child(demo)
+	watch_signals(demo)
+	await wait_physics_frames(2)
+	remove_child(demo)
+	await wait_seconds(0.5)
+	assert_signal_not_emitted(demo, "demo_terminada")
+	demo.free()
