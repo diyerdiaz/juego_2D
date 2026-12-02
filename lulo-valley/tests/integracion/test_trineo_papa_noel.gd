@@ -53,3 +53,45 @@ func test_acelerar_hace_el_vuelo_mas_corto() -> void:
 	_trineo.aterrizar(ATERRIZAJE, 2.0)
 	await wait_for_signal(_trineo.aterrizado, 3.0)
 	assert_lt(Time.get_ticks_msec() - inicio, 1500)
+
+
+func _sprite() -> Sprite2D:
+	return _trineo.get_node("Sprite2D") as Sprite2D
+
+
+func _punto_globo() -> Marker2D:
+	return _trineo.get_node("PuntoGlobo") as Marker2D
+
+
+func test_vuela_hacia_la_derecha_con_los_renos_delante() -> void:
+	_trineo.aterrizar(ATERRIZAJE, DURACION)
+	assert_true(_trineo.mira_a_la_derecha())
+	assert_true(_sprite().flip_h)
+
+
+func test_vuela_hacia_la_izquierda_con_los_renos_delante() -> void:
+	_trineo.position = ATERRIZAJE
+	_trineo.despegar(Vector2(-400, -240), DURACION)
+	assert_false(_trineo.mira_a_la_derecha())
+	assert_false(_sprite().flip_h)
+
+
+func test_al_despegar_hacia_la_derecha_sigue_mirando_a_la_derecha() -> void:
+	_trineo.aterrizar(ATERRIZAJE, DURACION)
+	await wait_for_signal(_trineo.aterrizado, 3.0)
+	_trineo.despegar(SALIDA, DURACION)
+	assert_true(_sprite().flip_h)
+
+
+func test_el_globo_queda_del_lado_de_papa_noel_al_voltear_el_sprite() -> void:
+	var antes: float = _punto_globo().position.x
+	_trineo.aterrizar(ATERRIZAJE, DURACION)
+	assert_eq(_punto_globo().position.x, -antes)
+	var globo: GloboDialogo = _trineo.decir("Hola", 1.0)
+	assert_eq(globo.position, _punto_globo().position)
+
+
+func test_el_destino_en_la_misma_x_conserva_la_orientacion() -> void:
+	_trineo.aterrizar(ATERRIZAJE, DURACION)
+	_trineo.despegar(Vector2(ATERRIZAJE.x, -300), DURACION)
+	assert_true(_sprite().flip_h)

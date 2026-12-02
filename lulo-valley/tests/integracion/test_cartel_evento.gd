@@ -99,3 +99,21 @@ func test_el_fondo_es_casi_opaco_para_leerse_sobre_la_pirotecnia() -> void:
 
 func test_no_tapa_la_barra_del_hud() -> void:
 	assert_gte(_cartel.borde_superior(), ALTO_DE_LA_BARRA_DEL_HUD)
+
+
+func test_avisa_con_ocultado_cuando_se_quita_del_todo() -> void:
+	_cartel.duracion_total = DURACION_CORTA
+	watch_signals(_cartel)
+	_cartel.mostrar(_ficha("Evento", "Mensaje"))
+	assert_signal_not_emitted(_cartel, "ocultado")
+	await wait_for_signal(_cartel.ocultado, ESPERA)
+	assert_signal_emit_count(_cartel, "ocultado", 1)
+	assert_false(_cartel.esta_visible())
+	assert_eq(_cartel.opacidad(), 0.0)
+
+
+func test_ocultar_a_mano_tambien_avisa() -> void:
+	_cartel.mostrar(_ficha("Evento", "Mensaje"))
+	watch_signals(_cartel)
+	_cartel.ocultar()
+	assert_signal_emit_count(_cartel, "ocultado", 1)
