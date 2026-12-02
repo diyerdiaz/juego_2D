@@ -13,6 +13,7 @@ const ANIMACIONES: Array[Dictionary] = [
 	{"nombre": "cantar", "cuadros": 4, "fps": 5.0},
 	{"nombre": "aplaudir", "cuadros": 4, "fps": 6.0},
 	{"nombre": "tocar_instrumento", "cuadros": 4, "fps": 6.0},
+	{"nombre": "brindar", "cuadros": 4, "fps": 3.0},
 ]
 const TRANSPARENTE := Color(0, 0, 0, 0)
 const CONTORNO := Color("2a1d12")
@@ -26,6 +27,10 @@ const MEJILLA := Color("e89a8a")
 const MARACA := Color("c8402f")
 const MARACA_PUNTO := Color("f0d060")
 const PALO := Color("8a6a3a")
+const BOTELLA := Color("6a3d12")
+const BOTELLA_CLARA := Color("9a5e22")
+const ESPUMA := Color("f4f0e6")
+const CERVEZA := Color("e8a82a")
 
 ## Cada variante: ropa, sombra de la ropa, gorro, sombra del gorro, piel, pompón.
 const VARIANTES: Array[Dictionary] = [
@@ -48,6 +53,7 @@ func _init() -> void:
 		_guardar_elfo(variante)
 	_guardar(_pesebre(), "pesebre.png")
 	_guardar(_estrella(), "estrella.png")
+	_guardar(_mesa_con_cervezas(), "mesa_cervezas.png")
 	quit()
 
 
@@ -116,6 +122,9 @@ func _pose(anim: String, cuadro: int) -> Dictionary:
 		"aplaudir":
 			var abierto: bool = cuadro % 2 == 0
 			return {"dx": 0, "dy": 0, "boca": not abierto, "brazos": "aplauso_abierto" if abierto else "aplauso_cerrado"}
+		"brindar":
+			var botella: Array[int] = [1, 2, 2, 1]
+			return {"dx": [0, 0, 1, 0][cuadro], "dy": 0, "boca": cuadro >= 2, "brazos": "brindis", "nivel": botella[cuadro]}
 		_:
 			var niveles: Array[Vector2i] = [Vector2i(2, 0), Vector2i(1, 1), Vector2i(0, 2), Vector2i(1, 1)]
 			return {"dx": 0, "dy": 0, "boca": cuadro % 2 == 0, "brazos": "maracas", "niveles": niveles[cuadro]}
@@ -194,6 +203,9 @@ func _brazos(imagen: Image, paleta: Dictionary, cx: int, dy: int, pose: Dictiona
 		"aplauso_abierto":
 			_brazo_alzado(imagen, cx - 9, manga, piel)
 			_brazo_alzado(imagen, cx + 7, manga, piel)
+		"brindis":
+			_brazo_caido(imagen, cx - 7, 21 + dy, manga, piel)
+			_brazo_con_botella(imagen, cx + 6, pose["nivel"] as int, manga, piel)
 		_:
 			var niveles: Vector2i = pose["niveles"] as Vector2i
 			_maraca(imagen, cx - 8, niveles.x, manga, piel)
@@ -228,6 +240,23 @@ func _maraca(imagen: Image, x: int, nivel: int, manga: Color, piel: Color) -> vo
 	_rect(imagen, x, y_cabeza - (1 if nivel > 0 else 0), 4, 3, MARACA)
 	_rect(imagen, x + 1, y_cabeza, 1, 1, MARACA_PUNTO)
 	_rect(imagen, x + 3, y_cabeza + 1, 1, 1, MARACA_PUNTO)
+
+
+## Brazo derecho en alto con una botella de cerveza; nivel 1 = a media altura, 2 = en lo alto.
+func _brazo_con_botella(imagen: Image, x: int, nivel: int, manga: Color, piel: Color) -> void:
+	var y_mano: int = [26, 18, 13][nivel]
+	_rect(imagen, x + 1, y_mano + 2, 2, 24 - y_mano, manga)
+	_rect(imagen, x + 1, y_mano, 2, 2, piel)
+	_botella(imagen, x + 1, y_mano - 1)
+
+
+## Botella de pie: `y_base` es la fila de su base; mide 3 de ancho y 7 de alto.
+func _botella(imagen: Image, x: int, y_base: int) -> void:
+	_rect(imagen, x, y_base - 5, 3, 5, BOTELLA)
+	_rect(imagen, x, y_base - 5, 1, 5, BOTELLA_CLARA)
+	_rect(imagen, x, y_base - 3, 3, 1, HEBILLA)
+	_rect(imagen, x + 1, y_base - 7, 1, 2, BOTELLA)
+	_rect(imagen, x + 1, y_base - 8, 1, 1, ESPUMA)
 
 
 # ------------------------------------------------------------- pesebre
@@ -357,6 +386,39 @@ func _estrella() -> Image:
 			elif letra == "W":
 				imagen.set_pixel(x, y, Color("fff6c8"))
 	return imagen
+
+
+# ------------------------------------------------------- mesa con cervezas
+
+const MESA_ANCHO: int = 48
+const MESA_ALTO: int = 32
+const MESA_TAPA := Color("a8723c")
+const MESA_TAPA_CLARA := Color("c28a4c")
+const MESA_BORDE := Color("6a4424")
+
+
+func _mesa_con_cervezas() -> Image:
+	var imagen := Image.create(MESA_ANCHO, MESA_ALTO, false, Image.FORMAT_RGBA8)
+	imagen.fill(TRANSPARENTE)
+	_rect(imagen, 21, 20, 6, 10, MADERA_OSCURA)
+	_rect(imagen, 15, 29, 18, 2, MADERA_OSCURA)
+	_rect(imagen, 4, 14, 40, 8, MESA_TAPA)
+	_rect(imagen, 8, 12, 32, 2, MESA_TAPA)
+	_rect(imagen, 8, 22, 32, 1, MESA_BORDE)
+	_rect(imagen, 4, 21, 40, 1, MESA_BORDE)
+	_rect(imagen, 8, 12, 32, 1, MESA_TAPA_CLARA)
+	for x: int in [10, 17, 28, 35]:
+		_botella(imagen, x, 17)
+	_jarra(imagen, 22, 18)
+	_contornear(imagen)
+	return imagen
+
+
+func _jarra(imagen: Image, x: int, y_base: int) -> void:
+	_rect(imagen, x, y_base - 6, 5, 6, CERVEZA)
+	_rect(imagen, x, y_base - 7, 5, 2, ESPUMA)
+	_rect(imagen, x + 5, y_base - 5, 2, 3, ESPUMA)
+	_rect(imagen, x + 1, y_base - 4, 1, 3, Color("f6c85a"))
 
 
 # ------------------------------------------------------------- utilidades

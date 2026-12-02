@@ -2,7 +2,7 @@ extends GutTest
 
 const ESCENA: PackedScene = preload("res://scenes/entidades/elfo.tscn")
 const ACCIONES_CON_ANIMACION: Array[StringName] = [
-	&"quieto", &"rezar", &"cantar", &"aplaudir", &"tocar_instrumento"
+	&"quieto", &"rezar", &"cantar", &"aplaudir", &"tocar_instrumento", &"brindar"
 ]
 
 var _elfo: Elfo

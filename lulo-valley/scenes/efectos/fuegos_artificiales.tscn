@@ -1,0 +1,43 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/presentacion/efectos/fuegos_artificiales.gd" id="1_fuegos"]
+[ext_resource type="Resource" path="res://datos/fuegos/fuegos_estandar.tres" id="2_datos"]
+
+[node name="FuegosArtificiales" type="Node2D"]
+script = ExtResource("1_fuegos")
+datos = ExtResource("2_datos")
+
+[node name="CapaMundo" type="CanvasLayer" parent="."]
+layer = 5
+follow_viewport_enabled = true
+
+[node name="CapaPantalla" type="CanvasLayer" parent="."]
+layer = 6
+
+[node name="Destello" type="ColorRect" parent="CapaPantalla"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 0)
+
+[node name="Cielo" type="Control" parent="CapaPantalla"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TextoCielo" type="Label" parent="CapaPantalla/Cielo"]
+layout_mode = 0
+theme_override_colors/font_outline_color = Color(1, 0.55, 0.15, 0.55)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 56
+horizontal_alignment = 1
+
+[node name="ChispasTexto" type="CPUParticles2D" parent="CapaPantalla/Cielo"]
+emitting = false
