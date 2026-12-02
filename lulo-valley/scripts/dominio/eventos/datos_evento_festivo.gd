@@ -22,10 +22,17 @@ const DIAS_POR_MES: Array[int] = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31
 @export var duracion_minutos: int = 0
 ## Nombre del nodo de la granja que ya contiene este evento (no se instancia la escena).
 @export var nodo_residente: StringName = &""
+## Si es mayor que 0, mientras el evento está en marcha la hora límite se aplaza hasta este
+## minuto (no se manda a dormir a las 2:00). Debe pasar de la hora límite normal.
+@export var extiende_noche_hasta: int = 0
 
 
 func es_residente() -> bool:
 	return nodo_residente != &""
+
+
+func extiende_la_noche() -> bool:
+	return extiende_noche_hasta > 0
 
 
 func ocurre_en(fecha: Dictionary) -> bool:
@@ -46,7 +53,13 @@ func proxima_fecha(hoy: Dictionary) -> Dictionary:
 
 
 func es_valido() -> bool:
-	return _identificado() and _fecha_valida() and _hora_valida() and _contenido_valido()
+	return (
+		_identificado()
+		and _fecha_valida()
+		and _hora_valida()
+		and _contenido_valido()
+		and _noche_valida()
+	)
 
 
 func _ultimo_dia() -> int:
@@ -77,3 +90,7 @@ func _hora_valida() -> bool:
 
 func _contenido_valido() -> bool:
 	return duracion_minutos >= 0 and (escena != null or es_residente())
+
+
+func _noche_valida() -> bool:
+	return not extiende_la_noche() or extiende_noche_hasta > Calendario.MINUTOS_HORA_LIMITE

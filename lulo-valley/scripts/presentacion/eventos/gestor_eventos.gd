@@ -22,6 +22,8 @@ var _dia_de_inicio: Dictionary = {}
 ## Vistas previas con escena en marcha (id -> true) y de eventos residentes (id -> ficha).
 var _previas: Dictionary = {}
 var _residentes_en_previa: Dictionary = {}
+## Evento que mantiene aplazada la hora límite (la noche larga), o vacío.
+var _extiende_noche: StringName = &""
 
 
 func _ready() -> void:
@@ -33,6 +35,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	_soltar_noche(_extiende_noche)
 	if _vistas_previas_activas() > 0:
 		TemporadaNavidad.fecha_forzada = {}
 	_previas.clear()
@@ -120,6 +123,7 @@ func _lanzar(datos: DatosEventoFestivo, fecha: Dictionary, es_previa: bool) -> v
 	evento.evento_terminado.connect(_al_terminar.bind(datos, evento))
 	contenedor.add_child(evento)
 	_registrar(datos, evento)
+	_extender_noche(datos)
 	if es_previa:
 		_previas[datos.id] = true
 	evento.iniciar()
@@ -137,7 +141,22 @@ func _anotar_inicio(id: StringName) -> void:
 	_dia_de_inicio[id] = EstadoJuego.calendario.dia
 
 
+func _extender_noche(datos: DatosEventoFestivo) -> void:
+	if not datos.extiende_la_noche():
+		return
+	_extiende_noche = datos.id
+	EstadoJuego.calendario.postergar_hora_limite(datos.extiende_noche_hasta)
+
+
+func _soltar_noche(id: StringName) -> void:
+	if id == &"" or id != _extiende_noche:
+		return
+	_extiende_noche = &""
+	EstadoJuego.calendario.restaurar_hora_limite()
+
+
 func _retirar(id: StringName) -> void:
+	_soltar_noche(id)
 	var evento := _activos.get(id) as EventoFestivo
 	_activos.erase(id)
 	_previas.erase(id)
@@ -147,6 +166,7 @@ func _retirar(id: StringName) -> void:
 
 func _al_terminar(datos: DatosEventoFestivo, evento: EventoFestivo) -> void:
 	if _activos.get(datos.id) == evento:
+		_soltar_noche(datos.id)
 		_activos.erase(datos.id)
 		if _previas.erase(datos.id):
 			_soltar_fecha_si_no_hay_previas()

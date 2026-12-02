@@ -24,6 +24,7 @@ var dia: int = 1
 var minutos_del_dia: int = MINUTOS_INICIO_DIA
 
 var _minutos_exactos: float = MINUTOS_INICIO_DIA
+var _hora_limite: int = MINUTOS_HORA_LIMITE
 var _hora_limite_emitida: bool = false
 
 
@@ -38,7 +39,7 @@ func avanzar(segundos_reales: float) -> void:
 
 ## Pone el reloj en una hora del día actual sin cruzar la hora límite (no manda a dormir).
 func adelantar_a(minutos: int) -> void:
-	var destino: int = mini(minutos, MINUTOS_HORA_LIMITE - 1)
+	var destino: int = mini(minutos, _hora_limite - 1)
 	_minutos_exactos = destino
 	_hora_limite_emitida = false
 	if destino == minutos_del_dia:
@@ -47,8 +48,25 @@ func adelantar_a(minutos: int) -> void:
 	minuto_cambiado.emit()
 
 
+## Hora límite vigente (la normal, o la postergada por un evento de noche larga).
+func hora_limite() -> int:
+	return _hora_limite
+
+
+## Aplaza la hora en que se manda a dormir (p. ej. Nochebuena dura hasta el amanecer).
+## Un valor menor que la hora límite normal se ignora.
+func postergar_hora_limite(hasta_minutos: int) -> void:
+	_hora_limite = maxi(hasta_minutos, MINUTOS_HORA_LIMITE)
+
+
+## Vuelve a la hora límite normal; si el reloj ya la pasó, se mandará a dormir al avanzar.
+func restaurar_hora_limite() -> void:
+	_hora_limite = MINUTOS_HORA_LIMITE
+
+
 func dormir() -> void:
 	var dia_que_termina: int = dia
+	restaurar_hora_limite()
 	dia += 1
 	_minutos_exactos = MINUTOS_INICIO_DIA
 	minutos_del_dia = MINUTOS_INICIO_DIA
@@ -73,7 +91,7 @@ func texto_hora() -> String:
 
 
 func _vigilar_hora_limite() -> void:
-	if _hora_limite_emitida or minutos_del_dia < MINUTOS_HORA_LIMITE:
+	if _hora_limite_emitida or minutos_del_dia < _hora_limite:
 		return
 	_hora_limite_emitida = true
 	hora_limite_alcanzada.emit()
