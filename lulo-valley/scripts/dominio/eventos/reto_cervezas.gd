@@ -2,9 +2,10 @@ class_name RetoCervezas
 extends RefCounted
 ## Estado del reto de la alborada, sin nodos. Cada cerveza está en la mesa, en la mano, robada
 ## por un Gruñón, recuperada (vuelve a la mano) o entregada a un elfo. Al cruzar la línea del
-## bosque se roban las que van EN_MANO; las recuperadas no se vuelven a robar.
+## bosque se roban las que van EN_MANO; las recuperadas no se vuelven a robar. Un índice que no
+## existe da el estado INEXISTENTE y se ignora.
 
-enum EstadoCerveza { EN_MESA, EN_MANO, ROBADA, RECUPERADA, ENTREGADA }
+enum EstadoCerveza { EN_MESA, EN_MANO, ROBADA, RECUPERADA, ENTREGADA, INEXISTENTE }
 
 const SIN_CERVEZA: int = -1
 
@@ -22,7 +23,7 @@ func total() -> int:
 
 func estado(indice: int) -> EstadoCerveza:
 	if not _existe(indice):
-		return EstadoCerveza.EN_MESA
+		return EstadoCerveza.INEXISTENTE
 	return _estados[indice]
 
 
@@ -70,7 +71,7 @@ func robar_en_mano() -> Array[int]:
 
 
 func recuperar(indice: int) -> bool:
-	if estado(indice) != EstadoCerveza.ROBADA or not _existe(indice):
+	if estado(indice) != EstadoCerveza.ROBADA:
 		return false
 	_estados[indice] = EstadoCerveza.RECUPERADA
 	return true

@@ -9,7 +9,9 @@ extends EventoConElfos
 ##    cerveza.
 ## 4. Las lleva a los elfos y las entrega con E (varias a la vez o una por una). Cada elfo recibe
 ##    una, comenta y brinda. Con las cuatro entregadas hay pólvora y el evento termina.
-## No hay prisa: no se cierra por tiempo (ver la ficha: `duracion_minutos = 0`).
+## No hay prisa: no se cierra por tiempo (ver la ficha: `duracion_minutos = 0`). El reto dura
+## hasta que termina el día de juego (o la noche extendida de la ficha, `extiende_noche_hasta`);
+## si el día cambia antes de completarlo, el evento termina como cualquier otro.
 
 signal cerveza_recogida(indice: int)
 signal cervezas_robadas(cantidad: int)
@@ -65,6 +67,7 @@ var grunones: Array[Grunon] = []
 var _completado: bool = false
 var _botellas: Array[Cerveza] = []
 var _en_juego: Dictionary = {}
+var _saltos: Dictionary = {}
 var _tween_mensaje: Tween = null
 var _aviso_permitido_desde_msec: int = 0
 
@@ -79,6 +82,7 @@ var _aviso_permitido_desde_msec: int = 0
 
 func iniciar() -> void:
 	super.iniciar()
+	assert(configuracion_valida(), "Alborada sin puntos de entrada, elfos o frases de entrega")
 	_temporizador.stop()
 	reto = RetoCervezas.new(puntos_botellas.size())
 	_poner_botellas_en_la_mesa()
@@ -96,6 +100,16 @@ func finalizar() -> void:
 	_zona_entrega.desactivar()
 	_marcador.visible = false
 	super.finalizar()
+
+
+## Lo mínimo que necesita el reto para no dividir entre cero al repartir Gruñones, elfos y frases.
+func configuracion_valida() -> bool:
+	return (
+		not puntos_entrada_grunones.is_empty()
+		and not elfos.is_empty()
+		and celebracion != null
+		and not celebracion.frases_entrega.is_empty()
+	)
 
 
 func esta_completado() -> bool:
@@ -138,8 +152,10 @@ func recoger_cerveza() -> bool:
 
 ## Emboscada en `punto` (global): las cervezas de la mano caen y Los Gruñones salen por ellas.
 func emboscar(punto: Vector2) -> void:
+	if _completado or esta_terminando():
+		return
 	var indices: Array[int] = reto.robar_en_mano()
-	if indices.is_empty() or _completado or esta_terminando():
+	if indices.is_empty():
 		return
 	for orden in indices.size():
 		var cerveza: Cerveza = _soltar_cerveza(indices[orden], punto, orden, indices.size())
@@ -193,6 +209,7 @@ func _soltar_cerveza(indice: int, punto: Vector2, orden: int, cantidad: int) -> 
 	add_child(cerveza)
 	_en_juego[indice] = cerveza
 	var salto: Tween = cerveza.create_tween()
+	_saltos[indice] = salto
 	salto.tween_property(
 		cerveza, "position:y", cerveza.position.y - ALTURA_CAIDA, DURACION_CAIDA / 2
 	)
@@ -210,13 +227,28 @@ func _enviar_grunon(cerveza: Cerveza) -> void:
 	add_child(grunon)
 	grunon.atrapado.connect(_al_atrapar)
 	grunon.desaparecido.connect(_al_desaparecer)
+	grunon.regalo_robado.connect(_al_agarrar.bind(cerveza))
 	grunones.append(grunon)
 	grunon.ir_por(cerveza)
 
 
+func _al_agarrar(_grunon: Grunon, cerveza: Cerveza) -> void:
+	_detener_salto(cerveza.indice)
+
+
+func _detener_salto(indice: int) -> void:
+	var salto: Tween = _saltos.get(indice) as Tween
+	if salto != null:
+		salto.kill()
+	_saltos.erase(indice)
+
+
 func _al_atrapar(_grunon: Grunon, botin: Node2D) -> void:
 	var cerveza := botin as Cerveza
+	if cerveza == null:
+		return
 	if not reto.recuperar(cerveza.indice):
+		cerveza.queue_free()
 		return
 	_en_juego.erase(cerveza.indice)
 	_volver_a_la_mano(cerveza)
@@ -239,9 +271,12 @@ func _al_desaparecer(grunon: Grunon) -> void:
 	grunones.erase(grunon)
 
 
-## Primer Gruñón vivo: el que habla en el globo del aviso.
+## El Gruñón más reciente que no esté escapando: el que habla en el globo del aviso.
 func _grunon_que_avisa() -> Grunon:
-	return grunones.front() as Grunon
+	for indice in range(grunones.size() - 1, -1, -1):
+		if grunones[indice].estado() != Grunon.Estado.ESCAPANDO:
+			return grunones[indice]
+	return grunones.back()
 
 
 func _globo_sobre(personaje: Node2D, texto: String) -> void:

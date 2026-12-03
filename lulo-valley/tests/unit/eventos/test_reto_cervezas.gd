@@ -82,8 +82,9 @@ func test_solo_se_recupera_una_cerveza_robada() -> void:
 func test_indices_fuera_de_rango_se_ignoran() -> void:
 	assert_false(_reto.recuperar(-1))
 	assert_false(_reto.recuperar(TOTAL))
-	assert_eq(_reto.estado(-1), RetoCervezas.EstadoCerveza.EN_MESA)
-	assert_eq(_reto.estado(TOTAL), RetoCervezas.EstadoCerveza.EN_MESA)
+	assert_eq(_reto.estado(-1), RetoCervezas.EstadoCerveza.INEXISTENTE)
+	assert_eq(_reto.estado(TOTAL), RetoCervezas.EstadoCerveza.INEXISTENTE)
+	assert_eq(_reto.en_mesa(), TOTAL, "un índice inválido no altera nada")
 
 
 func test_las_recuperadas_no_se_vuelven_a_robar() -> void:
