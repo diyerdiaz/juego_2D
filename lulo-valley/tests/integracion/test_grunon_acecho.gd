@@ -25,9 +25,7 @@ func before_each() -> void:
 func _llegar_hasta_la_victima() -> void:
 	_grunon.velocidad_ir = VELOCIDAD_RAPIDA
 	_grunon.acechar(_victima)
-	await wait_until(
-		func() -> bool: return _grunon.estado() == Grunon.Estado.AMENAZANDO, 2.0
-	)
+	await wait_until(func() -> bool: return _grunon.estado() == Grunon.Estado.AMENAZANDO, 2.0)
 
 
 func test_al_acechar_se_va_acercando_en_ese_estado() -> void:
@@ -75,11 +73,12 @@ func test_tambien_se_atrapa_mientras_todavia_se_acerca() -> void:
 
 func test_atrapado_en_acecho_desaparece_y_no_vuelve_a_atraparse() -> void:
 	await _llegar_hasta_la_victima()
-	watch_signals(_grunon)
+	var veces: Array[int] = [0]
+	_grunon.atrapado.connect(func(_g: Grunon, _b: Node2D) -> void: veces[0] += 1)
 	_grunon.atrapar()
 	assert_false(_grunon.atrapar())
 	await wait_until(func() -> bool: return not is_instance_valid(_grunon), 6.0)
-	assert_signal_emit_count(_grunon, "atrapado", 1)
+	assert_eq(veces[0], 1)
 
 
 func test_un_grunon_atrapado_ya_no_amenaza_aunque_la_victima_siga_cerca() -> void:

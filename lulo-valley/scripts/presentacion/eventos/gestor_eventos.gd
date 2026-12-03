@@ -144,6 +144,8 @@ func _lanzar(datos: DatosEventoFestivo, fecha: Dictionary, es_previa: bool) -> v
 	evento.fecha = fecha
 	evento.position = datos.posicion
 	evento.cartel = cartel
+	if datos.tiene_anfitrion():
+		evento.anfitrion = contenedor.get_node_or_null(NodePath(datos.nodo_anfitrion))
 	evento.evento_terminado.connect(_al_terminar.bind(datos, evento))
 	contenedor.add_child(evento)
 	_registrar(datos, evento)

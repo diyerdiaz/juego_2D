@@ -12,6 +12,9 @@ var fecha: Dictionary = {}
 ## Cartel que anuncia el evento (lo asigna el GestorEventos); nulo en pruebas aisladas.
 var cartel: CartelEvento = null
 
+## Nodo residente en el que se apoya el evento (lo asigna el GestorEventos); nulo si no pide uno.
+var anfitrion: Node = null
+
 var _terminando: bool = false
 
 

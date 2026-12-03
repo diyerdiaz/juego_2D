@@ -33,6 +33,18 @@ func actuar(accion: StringName) -> bool:
 	return true
 
 
+## Mira a la izquierda o a la derecha sin voltear el globo (solo gira el dibujo).
+func voltear(hacia_la_izquierda: bool) -> void:
+	_sprite.flip_h = hacia_la_izquierda
+
+
+func cerrar_globo() -> void:
+	var actual: GloboDialogo = globo_actual()
+	if actual != null:
+		actual.queue_free()
+	_globo = null
+
+
 func animacion() -> StringName:
 	return _sprite.animation
 

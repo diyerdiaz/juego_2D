@@ -8,8 +8,10 @@ extends Area2D
 signal regalo_robado(grunon: Grunon)
 signal atrapado(grunon: Grunon, botin: Node2D)
 signal desaparecido(grunon: Grunon)
+## Acechando: llegó junto a su víctima (José o María) y se queda amenazándola.
+signal objetivo_alcanzado(grunon: Grunon, objetivo: Node2D)
 
-enum Estado { ESPERANDO, YENDO_POR_REGALO, HUYENDO, ESCAPANDO }
+enum Estado { ESPERANDO, YENDO_POR_REGALO, HUYENDO, ESCAPANDO, ACECHANDO, AMENAZANDO }
 
 const GRUPO_INTERACTUABLES: StringName = &"interactuables"
 const CAPA_INTERACTUABLES: int = 4
@@ -24,6 +26,8 @@ const SEGUNDOS_POR_DESTINO: float = 1.6
 const DISTANCIA_DE_LLEGADA: float = 4.0
 const MOVIMIENTO_PARA_GIRAR: float = 0.01
 const DISTANCIA_ESCAPE: float = 170.0
+## A qué distancia de su víctima se detiene al acecharla.
+const DISTANCIA_ACOSO: float = 22.0
 
 @export_range(0, 3) var variante: int = 0:
 	set = _poner_variante
@@ -62,6 +66,8 @@ func _physics_process(delta: float) -> void:
 			_ir_hacia_el_regalo(delta)
 		Estado.HUYENDO:
 			_huir(delta)
+		Estado.ACECHANDO:
+			_acercarse_a_la_victima(delta)
 	_animar_paso(delta)
 
 
@@ -88,6 +94,12 @@ func ir_por(botin: Node2D) -> void:
 	_estado = Estado.YENDO_POR_REGALO
 
 
+## Va hacia `victima` sin robarla: al llegar la amenaza quieto hasta que lo atrapen.
+func acechar(victima: Node2D) -> void:
+	_objetivo = victima
+	_estado = Estado.ACECHANDO
+
+
 func acelerar(factor: float) -> void:
 	velocidad_ir *= factor
 	velocidad_huida *= factor
@@ -98,12 +110,14 @@ func interactuar() -> bool:
 	return atrapar()
 
 
-## Lo atrapan: suelta el regalo (que queda donde está), huye sin él y desaparece.
+## Lo atrapan (huyendo con un botín o acechando): suelta el botín si lo lleva (queda donde está),
+## huye sin él y desaparece.
 func atrapar() -> bool:
-	if _estado != Estado.HUYENDO:
+	if not _se_puede_atrapar():
 		return false
 	var soltado: Node2D = _regalo
-	_soltar_regalo()
+	if soltado != null:
+		_soltar_regalo()
 	_empezar_a_escapar()
 	atrapado.emit(self, soltado)
 	return true
@@ -114,6 +128,25 @@ func escapar_con_el_regalo() -> void:
 	if _estado == Estado.ESCAPANDO:
 		return
 	_empezar_a_escapar()
+
+
+func _se_puede_atrapar() -> bool:
+	return _estado in [Estado.HUYENDO, Estado.ACECHANDO, Estado.AMENAZANDO]
+
+
+func _acercarse_a_la_victima(delta: float) -> void:
+	if not is_instance_valid(_objetivo):
+		_estado = Estado.AMENAZANDO
+		return
+	var destino: Vector2 = _objetivo.global_position
+	var falta: float = global_position.distance_to(destino) - DISTANCIA_ACOSO
+	var paso: float = clampf(velocidad_ir * delta, 0.0, maxf(falta, 0.0))
+	var nueva: Vector2 = global_position.move_toward(destino, paso)
+	_mirar_hacia(nueva.x - global_position.x)
+	global_position = nueva
+	if falta <= 0.0 or paso >= falta:
+		_estado = Estado.AMENAZANDO
+		objetivo_alcanzado.emit(self, _objetivo)
 
 
 func _ir_hacia_el_regalo(delta: float) -> void:

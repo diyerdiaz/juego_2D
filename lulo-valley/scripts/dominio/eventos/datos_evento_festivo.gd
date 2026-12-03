@@ -24,6 +24,9 @@ const DIAS_POR_MES: Array[int] = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31
 @export var duracion_minutos: int = 0
 ## Nombre del nodo de la granja que ya contiene este evento (no se instancia la escena).
 @export var nodo_residente: StringName = &""
+## Nombre del nodo residente de la granja en el que se apoya el evento (p. ej. los elfos de la
+## novena): el GestorEventos se lo entrega al evento antes de iniciarlo.
+@export var nodo_anfitrion: StringName = &""
 ## Si es mayor que 0, mientras el evento está en marcha la hora límite se aplaza hasta este
 ## minuto (no se manda a dormir a las 2:00). Debe pasar de la hora límite normal.
 @export var extiende_noche_hasta: int = 0
@@ -35,6 +38,10 @@ func texto_fecha() -> String:
 
 func es_residente() -> bool:
 	return nodo_residente != &""
+
+
+func tiene_anfitrion() -> bool:
+	return nodo_anfitrion != &""
 
 
 func extiende_la_noche() -> bool:

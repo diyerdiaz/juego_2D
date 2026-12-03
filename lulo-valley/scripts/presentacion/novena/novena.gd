@@ -26,6 +26,7 @@ const ARCO_FIN_GRADOS: float = 20.0
 var elfos: Array[Elfo] = []
 
 var _activa: bool = false
+var _en_espera: bool = false
 var _preparada: bool = false
 var _corriendo: bool = false
 var _indice: int = -1
@@ -78,6 +79,28 @@ func indice_actual() -> int:
 
 func portavoz() -> Elfo:
 	return elfos[clampi(indice_portavoz, 0, elfos.size() - 1)]
+
+
+## True mientras otro evento (José y María) tiene callados a los elfos.
+func en_espera() -> bool:
+	return _en_espera
+
+
+## Calla a los elfos (sin globos ni guion) para que otro evento los use. Solo la pide un evento.
+func pausar_guion() -> void:
+	if not _corriendo:
+		return
+	_corriendo = false
+	_en_espera = true
+	for elfo: Elfo in elfos:
+		elfo.cerrar_globo()
+
+
+## Devuelve a los elfos a su guion si estaban en espera (si no, no toca nada).
+func reanudar_guion() -> void:
+	if _en_espera and _activa:
+		_en_espera = false
+		iniciar()
 
 
 func en_pausa() -> bool:
