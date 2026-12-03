@@ -1,0 +1,18 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/presentacion/novena/elfo.gd" id="1_elfo"]
+[ext_resource type="PackedScene" path="res://scenes/ui/globo_dialogo.tscn" id="2_globo"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/jose_maria/jose_frames.tres" id="3_jose"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/jose_maria/maria_frames.tres" id="4_maria"]
+
+[node name="Peregrino" type="Node2D"]
+script = ExtResource("1_elfo")
+variantes = Array[SpriteFrames]([ExtResource("3_jose"), ExtResource("4_maria")])
+escena_globo = ExtResource("2_globo")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("3_jose")
+animation = &"quieto"
+
+[node name="PuntoGlobo" type="Marker2D" parent="."]
+position = Vector2(0, -22)
