@@ -11,6 +11,7 @@ const ZOOM_DEMO: Vector2 = Vector2(2.4, 2.4)
 const FECHA_NOVENA: Dictionary = {"year": 2026, "month": 12, "day": 16}
 const NOMBRE_DEL_EVENTO: StringName = &"novena_jose_maria"
 const POSICION_INICIAL: Vector2 = Vector2(235, -20)
+const PUESTO_DE_ESPECTADOR: Vector2 = Vector2(625, -100)
 const VELOCIDAD_DEL_JUGADOR: float = 130.0
 const DISTANCIA_PARA_USAR_E: float = 26.0
 const CERCA_DEL_GRUNON: Vector2 = Vector2(0, -6)
@@ -51,6 +52,7 @@ var _vigilando: bool = false
 @onready var _camara: Camera2D = $Granja/Jugador/Camera2D
 @onready var _reloj: RelojMundo = $Granja/RelojMundo
 @onready var _gestor: GestorEventos = $Granja/GestorEventos
+@onready var _cartel: CartelEvento = $Granja/CartelEvento
 @onready var _texto: Label = $Narracion/Texto
 
 
@@ -112,6 +114,7 @@ func _empieza_la_novena() -> NovenaJoseMaria:
 
 func _proteger_a_los_peregrinos(evento: NovenaJoseMaria) -> void:
 	_texto.text = TEXTO_ACECHO
+	await _esperar_hasta(func() -> bool: return not _cartel.esta_visible())
 	var total: int = evento.hitos_acecho.size()
 	await _esperar_hasta(func() -> bool: return not evento.grunones.is_empty())
 	grunones_salieron = total
@@ -122,6 +125,8 @@ func _proteger_a_los_peregrinos(evento: NovenaJoseMaria) -> void:
 	_jugador.entrada_externa = Vector2.ZERO
 	atrapados = evento.atrapados()
 	_texto.text = TEXTO_ATRAPAR
+	_ir_a(PUESTO_DE_ESPECTADOR)
+	_camara.reset_smoothing()
 
 
 func _ver_llegada_y_canto(evento: NovenaJoseMaria) -> void:
