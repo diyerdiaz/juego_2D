@@ -178,7 +178,7 @@ lulo-valley/
   - Alternativa descartada: gdUnit4. No se encontró una versión declarada para 4.7 (la última vista apunta a 4.5).
 - **Comando único de verificación** (`./scripts_dev/check.sh`): tests, `gdlint`, `gdformat --check` e importación headless del proyecto sin errores.
 - **Cobertura:** no existe una herramienta madura de cobertura de líneas para GDScript. Ver riesgo R2.
-- **Git (manual de trabajo §1):** `main` (versiones estables) ← `develop` ← `feat/<nombre>`. Cada fase es una rama en un worktree aislado. Máximo 2 agentes a la vez. Merge `--no-ff` a `develop` tras la verificación y la auditoría.
+- **Git (manual de trabajo §1):** `main` (versiones estables) ← `develop` ← `feat/<nombre>`. Cada fase es una rama propia. Merge `--no-ff` a `develop` tras la verificación y la auditoría.
 - **Agentes:** el catálogo no tiene un especialista en Godot. Propuesta:
   - Implementación: `general-purpose`, con este plan y `PROJECT_CONTEXT.md` como contexto obligatorio.
   - Tests adicionales: `test-generator`.
