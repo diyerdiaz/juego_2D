@@ -100,7 +100,7 @@ img { max-width: 100%; display: block; }
 h1 {
 	margin: 0;
 	font-family: var(--pixel);
-	font-size: clamp(2.4rem, 9vw, 4.6rem);
+	font-size: clamp(1.6rem, 7.5vw, 4.2rem);
 	line-height: 1.15;
 	color: var(--dorado);
 	text-shadow: 4px 4px 0 var(--rojo-oscuro), 8px 8px 0 rgba(0, 0, 0, .35);

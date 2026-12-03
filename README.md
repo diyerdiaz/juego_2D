@@ -1,4 +1,4 @@
-# LULO VALLEY
+# NOCHES DE DICIEMBRE
 
 Juego 2D de granja hecho con **Godot 4**. Cuidas una pequeña finca colombiana donde se cultiva lulo, montas a caballo y, en diciembre, vives la Navidad colombiana con los elfos de la granja: la alborada, las velitas, la novena, Nochebuena y Año Nuevo.
 
@@ -98,7 +98,7 @@ Un solo comando genera las versiones para descargar (Web, Windows, Linux y Andro
 
 Necesita las plantillas de exportación de Godot de la misma versión del motor, y para Android un JDK 17 y el SDK de Android configurados en el editor de Godot. Las credenciales de firma de Android no van en el repositorio: se leen de las variables `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `GODOT_ANDROID_KEYSTORE_RELEASE_USER` y `GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD` (o de un archivo local indicado en `LULO_CREDENCIALES`). Ese archivo lleva una línea `CLAVE=valor` por cada una de esas tres variables, no se ejecuta como script y debe tener permisos 600 (`chmod 600 archivo`); si no, el script se detiene. Si falta algo, el script se detiene y explica qué.
 
-Resultado: `builds/lulo-valley-web.zip`, `builds/lulo-valley-windows.zip`, `builds/lulo-valley-linux.zip` y `builds/lulo-valley-android.apk`.
+Resultado: `builds/noches-de-diciembre-web.zip`, `builds/noches-de-diciembre-windows.zip`, `builds/noches-de-diciembre-linux.zip` y `builds/noches-de-diciembre-android.apk`.
 
 ## Página de descargas con Docker
 

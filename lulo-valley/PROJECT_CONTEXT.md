@@ -1,4 +1,4 @@
-# PROJECT_CONTEXT: Lulo Valley
+# PROJECT_CONTEXT: Noches de Diciembre
 
 Contexto fijo para cualquier asistente de IA. Léelo antes de escribir código. Plan completo: `../docs/plan-lulo-valley.md`.
 

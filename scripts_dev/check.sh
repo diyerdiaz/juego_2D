@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Verificación única de Lulo Valley: importación, tests GUT, lint y formato.
+# Verificación única de Noches de Diciembre: importación, tests GUT, lint y formato.
 set -euo pipefail
 
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

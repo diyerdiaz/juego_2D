@@ -1,7 +1,14 @@
 extends GutTest
 
 const NOMBRE: String = "Noches de Diciembre"
-const ANTIGUOS: Array[String] = ["lulo valley", "lulo-valley-", "lulovalley"]
+const ANTIGUOS: Array[String] = [
+	"lulo valley",
+	"lulovalley",
+	"lulo-valley-web",
+	"lulo-valley-windows",
+	"lulo-valley-linux",
+	"lulo-valley-android",
+]
 const ARCHIVOS_PUBLICOS: Array[String] = [
 	"pagina/index.html",
 	"Dockerfile",

@@ -1,4 +1,4 @@
-# Sirve la página navideña de LULO VALLEY y la versión Web del juego.
+# Sirve la página navideña de Noches de Diciembre y la versión Web del juego.
 # Antes de construir: ./scripts_dev/exportar.sh (genera builds/).
 FROM nginx:1.27-alpine
 
@@ -7,7 +7,7 @@ COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 
 COPY pagina/ /usr/share/nginx/html/
 COPY builds/web/ /usr/share/nginx/html/jugar/
-COPY builds/lulo-valley-android.apk builds/lulo-valley-windows.zip builds/lulo-valley-linux.zip /usr/share/nginx/html/descargas/
+COPY builds/noches-de-diciembre-android.apk builds/noches-de-diciembre-windows.zip builds/noches-de-diciembre-linux.zip /usr/share/nginx/html/descargas/
 
 EXPOSE 80
 

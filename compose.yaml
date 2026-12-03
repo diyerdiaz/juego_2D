@@ -2,8 +2,8 @@
 services:
   pagina:
     build: .
-    image: lulo-valley-pagina:latest
-    container_name: lulo-valley-pagina
+    image: noches-de-diciembre-pagina:latest
+    container_name: noches-de-diciembre-pagina
     ports:
       - "8080:80"
     restart: unless-stopped

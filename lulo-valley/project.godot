@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="Lulo Valley"
+config/name="Noches de Diciembre"
 run/main_scene="res://scenes/arranque.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 

@@ -1,6 +1,6 @@
 # Créditos de arte y audio
 
-Todo el arte de Lulo Valley es propio, generado por código (`scripts_dev/generar_*.gd`). El audio también es propio: sintetizado por código (chiptune), sin archivos con derechos.
+Todo el arte de Noches de Diciembre es propio, generado por código (`scripts_dev/generar_*.gd`). El audio también es propio: sintetizado por código (chiptune), sin archivos con derechos.
 
 | Recurso | Origen |
 |---|---|

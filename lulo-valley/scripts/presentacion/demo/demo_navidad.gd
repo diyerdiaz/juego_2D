@@ -53,7 +53,7 @@ func _ejecutar() -> void:
 
 
 func _acto_recorrido() -> bool:
-	await _narrar("Es Navidad en Lulo Valley", PAUSA_CORTA)
+	await _narrar("Es Navidad en Noches de Diciembre", PAUSA_CORTA)
 	if not is_inside_tree():
 		return false
 	_texto.text = "Muñeco de nieve y Papá Noel se mueven sin parar"

@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 PUERTO="${PUERTO:-8080}"
-DESCARGAS=(lulo-valley-android.apk lulo-valley-windows.zip lulo-valley-linux.zip)
+DESCARGAS=(noches-de-diciembre-android.apk noches-de-diciembre-windows.zip noches-de-diciembre-linux.zip)
 for falta in pagina/index.html builds/web/index.html; do
 	[[ -f "$falta" ]] || { echo "FALLO: falta $falta (ejecuta antes ./scripts_dev/exportar.sh)" >&2; exit 1; }
 done

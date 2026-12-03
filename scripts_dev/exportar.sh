@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Genera las versiones de LULO VALLEY para descargar en builds/ (ignorada por git):
-#   builds/web/index.html + lulo-valley-web.zip, lulo-valley-windows.zip,
-#   lulo-valley-linux.zip y lulo-valley-android.apk
+# Genera las versiones de Noches de Diciembre para descargar en builds/ (ignorada por git):
+#   builds/web/index.html + noches-de-diciembre-web.zip, noches-de-diciembre-windows.zip,
+#   noches-de-diciembre-linux.zip y noches-de-diciembre-android.apk
 #
 # Credenciales de Android (nunca en el repositorio): variables de entorno
 #   GODOT_ANDROID_KEYSTORE_RELEASE_PATH / _USER / _PASSWORD
@@ -90,15 +90,15 @@ salida_import="$("$GODOT" --headless --path "$PROYECTO" --import 2>&1)" || {
 }
 
 exportar "Web" "$BUILDS/web/index.html"
-(cd "$BUILDS/web" && zip -qr ../lulo-valley-web.zip .)
+(cd "$BUILDS/web" && zip -qr ../noches-de-diciembre-web.zip .)
 
-exportar "Windows Desktop" "$BUILDS/windows/LuloValley.exe"
-(cd "$BUILDS/windows" && zip -qr ../lulo-valley-windows.zip .)
+exportar "Windows Desktop" "$BUILDS/windows/Noches de Diciembre.exe"
+(cd "$BUILDS/windows" && zip -qr ../noches-de-diciembre-windows.zip .)
 
-exportar "Linux" "$BUILDS/linux/LuloValley.x86_64"
-(cd "$BUILDS/linux" && zip -qr ../lulo-valley-linux.zip .)
+exportar "Linux" "$BUILDS/linux/Noches de Diciembre.x86_64"
+(cd "$BUILDS/linux" && zip -qr ../noches-de-diciembre-linux.zip .)
 
-exportar "Android" "$BUILDS/lulo-valley-android.apk"
+exportar "Android" "$BUILDS/noches-de-diciembre-android.apk"
 
 echo "==> Resultado en $BUILDS"
 ls -lh "$BUILDS"/*.zip "$BUILDS"/*.apk
