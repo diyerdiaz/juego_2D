@@ -10,6 +10,7 @@ const FECHA_17: Dictionary = {"year": 2026, "month": 12, "day": 17}
 const HOLGURA: float = 18.0
 const PASO_DE_MUESTREO: float = 16.0
 const CUERPO: Vector2 = Vector2(12, 10)
+const ALCANCE_A_PIE: float = 24.0
 
 var _granja: Node2D
 var _gestor: GestorEventos
@@ -122,19 +123,39 @@ func test_la_ruta_esta_dentro_del_mapa_y_libre_de_muros() -> void:
 		distancia += PASO_DE_MUESTREO
 
 
-func test_los_grunones_salen_dentro_del_mapa_y_en_sitio_pisable() -> void:
+func test_los_grunones_salen_sobre_la_ruta_en_sitio_alcanzable_a_pie() -> void:
 	_gestor.lanzar_vista_previa(FICHA)
 	await wait_physics_frames(2)
 	var espacio: PhysicsDirectSpaceState2D = _granja.get_world_2d().direct_space_state
 	var evento: NovenaJoseMaria = _evento()
 	var area: Rect2 = (_granja.get_node("BordesMapa") as BordesMapa).area
+	var jugador := _granja.get_node("Jugador") as Node2D
+	var celdas: Array[Vector2] = AlcanceMapa.celdas_alcanzables(
+		espacio, area, jugador.global_position
+	)
+	var largo: float = evento.ruta_caminata.longitud()
 	for fraccion: float in evento.hitos_acecho:
-		for lado: float in [-1.0, 1.0]:
-			var distancia: float = fraccion * evento.ruta_caminata.longitud()
-			var base: Vector2 = evento.ruta_caminata.posicion_en(distancia)
-			var normal: Vector2 = evento.ruta_caminata.direccion_en(distancia).orthogonal()
-			var salida: Vector2 = (
-				evento.global_position + base + normal * lado * evento.separacion_acecho
-			)
+		for adelante: bool in [true, false]:
+			var local: Vector2 = evento.punto_de_aparicion(fraccion * largo, adelante)
+			var salida: Vector2 = evento.global_position + local
 			assert_true(area.grow(-HOLGURA).has_point(salida), "fuera del mapa: %s" % salida)
 			assert_true(AlcanceMapa.libre(espacio, salida, CUERPO), "salida bloqueada: %s" % salida)
+			assert_true(
+				AlcanceMapa.cerca_de_alguna(celdas, salida, ALCANCE_A_PIE),
+				"el jugador no llega a pie a %s" % salida
+			)
+
+
+func test_el_punto_de_salida_de_los_peregrinos_es_alcanzable_a_pie() -> void:
+	_gestor.lanzar_vista_previa(FICHA)
+	await wait_physics_frames(2)
+	var espacio: PhysicsDirectSpaceState2D = _granja.get_world_2d().direct_space_state
+	var evento: NovenaJoseMaria = _evento()
+	var area: Rect2 = (_granja.get_node("BordesMapa") as BordesMapa).area
+	var jugador := _granja.get_node("Jugador") as Node2D
+	var celdas: Array[Vector2] = AlcanceMapa.celdas_alcanzables(
+		espacio, area, jugador.global_position
+	)
+	assert_true(
+		AlcanceMapa.cerca_de_alguna(celdas, evento.global_position + evento.ruta[0], ALCANCE_A_PIE)
+	)

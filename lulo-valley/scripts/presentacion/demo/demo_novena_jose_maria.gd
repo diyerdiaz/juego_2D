@@ -16,13 +16,16 @@ const VELOCIDAD_DEL_JUGADOR: float = 130.0
 const DISTANCIA_PARA_USAR_E: float = 26.0
 const CERCA_DEL_GRUNON: Vector2 = Vector2(0, -6)
 const ESPERA_MAXIMA: float = 120.0
-const LIMITE_DE_PERSECUCION: float = 90.0
+const LIMITE_DE_PERSECUCION: float = 400.0
 const ACELERACION_EN_PRUEBAS: float = 4.0
-const PAUSA_AVISO: float = 3.0
+const PAUSA_AVISO: float = 1.5
+const CERCA_DE_JOSE: Vector2 = Vector2(-26, 8)
+const DISTANCIA_DE_ESCOLTA: float = 30.0
+const ACELERACION_DE_LA_MUESTRA: float = 4.0
 const PAUSA_FINAL: float = 2.0
-const TEXTO_AVISO: String = "1. 16 de diciembre: José y María van a la novena"
-const TEXTO_ACECHO: String = "2. Los Gruñones se les acercan: ¡a protegerlos!"
-const TEXTO_SUSTO: String = "3. Si los alcanzan, se detienen asustados"
+const TEXTO_AVISO: String = "1. 16 de diciembre: José y María te esperan al otro lado de la granja"
+const TEXTO_ACECHO: String = "2. Llegas, te piden protección y empiezan a caminar"
+const TEXTO_SUSTO: String = "3. Los Gruñones atacan por el camino: si los alcanzan, se asustan"
 const TEXTO_ATRAPAR: String = "4. Los atrapas con contacto o con E y siguen su camino"
 const TEXTO_LLEGADA: String = "5. Llegan a la novena"
 const TEXTO_CANTO: String = "6. Cantan con los elfos, un verso a la vez"
@@ -87,6 +90,8 @@ func _physics_process(_delta: float) -> void:
 func _ejecutar() -> void:
 	if ritmo <= 0.0:
 		Engine.time_scale = ACELERACION_EN_PRUEBAS
+	else:
+		Engine.time_scale = ACELERACION_DE_LA_MUESTRA
 	var evento: NovenaJoseMaria = await _empieza_la_novena()
 	if evento != null:
 		await _proteger_a_los_peregrinos(evento)
@@ -106,23 +111,24 @@ func _empieza_la_novena() -> NovenaJoseMaria:
 		return null
 	_vigilando = true
 	total_versos = evento.datos.versos.size()
-	hubo_aviso = evento.jose.globo_actual() != null
 	evento.grunon_alcanzo_a_los_peregrinos.connect(func() -> void: se_asustaron = true)
+	await _esperar_hasta(func() -> bool: return not _cartel.esta_visible())
 	await _esperar(PAUSA_AVISO)
 	return evento
 
 
 func _proteger_a_los_peregrinos(evento: NovenaJoseMaria) -> void:
 	_texto.text = TEXTO_ACECHO
-	await _esperar_hasta(func() -> bool: return not _cartel.esta_visible())
-	var total: int = evento.hitos_acecho.size()
-	await _esperar_hasta(func() -> bool: return not evento.grunones.is_empty())
-	grunones_salieron = total
+	_ir_a(evento.global_position + evento.ruta[0] + CERCA_DE_JOSE)
+	_camara.reset_smoothing()
+	await _esperar_hasta(evento.en_marcha)
+	hubo_aviso = evento.jose.globo_actual() != null
 	_texto.text = TEXTO_SUSTO
 	_persiguiendo = true
-	await _esperar_hasta(func() -> bool: return evento.atrapados() >= total, LIMITE_DE_PERSECUCION)
+	await _esperar_hasta(func() -> bool: return evento.escolta.llegaron(), LIMITE_DE_PERSECUCION)
 	_persiguiendo = false
 	_jugador.entrada_externa = Vector2.ZERO
+	grunones_salieron = evento.hitos_acecho.size()
 	atrapados = evento.atrapados()
 	_texto.text = TEXTO_ATRAPAR
 	_ir_a(PUESTO_DE_ESPECTADOR)
@@ -172,7 +178,7 @@ func _perseguir_al_mas_cercano() -> void:
 	var evento := get_node_or_null("Granja/NovenaJoseMaria") as NovenaJoseMaria
 	var objetivo: Grunon = _grunon_mas_cercano(evento)
 	if objetivo == null:
-		_jugador.entrada_externa = Vector2.ZERO
+		_escoltar(evento)
 		return
 	if ritmo <= 0.0:
 		_ir_a(objetivo.global_position + CERCA_DEL_GRUNON)
@@ -182,6 +188,17 @@ func _perseguir_al_mas_cercano() -> void:
 	_jugador.entrada_externa = hacia.normalized()
 	if hacia.length() <= DISTANCIA_PARA_USAR_E:
 		_jugador.interactuar()
+
+
+## Sin Gruñones a la vista, va tras María por el camino (que siempre es transitable).
+func _escoltar(evento: NovenaJoseMaria) -> void:
+	var destino: Vector2 = evento.maria.global_position
+	if ritmo <= 0.0:
+		_ir_a(destino)
+		return
+	var hacia: Vector2 = destino - _jugador.global_position
+	var lejos: bool = hacia.length() > DISTANCIA_DE_ESCOLTA
+	_jugador.entrada_externa = hacia.normalized() if lejos else Vector2.ZERO
 
 
 func _grunon_mas_cercano(evento: NovenaJoseMaria) -> Grunon:
@@ -195,7 +212,7 @@ func _grunon_mas_cercano(evento: NovenaJoseMaria) -> Grunon:
 
 
 func _se_puede_atrapar(grunon: Grunon) -> bool:
-	return grunon.estado() in [Grunon.Estado.ACECHANDO, Grunon.Estado.AMENAZANDO]
+	return grunon.estado() == Grunon.Estado.AMENAZANDO
 
 
 func _esta_mas_cerca(grunon: Grunon, otro: Grunon) -> bool:

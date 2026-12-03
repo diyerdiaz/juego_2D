@@ -28,7 +28,7 @@ const MAXIMO_VARIANTES_GRUNON: int = 4
 @export var rezago: float = 26.0
 ## Fracciones (0..1) del recorrido en que sale un Gruñón.
 @export var hitos_acecho: PackedFloat32Array = PackedFloat32Array()
-## A qué distancia, al costado de la ruta, aparece cada Gruñón.
+## A qué distancia, sobre la ruta, aparece cada Gruñón respecto a José.
 @export var separacion_acecho: float = 100.0
 @export var velocidad_grunones: float = 70.0
 ## Segundos que un Gruñón puede amenazar sin que lo atrapen: luego se rinde y huye.
@@ -37,8 +37,10 @@ const MAXIMO_VARIANTES_GRUNON: int = 4
 @export var llegada_maria: Vector2 = Vector2(14, 12)
 ## Segundos que se quedan quietos tras el último verso antes de cerrar el evento.
 @export var pausa_final: float = 4.0
-@export var mensaje_espera: String = "José y María te esperan al otro lado de la granja. ¡Ve a buscarlos!"
-@export var mensaje_inicio: String = "¡Protege a José y a María! Atrapa a Los Gruñones que se acerquen."
+@export
+var mensaje_espera: String = "José y María te esperan al otro lado de la granja. ¡Ve a buscarlos!"
+@export
+var mensaje_inicio: String = "¡Protege a José y a María! Atrapa a Los Gruñones que se acerquen."
 @export var mensaje_alcanzados: String = "¡Un Gruñón los alcanzó! ¡Atrápalo para que sigan!"
 @export var mensaje_alivio: String = "¡Bien! Siguen su camino hacia la novena."
 @export var mensaje_llegada: String = "¡Llegaron a la novena! Escucha el canto."
@@ -238,15 +240,21 @@ func _animar(accion: StringName) -> void:
 	maria.actuar(accion)
 
 
-## Un Gruñón sale al costado de la ruta y va por José o por María, por turnos.
+## Punto (relativo al evento) donde sale un Gruñón: sobre la propia ruta, `separacion_acecho` px
+## por delante o por detrás de José, así siempre es un sitio por donde el jugador puede pisar.
+func punto_de_aparicion(distancia_de_jose: float, adelante: bool) -> Vector2:
+	var signo: float = 1.0 if adelante else -1.0
+	return ruta_caminata.posicion_en(distancia_de_jose + signo * separacion_acecho)
+
+
+## Un Gruñón sale al encuentro de José o de María, por turnos, alternando delante y detrás.
 func _enviar_grunon() -> void:
 	var victima: Elfo = jose if _enviados % 2 == 0 else maria
-	var lado: float = 1.0 if floori(_enviados / 2.0) % 2 == 0 else -1.0
-	var normal: Vector2 = ruta_caminata.direccion_en(escolta.distancia_de_jose()).orthogonal()
+	var adelante: bool = floori(_enviados / 2.0) % 2 == 0
 	var grunon := escena_grunon.instantiate() as Grunon
 	grunon.variante = _enviados % MAXIMO_VARIANTES_GRUNON
 	grunon.velocidad_ir = velocidad_grunones
-	grunon.position = victima.position + normal * lado * separacion_acecho
+	grunon.position = punto_de_aparicion(escolta.distancia_de_jose(), adelante)
 	add_child(grunon)
 	grunon.objetivo_alcanzado.connect(_al_alcanzar)
 	grunon.atrapado.connect(_al_atrapar)
