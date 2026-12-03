@@ -5,6 +5,7 @@ extends Node2D
 ## mundo pero no se tiñe de noche; el destello y el texto van en una capa de pantalla.
 
 signal cohete_lanzado
+signal cohete_lanzado_por(lanzador: Node2D)
 signal explosion_ocurrida(posicion: Vector2)
 signal texto_terminado
 
@@ -43,6 +44,9 @@ const CHISPAS_TEXTO: int = 70
 const VIDA_CHISPAS_TEXTO: float = 0.9
 
 @export var datos: DatosFuegos
+## Quienes tiran los cohetes (p. ej. los elfos): salen de su posición, por turnos. Sin lanzadores,
+## salen desde el suelo del cielo.
+var lanzadores: Array[Node2D] = []
 
 var activo: bool = false
 var cohetes_lanzados: int = 0
@@ -50,6 +54,7 @@ var explosiones: int = 0
 var volcanes_encendidos: int = 0
 
 var _pendiente: float = 0.0
+var _turno_lanzador: int = 0
 var _azar := RandomNumberGenerator.new()
 var _rampa: Gradient = null
 var _tween_destello: Tween = null
@@ -96,12 +101,24 @@ func avanzar(delta: float) -> void:
 
 func lanzar_cohete() -> Node2D:
 	var trayecto: Array[Vector2] = _trayecto_al_azar()
-	var cohete: Node2D = _crear_cohete(trayecto[0])
+	var lanzador: Node2D = _siguiente_lanzador()
+	var salida: Vector2 = trayecto[0] if lanzador == null else lanzador.global_position
+	var cohete: Node2D = _crear_cohete(salida)
 	_capa_mundo.add_child(cohete)
 	_elevar(cohete, trayecto[1], _color_al_azar())
 	cohetes_lanzados += 1
 	cohete_lanzado.emit()
+	if lanzador != null:
+		cohete_lanzado_por.emit(lanzador)
 	return cohete
+
+
+func _siguiente_lanzador() -> Node2D:
+	var vivos: Array[Node2D] = lanzadores.filter(is_instance_valid)
+	if vivos.is_empty():
+		return null
+	_turno_lanzador += 1
+	return vivos[(_turno_lanzador - 1) % vivos.size()]
 
 
 func explotar_en(posicion: Vector2, color: Color) -> CPUParticles2D:

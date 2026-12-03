@@ -54,3 +54,5 @@ func _crear_elfos() -> void:
 		add_child(elfo)
 		elfo.actuar(celebracion.accion)
 		elfos.append(elfo)
+		if _fuegos != null:
+			_fuegos.lanzadores.append(elfo)
