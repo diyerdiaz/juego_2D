@@ -45,10 +45,7 @@ func test_al_terminar_los_globos_de_los_elfos_se_cierran_antes_de_reanudar() -> 
 	crear_evento()
 	evento.avanzar(10000.0)
 	await esperar_a(func() -> bool: return evento.esta_completado())
-	var globos_previos: Array[GloboDialogo] = []
-	for elfo: Elfo in novena.elfos:
-		if elfo.globo_actual() != null:
-			globos_previos.append(elfo.globo_actual())
+	var globo: GloboDialogo = novena.elfos[0].decir("Prueba", 30.0)
+	assert_not_null(novena.elfos[0].globo_actual())
 	evento.finalizar()
-	for globo: GloboDialogo in globos_previos:
-		assert_true(globo.is_queued_for_deletion() or not is_instance_valid(globo))
+	assert_true(globo.is_queued_for_deletion(), "el globo abierto se cerró")
