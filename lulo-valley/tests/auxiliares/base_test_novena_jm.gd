@@ -11,6 +11,7 @@ const ESPERA: float = 10.0
 const DURACION_GLOBO_CORTA: float = 0.3
 const PAUSA_CORTA: float = 0.1
 const HITOS_DE_PRUEBA: PackedFloat32Array = [0.05, 0.1]
+const DISTANCIA_MINIMA_A_LA_NOVENA: float = 900.0
 
 var escenario: Node2D
 var novena: Novena
@@ -36,7 +37,9 @@ func after_each() -> void:
 
 
 ## Crea el evento suelto. Sin `hitos` no sale ningún Gruñón (la ruta se recorre sin sobresaltos).
-func crear_evento(con_anfitrion: bool = true, con_grunones: bool = false) -> NovenaJoseMaria:
+func crear_evento(
+	con_anfitrion: bool = true, con_grunones: bool = false, en_marcha: bool = true
+) -> NovenaJoseMaria:
 	evento = ESCENA.instantiate() as NovenaJoseMaria
 	evento.fecha = FECHA
 	evento.position = FICHA.posicion
@@ -49,6 +52,8 @@ func crear_evento(con_anfitrion: bool = true, con_grunones: bool = false) -> Nov
 		evento.anfitrion = novena
 	escenario.add_child(evento)
 	evento.iniciar()
+	if en_marcha:
+		evento.empezar_marcha()
 	return evento
 
 

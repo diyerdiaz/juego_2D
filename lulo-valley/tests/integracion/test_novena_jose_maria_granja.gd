@@ -122,8 +122,10 @@ func test_la_ruta_esta_dentro_del_mapa_y_libre_de_muros() -> void:
 		distancia += PASO_DE_MUESTREO
 
 
-func test_los_grunones_salen_dentro_del_mapa() -> void:
+func test_los_grunones_salen_dentro_del_mapa_y_en_sitio_pisable() -> void:
 	_gestor.lanzar_vista_previa(FICHA)
+	await wait_physics_frames(2)
+	var espacio: PhysicsDirectSpaceState2D = _granja.get_world_2d().direct_space_state
 	var evento: NovenaJoseMaria = _evento()
 	var area: Rect2 = (_granja.get_node("BordesMapa") as BordesMapa).area
 	for fraccion: float in evento.hitos_acecho:
@@ -134,4 +136,5 @@ func test_los_grunones_salen_dentro_del_mapa() -> void:
 			var salida: Vector2 = (
 				evento.global_position + base + normal * lado * evento.separacion_acecho
 			)
-			assert_true(area.has_point(salida), "salida fuera del mapa: %s" % salida)
+			assert_true(area.grow(-HOLGURA).has_point(salida), "fuera del mapa: %s" % salida)
+			assert_true(AlcanceMapa.libre(espacio, salida, CUERPO), "salida bloqueada: %s" % salida)
