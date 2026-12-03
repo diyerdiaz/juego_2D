@@ -127,7 +127,7 @@ func test_los_grunones_salen_dentro_del_mapa() -> void:
 	var evento: NovenaJoseMaria = _evento()
 	var area: Rect2 = (_granja.get_node("BordesMapa") as BordesMapa).area
 	for fraccion: float in evento.hitos_acecho:
-		for lado in [-1.0, 1.0]:
+		for lado: float in [-1.0, 1.0]:
 			var distancia: float = fraccion * evento.ruta_caminata.longitud()
 			var base: Vector2 = evento.ruta_caminata.posicion_en(distancia)
 			var normal: Vector2 = evento.ruta_caminata.direccion_en(distancia).orthogonal()

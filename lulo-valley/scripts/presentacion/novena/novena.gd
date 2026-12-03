@@ -98,8 +98,10 @@ func pausar_guion() -> void:
 
 ## Devuelve a los elfos a su guion si estaban en espera (si no, no toca nada).
 func reanudar_guion() -> void:
-	if _en_espera and _activa:
-		_en_espera = false
+	if not _en_espera:
+		return
+	_en_espera = false
+	if _activa:
 		iniciar()
 
 

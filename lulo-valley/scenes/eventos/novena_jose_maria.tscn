@@ -1,0 +1,51 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/presentacion/eventos/novena_jose_maria.gd" id="1_evento"]
+[ext_resource type="PackedScene" path="res://scenes/entidades/peregrino.tscn" id="2_peregrino"]
+[ext_resource type="PackedScene" path="res://scenes/eventos/grunon.tscn" id="3_grunon"]
+[ext_resource type="Resource" path="res://datos/eventos/celebraciones/novena_jose_maria.tres" id="4_datos"]
+
+[node name="NovenaJoseMaria" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_evento")
+escena_peregrino = ExtResource("2_peregrino")
+escena_grunon = ExtResource("3_grunon")
+datos = ExtResource("4_datos")
+ruta = PackedVector2Array(-290, 92, -30, 92, 0, 40)
+hitos_acecho = PackedFloat32Array(0.2, 0.45, 0.7)
+
+[node name="TemporizadorCanto" type="Timer" parent="."]
+one_shot = true
+
+[node name="Marcador" type="CanvasLayer" parent="."]
+layer = 20
+visible = false
+
+[node name="Panel" type="PanelContainer" parent="Marcador"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -240.0
+offset_top = 64.0
+offset_right = 240.0
+offset_bottom = 116.0
+grow_horizontal = 2
+
+[node name="Caja" type="VBoxContainer" parent="Marcador/Panel"]
+layout_mode = 2
+
+[node name="Contador" type="Label" parent="Marcador/Panel/Caja"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Gruñones atrapados: 0 / 3"
+horizontal_alignment = 1
+
+[node name="Mensaje" type="Label" parent="Marcador/Panel/Caja"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+autowrap_mode = 3

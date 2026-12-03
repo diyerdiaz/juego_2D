@@ -58,6 +58,7 @@ func test_un_grunon_que_los_alcanza_los_detiene_y_uno_solo_grita() -> void:
 	assert_eq(evento.jose.position, antes, "no avanzan con un Gruñón encima")
 	assert_eq(evento.jose.animacion(), &"asustado")
 	assert_eq(evento.maria.animacion(), &"asustado")
+	await wait_seconds(0.1)
 	assert_eq(globos_visibles(), 1)
 
 

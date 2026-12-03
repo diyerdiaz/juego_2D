@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DatosEventoFestivo" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/dominio/eventos/datos_evento_festivo.gd" id="1_datos"]
+[ext_resource type="PackedScene" path="res://scenes/eventos/novena_jose_maria.tscn" id="2_escena"]
+
+[resource]
+script = ExtResource("1_datos")
+id = &"novena_jose_maria"
+nombre = "Primera noche de la novena"
+descripcion = "El 16 de diciembre empieza la novena. José y María buscan posada hacia el pesebre: protégelos de Los Gruñones y canta con ellos."
+mes = 12
+dia = 16
+hora_inicio_juego = 1260
+escena = ExtResource("2_escena")
+posicion = Vector2(560, -124)
+nodo_anfitrion = &"Novena"
+extiende_noche_hasta = 1890
