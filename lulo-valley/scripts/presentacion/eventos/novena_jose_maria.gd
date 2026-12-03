@@ -28,7 +28,7 @@ const MAXIMO_VARIANTES_GRUNON: int = 4
 ## Fracciones (0..1) del recorrido en que sale un Gruñón.
 @export var hitos_acecho: PackedFloat32Array = PackedFloat32Array()
 ## A qué distancia, al costado de la ruta, aparece cada Gruñón.
-@export var separacion_acecho: float = 130.0
+@export var separacion_acecho: float = 100.0
 @export var velocidad_grunones: float = 70.0
 @export var llegada_jose: Vector2 = Vector2(-14, 12)
 @export var llegada_maria: Vector2 = Vector2(14, 12)

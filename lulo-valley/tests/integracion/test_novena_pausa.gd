@@ -75,9 +75,8 @@ func test_pausada_ignora_la_bienvenida() -> void:
 func test_si_la_novena_se_apaga_en_espera_reanudar_limpia_la_espera() -> void:
 	var novena := _crear()
 	novena.pausar_guion()
-	TemporadaNavidad.fecha_forzada = {"year": 2026, "month": 12, "day": 1}
+	novena.fecha = {"year": 2026, "month": 12, "day": 1}
 	novena.reevaluar()
 	novena.reanudar_guion()
 	assert_false(novena.en_espera())
 	assert_false(novena.corriendo())
-	TemporadaNavidad.fecha_forzada = {}
