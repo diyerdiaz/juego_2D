@@ -7,9 +7,9 @@ func test_el_proyecto_arranca_en_pantalla_completa() -> void:
 	assert_eq(_entero("display/window/size/mode"), DisplayServer.WINDOW_MODE_FULLSCREEN)
 
 
-func test_el_escalado_es_fraccional_y_mantiene_la_proporcion() -> void:
+func test_el_escalado_es_fraccional_y_se_adapta_a_pantallas_de_celular() -> void:
 	assert_eq(_texto("display/window/stretch/scale_mode"), "fractional")
-	assert_eq(_texto("display/window/stretch/aspect"), "keep")
+	assert_eq(_texto("display/window/stretch/aspect"), "expand")
 	assert_eq(_texto("display/window/stretch/mode"), "canvas_items")
 
 

@@ -52,6 +52,12 @@ Todo `CollisionObject2D` debe tener forma de colisión (ERR-02). Nombrar las cap
 ## InputMap (acciones en español)
 `mover_arriba`, `mover_abajo`, `mover_izquierda`, `mover_derecha` (WASD y flechas), `interactuar` (E), `usar_herramienta` (clic izquierdo, Espacio), `herramienta_siguiente` / `herramienta_anterior` (rueda), `abrir_inventario` (I, Tab), `pausar` (Esc, P), `menu_eventos` (F9: vista previa de eventos festivos, pausa el juego). Los nodos de UI con pausa usan `process_mode = PROCESS_MODE_ALWAYS`; restaurar `get_tree().paused = false` antes de cambiar de escena.
 
+## Controles táctiles
+- `ControlesTactiles` (`scenes/ui/controles_tactiles.tscn`, CanvasLayer capa 100, `PROCESS_MODE_ALWAYS`, hijo de la granja) crea por código un `JoystickTactil` (abajo izquierda) y `BotonTactil` para `usar_herramienta`, `interactuar`, `herramienta_siguiente`, `abrir_inventario`, `menu_eventos` (etiqueta "Eventos", bajo la barra del HUD; no hay botón de pausa porque nada escucha `pausar`). Arte propio dibujado con `_draw`.
+- Solo se ve si el detector inyectable (`configurar(Callable)`, por defecto `DeteccionTactil.hay_pantalla_tactil()`: `is_touchscreen_available` o features `mobile`/`web_android`/`web_ios`) devuelve true. Para ver los controles en PC, inyecta `func() -> bool: return true`.
+- Multitáctil: `_input` asigna cada índice de toque a un control (`procesar_evento`). `LogicaJoystick` (RefCounted) calcula vector analógico y zona muerta. `EmisorAccion` usa `Input.action_press/release` más `parse_input_event(InputEventAction)`: así valen `is_action_pressed` por consulta y por evento (`_unhandled_input`).
+- Los controles tienen `mouse_filter` STOP para que el ratón emulado del toque no dispare `usar_herramienta`. `MenuEventos` tiene un botón Cerrar. `project.godot`: stretch `canvas_items` + aspect `expand`, orientación horizontal, `emulate_mouse_from_touch`.
+
 ## Flujo y verificación
 - TDD con GUT 9.7.x: primero el test (`test:`), luego el código (`feat:`), luego `refactor:`. Tests en `tests/unit/` (dominio y aplicación) y `tests/integracion/`.
 - Verificación única desde la raíz del repo: `./scripts_dev/check.sh` (importación, compilación de scripts, GUT, `gdlint`, `gdformat --check`).

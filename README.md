@@ -27,6 +27,8 @@ Todo el arte y el sonido son propios, generados por código. No usa imágenes ni
 | Pausa | Esc o P |
 | Ver cualquier evento navideño sin esperar la fecha | F9 |
 
+**En celular (Android o navegador del celular)** aparecen controles en pantalla: un joystick abajo a la izquierda para caminar y, a la derecha, los botones Usar, E, Cambiar (herramienta), Mochila (inventario) y Eventos (el menú F9). Se pueden usar varios dedos a la vez. En PC con teclado no se muestran. El juego se abre en horizontal y la pantalla se adapta al celular. El menú F9 tiene un botón Cerrar para usarlo con el dedo.
+
 ## Cómo funciona
 
 ### La granja

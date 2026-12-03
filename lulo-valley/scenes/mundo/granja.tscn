@@ -34,6 +34,7 @@
 [ext_resource type="Script" path="res://scripts/presentacion/mundo/enlace_clima_exterior.gd" id="35_enlace_clima"]
 [ext_resource type="PackedScene" path="res://scenes/mundo/ciclo_dia.tscn" id="36_ciclo"]
 [ext_resource type="PackedScene" path="res://scenes/ui/menu_eventos.tscn" id="37_menu"]
+[ext_resource type="PackedScene" path="res://scenes/ui/controles_tactiles.tscn" id="99_tactil"]
 [ext_resource type="Script" path="res://scripts/presentacion/eventos/gestor_eventos.gd" id="38_gestor"]
 [ext_resource type="PackedScene" path="res://scenes/ui/cartel_evento.tscn" id="39_cartel"]
 [ext_resource type="PackedScene" path="res://scenes/navidad/camino_navideno.tscn" id="39_camino"]
@@ -190,6 +191,8 @@ clima = NodePath("../Jugador/Camera2D/ClimaNavidad")
 limites = NodePath("../LimitesCamara")
 
 [node name="MenuEventos" parent="." instance=ExtResource("37_menu")]
+
+[node name="ControlesTactiles" parent="." instance=ExtResource("99_tactil")]
 
 [node name="CartelEvento" parent="." instance=ExtResource("39_cartel")]
 

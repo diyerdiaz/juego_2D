@@ -43,7 +43,7 @@ func _leer_entrada() -> Vector2:
 
 
 func _unhandled_input(evento: InputEvent) -> void:
-	if not control_manual:
+	if not control_manual or _es_raton_emulado(evento):
 		return
 	if evento.is_action_pressed("usar_herramienta"):
 		usar_herramienta()
@@ -55,6 +55,11 @@ func _unhandled_input(evento: InputEvent) -> void:
 		_zona.anterior()
 	else:
 		_seleccionar_por_tecla(evento)
+
+
+## Un toque en la pantalla genera un clic emulado; solo el joystick y los botones deben actuar.
+func _es_raton_emulado(evento: InputEvent) -> bool:
+	return evento is InputEventMouseButton and evento.device == InputEvent.DEVICE_ID_EMULATION
 
 
 func mirar_hacia(direccion: Vector2) -> void:

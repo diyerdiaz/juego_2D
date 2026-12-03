@@ -13,10 +13,12 @@ var _abierto: bool = false
 var _pausa_previa: bool = false
 
 @onready var _lista: VBoxContainer = %Lista
+@onready var _boton_cerrar: Button = %BotonCerrar
 
 
 func _ready() -> void:
 	visible = false
+	_boton_cerrar.pressed.connect(cerrar)
 
 
 func _exit_tree() -> void:
@@ -38,6 +40,10 @@ func configurar(eventos: Array[DatosEventoFestivo]) -> void:
 
 func esta_abierto() -> bool:
 	return _abierto
+
+
+func boton_cerrar() -> Button:
+	return _boton_cerrar
 
 
 func botones() -> Array[Button]:
