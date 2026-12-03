@@ -8,7 +8,7 @@ extends EventoConElfos
 ## 3. El jugador persigue a los Gruñones por el bosque y los atrapa (contacto o E): recupera la
 ##    cerveza.
 ## 4. Las lleva a los elfos y las entrega con E (varias a la vez o una por una). Cada elfo recibe
-##    una, comenta y brinda. Con las cuatro entregadas hay pólvora y el evento termina.
+##    una y brinda; uno solo agradece. Con las cuatro entregadas hay pólvora y el evento termina.
 ## No hay prisa: no se cierra por tiempo (ver la ficha: `duracion_minutos = 0`). El reto dura
 ## hasta que termina el día de juego (o la noche extendida de la ficha, `extiende_noche_hasta`);
 ## si el día cambia antes de completarlo, el evento termina como cualquier otro.
@@ -70,6 +70,7 @@ var _en_juego: Dictionary = {}
 var _saltos: Dictionary = {}
 var _tween_mensaje: Tween = null
 var _aviso_permitido_desde_msec: int = 0
+var _agradecimientos: int = 0
 
 @onready var _zona_mesa: ZonaEntrega = $MesaCasa/ZonaMesa
 @onready var _botellas_de_mesa: Node2D = $MesaCasa/Botellas
@@ -167,7 +168,7 @@ func emboscar(punto: Vector2) -> void:
 	cervezas_robadas.emit(indices.size())
 
 
-## El jugador entrega lo que lleva: cada cerveza va a su elfo, que comenta y brinda. Devuelve
+## El jugador entrega lo que lleva: cada cerveza va a su elfo, que brinda, y uno agradece. Devuelve
 ## cuántas entregó (0 si no traía ninguna).
 func entregar() -> int:
 	if _completado or esta_terminando():
@@ -176,7 +177,8 @@ func entregar() -> int:
 	if indices.is_empty():
 		return 0
 	for indice in indices:
-		_recibir(elfos[indice % elfos.size()], indice)
+		elfos[indice % elfos.size()].actuar(accion_brindis)
+	_agradecer()
 	_actualizar_contador()
 	_mostrar_mensaje(mensaje_entrega)
 	cervezas_entregadas.emit(indices.size())
@@ -286,10 +288,11 @@ func _globo_sobre(personaje: Node2D, texto: String) -> void:
 	globo.mostrar(texto, duracion_aviso)
 
 
-func _recibir(elfo: Elfo, indice: int) -> void:
-	elfo.actuar(accion_brindis)
+## Un solo elfo habla por todos: varios globos a la vez se tapan y no se leen.
+func _agradecer() -> void:
 	var frases: PackedStringArray = celebracion.frases_entrega
-	elfo.decir(frases[indice % frases.size()], duracion_globo_entrega)
+	_portavoz().decir(frases[_agradecimientos % frases.size()], duracion_globo_entrega)
+	_agradecimientos += 1
 
 
 ## Lo que hace E junto a los elfos: entrega lo que lleva o, si llega con las manos vacías,

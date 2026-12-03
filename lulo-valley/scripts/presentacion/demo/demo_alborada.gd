@@ -3,7 +3,7 @@ extends Node2D
 ## Demostración guionizada del reto de la alborada en la granja real. El 1 de diciembre, a las
 ## 20:00, un elfo avisa que faltan las cervezas; el jugador las recoge con E en la mesa junto a
 ## su casa; al cruzar la línea del bosque Los Gruñones se las roban y huyen; las persigue y las
-## recupera; las entrega a los elfos con E; cada elfo comenta y brinda y hay pólvora. Cada paso
+## recupera; las entrega a los elfos con E; cada elfo brinda y uno agradece y hay pólvora. Cada paso
 ## espera la señal real del evento, no un tiempo fijo.
 
 signal demo_terminada
@@ -33,7 +33,7 @@ const TEXTO_CAMINO: String = "3. Las llevas hacia los elfos, por el bosque..."
 const TEXTO_ROBO: String = "4. ¡Los Gruñones te las roban y huyen!"
 const TEXTO_PERSECUCION: String = "5. Los persigues y los atrapas: recuperas cada cerveza"
 const TEXTO_ENTREGA: String = "6. Se las entregas a los elfos con E"
-const TEXTO_BRINDIS: String = "7. Cada elfo comenta y brinda: ¡pólvora y salud!"
+const TEXTO_BRINDIS: String = "7. Brindan y uno agradece: ¡pólvora y salud!"
 
 ## Con 0 (tests) los trayectos son saltos y no se espera tiempo de pantalla.
 @export var ritmo: float = 1.0
