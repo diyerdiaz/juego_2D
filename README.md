@@ -98,4 +98,18 @@ Un solo comando genera las versiones para descargar (Web, Windows, Linux y Andro
 
 Necesita las plantillas de exportación de Godot de la misma versión del motor, y para Android un JDK 17 y el SDK de Android configurados en el editor de Godot. Las credenciales de firma de Android no van en el repositorio: se leen de las variables `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `GODOT_ANDROID_KEYSTORE_RELEASE_USER` y `GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD` (o de un archivo local indicado en `LULO_CREDENCIALES`). Ese archivo lleva una línea `CLAVE=valor` por cada una de esas tres variables, no se ejecuta como script y debe tener permisos 600 (`chmod 600 archivo`); si no, el script se detiene. Si falta algo, el script se detiene y explica qué.
 
-Resultado: `builds/lulo-valley-web.zip` (subir marcado como "jugable en el navegador"), `builds/lulo-valley-windows.zip`, `builds/lulo-valley-linux.zip` y `builds/lulo-valley-android.apk`.
+Resultado: `builds/lulo-valley-web.zip`, `builds/lulo-valley-windows.zip`, `builds/lulo-valley-linux.zip` y `builds/lulo-valley-android.apk`.
+
+## Página de descargas con Docker
+
+La carpeta `pagina/` tiene la página navideña (solo de la temporada de Navidad) y `builds/` las versiones del juego (se crean con `./scripts_dev/exportar.sh`). Para verla en tu computador:
+
+```bash
+docker compose up -d --build   # abre http://localhost:8080
+docker compose down            # la apaga
+```
+
+- `/` muestra la página, `/jugar/` el juego en el navegador y `/descargas/` los archivos para Windows, Linux y Android.
+- `./scripts_dev/probar_docker.sh` la levanta, comprueba que responda y la apaga.
+
+**Sin Docker:** `./scripts_dev/ver_pagina.sh` muestra lo mismo en http://localhost:8080 usando el servidor que trae Python.

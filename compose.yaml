@@ -1,0 +1,14 @@
+# Abre la página en http://localhost:8080
+services:
+  pagina:
+    build: .
+    image: lulo-valley-pagina:latest
+    container_name: lulo-valley-pagina
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+      - /tmp

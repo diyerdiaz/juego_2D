@@ -1,0 +1,295 @@
+:root {
+	--noche: #0f1838;
+	--noche-2: #17224d;
+	--tarjeta: #1d2a5c;
+	--texto: #eef1ff;
+	--texto-suave: #b9c2e8;
+	--rojo: #d93b3b;
+	--rojo-oscuro: #a82727;
+	--verde: #2e9d5b;
+	--dorado: #ffd35c;
+	--radio: 14px;
+	--pixel: "Press Start 2P", monospace;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+	margin: 0;
+	background: var(--noche);
+	color: var(--texto);
+	font-family: "Nunito", system-ui, sans-serif;
+	font-size: 1.05rem;
+	line-height: 1.6;
+	overflow-x: hidden;
+}
+
+img { max-width: 100%; display: block; }
+
+/* Nieve */
+.nieve {
+	position: fixed;
+	inset: 0;
+	pointer-events: none;
+	z-index: 50;
+	background-image:
+		radial-gradient(2px 2px at 20px 30px, #fff 50%, transparent 51%),
+		radial-gradient(3px 3px at 120px 80px, #fff 50%, transparent 51%),
+		radial-gradient(2px 2px at 200px 160px, #fff 50%, transparent 51%),
+		radial-gradient(2px 2px at 60px 220px, #fff 50%, transparent 51%),
+		radial-gradient(3px 3px at 260px 260px, #fff 50%, transparent 51%);
+	background-size: 300px 300px;
+	opacity: .55;
+	animation: nevar 14s linear infinite;
+}
+
+@keyframes nevar {
+	from { background-position: 0 -300px; }
+	to { background-position: 60px 300px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.nieve { animation: none; }
+}
+
+/* Portada */
+.portada {
+	position: relative;
+	min-height: 92vh;
+	display: grid;
+	place-items: center;
+	text-align: center;
+	padding: 48px 16px;
+	overflow: hidden;
+}
+
+.portada__fondo {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	image-rendering: pixelated;
+	filter: brightness(.75);
+}
+
+.portada__velo {
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(180deg, rgba(15, 24, 56, .55) 0%, rgba(15, 24, 56, .7) 60%, var(--noche) 100%);
+}
+
+.portada__contenido {
+	position: relative;
+	max-width: 720px;
+}
+
+.etiqueta {
+	display: inline-block;
+	margin: 0 0 20px;
+	padding: 6px 14px;
+	border-radius: 999px;
+	background: rgba(46, 157, 91, .25);
+	border: 1px solid var(--verde);
+	font-weight: 700;
+	font-size: .9rem;
+}
+
+h1 {
+	margin: 0;
+	font-family: var(--pixel);
+	font-size: clamp(2.4rem, 9vw, 4.6rem);
+	line-height: 1.15;
+	color: var(--dorado);
+	text-shadow: 4px 4px 0 var(--rojo-oscuro), 8px 8px 0 rgba(0, 0, 0, .35);
+}
+
+.lema {
+	margin: 20px 0 8px;
+	font-family: var(--pixel);
+	font-size: clamp(.7rem, 2.6vw, 1rem);
+	line-height: 1.8;
+}
+
+.intro {
+	color: var(--texto-suave);
+	max-width: 560px;
+	margin: 12px auto 28px;
+}
+
+.acciones {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 14px;
+	justify-content: center;
+}
+
+.boton {
+	display: inline-block;
+	padding: 16px 28px;
+	border-radius: var(--radio);
+	font-family: var(--pixel);
+	font-size: .8rem;
+	text-decoration: none;
+	color: #fff;
+	transition: transform .15s, box-shadow .15s;
+}
+
+.boton:hover, .boton:focus-visible { transform: translateY(-3px); }
+.boton:focus-visible, .descarga:focus-visible { outline: 3px solid var(--dorado); outline-offset: 3px; }
+
+.boton--principal {
+	background: var(--rojo);
+	box-shadow: 0 5px 0 var(--rojo-oscuro);
+}
+
+.boton--secundario {
+	background: transparent;
+	border: 2px solid var(--texto);
+}
+
+/* Secciones */
+.seccion {
+	max-width: 1040px;
+	margin: 0 auto;
+	padding: 72px 16px;
+}
+
+h2 {
+	font-family: var(--pixel);
+	font-size: clamp(1.1rem, 4vw, 1.6rem);
+	text-align: center;
+	color: var(--dorado);
+	margin: 0 0 12px;
+	line-height: 1.5;
+}
+
+.subtitulo {
+	text-align: center;
+	color: var(--texto-suave);
+	margin: 0 0 48px;
+}
+
+/* Eventos */
+.evento {
+	display: grid;
+	grid-template-columns: 1.2fr 1fr;
+	gap: 32px;
+	align-items: center;
+	margin-bottom: 56px;
+}
+
+.evento--invertido img { order: 2; }
+
+.evento img {
+	border-radius: var(--radio);
+	image-rendering: pixelated;
+	border: 4px solid var(--noche-2);
+	box-shadow: 0 12px 30px rgba(0, 0, 0, .4);
+}
+
+.fecha {
+	display: inline-block;
+	padding: 4px 12px;
+	border-radius: 6px;
+	background: var(--rojo);
+	font-weight: 800;
+	font-size: .85rem;
+}
+
+.evento h3 {
+	font-family: var(--pixel);
+	font-size: 1rem;
+	line-height: 1.6;
+	margin: 14px 0 10px;
+}
+
+.evento p { color: var(--texto-suave); margin: 0; }
+
+/* Tarjetas */
+.seccion--tarjetas { max-width: none; background: var(--noche-2); }
+.seccion--tarjetas > * { max-width: 1040px; margin-left: auto; margin-right: auto; }
+
+.tarjetas {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+	gap: 20px;
+	margin-top: 40px;
+}
+
+.tarjeta {
+	background: var(--tarjeta);
+	border-radius: var(--radio);
+	padding: 24px;
+}
+
+.tarjeta__icono { font-size: 2rem; }
+.tarjeta h3 { margin: 8px 0; }
+.tarjeta p { margin: 0; color: var(--texto-suave); }
+
+kbd {
+	font-family: var(--pixel);
+	font-size: .65rem;
+	padding: 3px 6px;
+	border-radius: 4px;
+	background: var(--noche);
+	border: 1px solid var(--texto-suave);
+	color: var(--texto);
+	white-space: nowrap;
+}
+
+/* Descargas */
+.descargas {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+	gap: 18px;
+}
+
+.descarga {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	padding: 28px 16px;
+	text-align: center;
+	border-radius: var(--radio);
+	background: var(--tarjeta);
+	border: 2px solid transparent;
+	color: var(--texto);
+	text-decoration: none;
+	transition: transform .15s, border-color .15s;
+}
+
+.descarga:hover { transform: translateY(-4px); border-color: var(--verde); }
+.descarga__icono { font-size: 2.4rem; }
+.descarga strong { font-family: var(--pixel); font-size: .85rem; margin-top: 6px; }
+.descarga span:last-child { color: var(--texto-suave); font-size: .9rem; }
+
+.ayuda {
+	margin-top: 16px;
+	background: var(--noche-2);
+	border-radius: var(--radio);
+	padding: 14px 18px;
+}
+
+.ayuda summary { cursor: pointer; font-weight: 700; }
+.ayuda p { color: var(--texto-suave); margin: 10px 0 0; }
+
+/* Pie */
+.pie {
+	text-align: center;
+	padding: 40px 16px 56px;
+	border-top: 4px dashed var(--rojo);
+	color: var(--texto-suave);
+}
+
+.pie p { margin: 4px 0; }
+.pie__nota { font-size: .85rem; opacity: .8; }
+
+@media (max-width: 760px) {
+	.evento { grid-template-columns: 1fr; gap: 16px; }
+	.evento--invertido img { order: 0; }
+	.boton { width: 100%; }
+}

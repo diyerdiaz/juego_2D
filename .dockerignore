@@ -1,0 +1,7 @@
+*
+!docker/
+!pagina/
+!builds/web/
+!builds/lulo-valley-android.apk
+!builds/lulo-valley-windows.zip
+!builds/lulo-valley-linux.zip
