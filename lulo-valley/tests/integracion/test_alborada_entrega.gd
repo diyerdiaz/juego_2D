@@ -1,6 +1,7 @@
 extends BaseTestAlborada
-## Entrega: E junto a los elfos entrega todas las cervezas que lleve; cada elfo recibe una,
-## comenta y brinda. Con las cuatro entregadas hay pólvora y el evento termina.
+## Entrega: E junto a los elfos entrega todas las cervezas que lleve; cada elfo recibe una
+## y brinda, y uno solo da las gracias para que el mensaje se lea. Con las cuatro entregadas
+## hay pólvora y el evento termina.
 
 
 func _elfos_con_globo() -> Array[String]:
@@ -41,9 +42,7 @@ func test_entregar_da_una_cerveza_a_cada_elfo_que_comenta_y_brinda() -> void:
 	assert_eq(alborada.reto.entregadas(), 3)
 	assert_eq(alborada.texto_contador(), "Cervezas: 3 / 4")
 	for indice in 3:
-		var elfo: Elfo = alborada.elfos[indice]
-		assert_eq(elfo.animacion(), &"brindar")
-		assert_eq(elfo.globo_actual().texto(), alborada.celebracion.frases_entrega[indice])
+		assert_eq(alborada.elfos[indice].animacion(), &"brindar")
 	assert_eq(alborada.elfos[3].animacion(), &"quieto", "el cuarto sigue esperando")
 
 
@@ -63,13 +62,23 @@ func test_e_en_la_zona_entrega_lo_que_lleva() -> void:
 	assert_eq(alborada.reto.entregadas(), 2)
 
 
-func test_cada_elfo_dice_su_propio_comentario() -> void:
-	assert_eq(alborada.celebracion.frases_entrega.size(), 4)
+func test_al_entregar_habla_un_solo_elfo_para_que_se_lea() -> void:
 	recoger(4)
 	alborada.entregar()
 	var dichos: Array[String] = _elfos_con_globo()
-	for frase: String in alborada.celebracion.frases_entrega:
-		assert_has(dichos, frase)
+	assert_eq(dichos.size(), 1, "un solo globo de agradecimiento")
+	assert_has(alborada.celebracion.frases_entrega, dichos[0])
+
+
+func test_cada_entrega_agradece_con_una_frase_distinta() -> void:
+	recoger(1)
+	alborada.entregar()
+	var primera: Array[String] = _elfos_con_globo()
+	recoger(1)
+	alborada.entregar()
+	var segunda: Array[String] = _elfos_con_globo()
+	assert_eq(segunda.size(), 1)
+	assert_ne(segunda[0], primera[0])
 
 
 func test_al_entregar_las_cuatro_hay_polvora_y_mensaje_final() -> void:
