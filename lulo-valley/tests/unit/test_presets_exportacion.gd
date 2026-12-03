@@ -89,9 +89,22 @@ func test_android_es_horizontal_arm64_firmado_y_tiene_el_paquete() -> void:
 		if str(cfg.get_value(seccion, "name", "")) == "Android":
 			opciones = seccion + ".options"
 	assert_ne(opciones, "", "falta el preset Android")
-	assert_eq(_opcion(cfg, opciones, "package/unique_name"), "com.lulovalley.juego")
+	assert_eq(_opcion(cfg, opciones, "package/unique_name"), "com.nochesdediciembre.juego")
 	assert_eq(_opcion(cfg, opciones, "screen/orientation"), "0")
 	assert_eq(_opcion(cfg, opciones, "package/signed"), "true")
 	assert_eq(_opcion(cfg, opciones, "architectures/arm64-v8a"), "true")
 	for otra: String in ["armeabi-v7a", "x86", "x86_64"]:
 		assert_eq(_opcion(cfg, opciones, "architectures/" + otra), "false", otra)
+
+
+func test_el_nombre_visible_de_los_presets_es_noches_de_diciembre() -> void:
+	var cfg := _cargar()
+	var opciones := ""
+	for seccion: String in _secciones_preset(cfg):
+		if str(cfg.get_value(seccion, "name", "")) == "Android":
+			opciones = seccion + ".options"
+	assert_eq(_opcion(cfg, opciones, "package/name"), "Noches de Diciembre")
+	var texto := _texto().to_lower()
+	assert_false(texto.contains("lulo valley"), "no debe quedar el nombre antiguo")
+	assert_false(texto.contains("lulovalley"), "ni en los archivos exportados")
+	assert_true(_texto().contains('application/product_name="Noches de Diciembre"'))
