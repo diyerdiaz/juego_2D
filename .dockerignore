@@ -1,7 +1,3 @@
 *
 !docker/
 !pagina/
-!builds/web/
-!builds/noches-de-diciembre-android.apk
-!builds/noches-de-diciembre-windows.zip
-!builds/noches-de-diciembre-linux.zip

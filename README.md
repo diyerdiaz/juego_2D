@@ -100,16 +100,16 @@ Necesita las plantillas de exportación de Godot de la misma versión del motor,
 
 Resultado: `builds/noches-de-diciembre-web.zip`, `builds/noches-de-diciembre-windows.zip`, `builds/noches-de-diciembre-linux.zip` y `builds/noches-de-diciembre-android.apk`.
 
-## Página de descargas con Docker
+## Publicar una versión nueva
 
-La carpeta `pagina/` tiene la página navideña (solo de la temporada de Navidad) y `builds/` las versiones del juego (se crean con `./scripts_dev/exportar.sh`). Para verla en tu computador:
+1. `./scripts_dev/exportar.sh` crea los 4 archivos en `builds/`.
+2. En GitHub, en **Releases → Draft a new release**, crea una versión (por ejemplo `v1.0.0`) y adjunta `noches-de-diciembre-web.zip`, `noches-de-diciembre-android.apk`, `noches-de-diciembre-windows.zip` y `noches-de-diciembre-linux.zip`. Publícala como versión normal (no borrador ni "pre-release").
+3. Los botones de descarga de la página apuntan siempre al último Release, así que no hay que cambiar nada más.
 
-```bash
-docker compose up -d --build   # abre http://localhost:8080
-docker compose down            # la apaga
-```
+## Página de descargas con Docker (Coolify)
 
-- `/` muestra la página, `/jugar/` el juego en el navegador y `/descargas/` los archivos para Windows, Linux y Android.
-- `./scripts_dev/probar_docker.sh` la levanta, comprueba que responda y la apaga.
+La carpeta `pagina/` tiene la página navideña (solo de la temporada de Navidad). El `Dockerfile` baja la versión Web del último Release y la sirve con nginx en `/jugar/`; las descargas se bajan directo del Release. `builds/` no se sube a git.
 
-**Sin Docker:** `./scripts_dev/ver_pagina.sh` muestra lo mismo en http://localhost:8080 usando el servidor que trae Python.
+- En Coolify: crea el recurso desde este repositorio con **Docker Compose** (`compose.yaml`) y asígnale un dominio; el contenedor escucha en el puerto 8056.
+- `./scripts_dev/probar_docker.sh` construye la imagen, comprueba que responda en http://localhost:8056 y la apaga.
+- **Sin Docker:** `./scripts_dev/ver_pagina.sh` muestra la página en http://localhost:8056 usando el servidor que trae Python (necesita `builds/web`).

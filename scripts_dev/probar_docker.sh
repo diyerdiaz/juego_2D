@@ -3,13 +3,10 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-URL="http://localhost:8080"
-for falta in pagina/index.html builds/web/index.html; do
-	[[ -f "$falta" ]] || { echo "FALLO: falta $falta (ejecuta antes ./scripts_dev/exportar.sh)" >&2; exit 1; }
-done
-
-docker compose up -d --build
-trap 'docker compose down' EXIT
+URL="http://localhost:8056"
+docker build -t noches-de-diciembre-pagina:prueba .
+docker run -d --rm --name noches-de-diciembre-prueba -p 8056:8056 noches-de-diciembre-pagina:prueba
+trap 'docker stop noches-de-diciembre-prueba >/dev/null' EXIT
 
 for _ in $(seq 1 30); do
 	curl -fs "$URL/" >/dev/null && break
@@ -29,6 +26,5 @@ revisar() {
 
 revisar / text/html
 revisar /jugar/ text/html
-WASM=$(cd builds/web && ls ./*.wasm | head -1)
-revisar "/jugar/${WASM#./}" application/wasm
+revisar /jugar/index.wasm application/wasm
 echo "OK: la página y el juego Web responden en $URL"
