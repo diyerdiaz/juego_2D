@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DatosNovenaJoseMaria" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dominio/eventos/datos_novena_jose_maria.gd" id="1_datos"]
+
+[resource]
+script = ExtResource("1_datos")
+mensaje_inicio = "María, apura el paso: Los Gruñones andan por el camino."
+frases_susto = PackedStringArray("¡Un Gruñón! ¡Ayúdanos!", "¡Auxilio, nos persiguen!", "¡Atrápalo, por favor!")
+frases_alivio = PackedStringArray("¡Gracias! Sigamos hacia la novena.", "¡Qué susto! Ya casi llegamos.", "¡Dios te lo pague! Adelante.")
+versos = PackedStringArray("Ven, Niño Dios, a nuestro hogar.", "Ven, no tardes más en llegar.", "Dulce Jesús, ven a nacer.", "Danos tu paz, ven, ven, ven.", "Ven a nuestras almas, ven, Señor.", "Ven, que te esperamos con amor.")
+mensaje_llegada = "¡Llegamos a la novena! Cantemos juntos."
+duracion_globo = 3.5
+pausa_entre_versos = 0.6

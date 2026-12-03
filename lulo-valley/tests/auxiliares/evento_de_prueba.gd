@@ -4,10 +4,12 @@ extends EventoFestivo
 
 var iniciado: bool = false
 var cartel_visible_al_iniciar: bool = false
+var anfitrion_al_iniciar: Node = null
 
 
 func iniciar() -> void:
 	iniciado = true
+	anfitrion_al_iniciar = anfitrion
 	cartel_visible_al_iniciar = cartel != null and cartel.esta_visible()
 
 
