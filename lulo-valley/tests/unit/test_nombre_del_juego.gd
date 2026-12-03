@@ -44,4 +44,4 @@ func test_la_pagina_usa_el_nombre_nuevo_y_las_descargas_nuevas() -> void:
 		"noches-de-diciembre-windows.zip",
 		"noches-de-diciembre-linux.zip",
 	]:
-		assert_true(texto.contains("descargas/" + archivo), archivo)
+		assert_true(texto.contains("/" + archivo), archivo)

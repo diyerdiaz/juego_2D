@@ -1,14 +1,8 @@
-# Abre la página en http://localhost:8080
+# Abre la página en http://localhost:8056 (en Coolify, apunta el dominio al puerto 8056).
 services:
   pagina:
     build: .
     image: noches-de-diciembre-pagina:latest
-    container_name: noches-de-diciembre-pagina
     ports:
-      - "8080:80"
+      - "8056:8056"
     restart: unless-stopped
-    read_only: true
-    tmpfs:
-      - /var/cache/nginx
-      - /var/run
-      - /tmp
