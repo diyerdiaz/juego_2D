@@ -13,6 +13,7 @@ signal peregrinos_llegaron
 signal canto_terminado
 
 const FORMATO_CONTADOR: String = "Gruñones atrapados: %d / %d"
+const FORMATO_AHUYENTADOS: String = ", ahuyentados %d"
 const DURACION_LLEGADA: float = 0.8
 const DURACION_AVISO: float = 6.0
 const MAXIMO_VARIANTES_GRUNON: int = 4
@@ -22,7 +23,7 @@ const MAXIMO_VARIANTES_GRUNON: int = 4
 @export var datos: DatosNovenaJoseMaria
 ## Recorrido de José (relativo al evento, que se coloca en la novena).
 @export var ruta: PackedVector2Array = PackedVector2Array()
-@export var velocidad_caminata: float = 36.0
+@export var velocidad_caminata: float = 48.0
 ## Cuánto va María detrás de José (px de ruta).
 @export var rezago: float = 26.0
 ## Fracciones (0..1) del recorrido en que sale un Gruñón.
@@ -30,12 +31,14 @@ const MAXIMO_VARIANTES_GRUNON: int = 4
 ## A qué distancia, al costado de la ruta, aparece cada Gruñón.
 @export var separacion_acecho: float = 100.0
 @export var velocidad_grunones: float = 70.0
+## Segundos que un Gruñón puede amenazar sin que lo atrapen: luego se rinde y huye.
+@export var tiempo_maximo_amenaza: float = 25.0
 @export var llegada_jose: Vector2 = Vector2(-14, 12)
 @export var llegada_maria: Vector2 = Vector2(14, 12)
 ## Segundos que se quedan quietos tras el último verso antes de cerrar el evento.
 @export var pausa_final: float = 4.0
-@export
-var mensaje_inicio: String = "¡Protege a José y a María! Atrapa a Los Gruñones que se acerquen."
+@export var mensaje_espera: String = "José y María te esperan al otro lado de la granja. ¡Ve a buscarlos!"
+@export var mensaje_inicio: String = "¡Protege a José y a María! Atrapa a Los Gruñones que se acerquen."
 @export var mensaje_alcanzados: String = "¡Un Gruñón los alcanzó! ¡Atrápalo para que sigan!"
 @export var mensaje_alivio: String = "¡Bien! Siguen su camino hacia la novena."
 @export var mensaje_llegada: String = "¡Llegaron a la novena! Escucha el canto."
@@ -55,10 +58,13 @@ var _accion: StringName = &""
 var _enviados: int = 0
 var _sustos: int = 0
 var _atrapados: int = 0
+var _ahuyentados: int = 0
+var _en_marcha: bool = false
 var _completado: bool = false
 var _tween_mensaje: Tween = null
 
 @onready var _temporizador_canto: Timer = $TemporizadorCanto
+@onready var _zona_llamado: Area2D = $ZonaLlamado
 @onready var _marcador: CanvasLayer = $Marcador
 @onready var _contador: Label = %Contador
 @onready var _mensaje: Label = %Mensaje
@@ -79,15 +85,16 @@ func iniciar() -> void:
 	jose = _crear_peregrino(0)
 	maria = _crear_peregrino(1)
 	_colocar()
-	_animar(&"caminar")
+	_animar(&"quieto")
+	_zona_llamado.position = ruta[0]
+	_zona_llamado.body_entered.connect(_al_llegar_el_jugador.unbind(1))
 	var novena := anfitrion as Novena
 	if novena != null:
 		novena.pausar_guion()
 	_temporizador_canto.timeout.connect(_cantar_siguiente)
 	_marcador.visible = true
 	_actualizar_contador()
-	_mostrar_mensaje(mensaje_inicio)
-	_decir(jose, datos.mensaje_inicio)
+	_mostrar_mensaje(mensaje_espera, true)
 
 
 func finalizar() -> void:
@@ -108,6 +115,25 @@ func configuracion_valida() -> bool:
 		and escena_peregrino != null
 		and escena_grunon != null
 	)
+
+
+func en_marcha() -> bool:
+	return _en_marcha
+
+
+func ahuyentados() -> int:
+	return _ahuyentados
+
+
+## El jugador llegó: piden protección (un solo globo) y echan a andar. Solo se hace una vez.
+func empezar_marcha() -> void:
+	if _en_marcha or esta_terminando():
+		return
+	_en_marcha = true
+	_zona_llamado.set_deferred("monitoring", false)
+	_animar(&"caminar")
+	_mostrar_mensaje(mensaje_inicio)
+	_decir(jose, datos.mensaje_inicio)
 
 
 func esta_completado() -> bool:
@@ -141,8 +167,11 @@ func cantantes() -> Array[Elfo]:
 
 ## Camina `segundos` (si nada los amenaza), saca los Gruñones que toquen y detecta la llegada.
 func avanzar(segundos: float) -> void:
-	if escolta == null or _completado or esta_terminando() or escolta.llegaron():
+	if escolta == null or not _en_marcha or _completado or esta_terminando():
 		return
+	if escolta.llegaron():
+		return
+	_vigilar_amenazas(segundos)
 	escolta.avanzar(segundos)
 	_colocar()
 	_animar_segun_fase()
@@ -150,6 +179,28 @@ func avanzar(segundos: float) -> void:
 		_enviar_grunon()
 	if escolta.llegaron():
 		_al_llegar()
+
+
+func _al_llegar_el_jugador() -> void:
+	empezar_marcha()
+
+
+## Red de seguridad: un Gruñón que amenaza demasiado tiempo se rinde y huye; la marcha sigue.
+func _vigilar_amenazas(segundos: float) -> void:
+	for grunon: Grunon in _alcanzados.keys():
+		_alcanzados[grunon] = (_alcanzados[grunon] as float) + segundos
+		if (_alcanzados[grunon] as float) >= tiempo_maximo_amenaza:
+			_alcanzados.erase(grunon)
+			escolta.amenaza_terminada()
+			_ahuyentar(grunon)
+
+
+func _ahuyentar(grunon: Grunon) -> void:
+	if grunon.estado() == Grunon.Estado.ESCAPANDO:
+		return
+	grunon.escapar_con_el_regalo()
+	_ahuyentados += 1
+	_actualizar_contador()
 
 
 func _crear_peregrino(indice: int) -> Elfo:
@@ -209,7 +260,7 @@ func _enviar_grunon() -> void:
 func _al_alcanzar(grunon: Grunon, victima: Node2D) -> void:
 	if escolta.llegaron() or esta_terminando():
 		return
-	_alcanzados[grunon] = true
+	_alcanzados[grunon] = 0.0
 	escolta.amenazar()
 	_animar_segun_fase()
 	_decir(victima as Elfo, datos.frase_de_susto(_sustos))
@@ -238,8 +289,8 @@ func _al_desaparecer(grunon: Grunon) -> void:
 
 
 func _al_llegar() -> void:
-	for grunon: Grunon in grunones:
-		grunon.escapar_con_el_regalo()
+	for grunon: Grunon in grunones.duplicate():
+		_ahuyentar(grunon)
 	_animar(&"quieto")
 	_acomodar_en_la_novena()
 	_cantantes = cantantes()
@@ -289,19 +340,28 @@ func _decir(hablante: Elfo, frase: String) -> void:
 
 
 func _reanudar_novena() -> void:
-	if is_instance_valid(anfitrion) and anfitrion is Novena:
-		(anfitrion as Novena).reanudar_guion()
+	if not is_instance_valid(anfitrion) or not anfitrion is Novena:
+		return
+	var novena := anfitrion as Novena
+	if novena.en_espera():
+		for elfo: Elfo in novena.elfos:
+			elfo.cerrar_globo()
+	novena.reanudar_guion()
 
 
 func _actualizar_contador() -> void:
 	_contador.text = FORMATO_CONTADOR % [_atrapados, hitos_acecho.size()]
+	if _ahuyentados > 0:
+		_contador.text += FORMATO_AHUYENTADOS % _ahuyentados
 
 
-func _mostrar_mensaje(texto: String) -> void:
+func _mostrar_mensaje(texto: String, fijo: bool = false) -> void:
 	_mensaje.text = texto
 	_mensaje.visible = true
 	if _tween_mensaje != null:
 		_tween_mensaje.kill()
+	if fijo:
+		return
 	_tween_mensaje = create_tween()
 	_tween_mensaje.tween_interval(DURACION_AVISO)
 	_tween_mensaje.tween_callback(_mensaje.hide)

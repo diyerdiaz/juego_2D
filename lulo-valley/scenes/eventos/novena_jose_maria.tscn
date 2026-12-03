@@ -1,9 +1,12 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/presentacion/eventos/novena_jose_maria.gd" id="1_evento"]
 [ext_resource type="PackedScene" path="res://scenes/entidades/peregrino.tscn" id="2_peregrino"]
 [ext_resource type="PackedScene" path="res://scenes/eventos/grunon.tscn" id="3_grunon"]
 [ext_resource type="Resource" path="res://datos/eventos/celebraciones/novena_jose_maria.tres" id="4_datos"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_llamado"]
+radius = 90.0
 
 [node name="NovenaJoseMaria" type="Node2D"]
 y_sort_enabled = true
@@ -11,11 +14,18 @@ script = ExtResource("1_evento")
 escena_peregrino = ExtResource("2_peregrino")
 escena_grunon = ExtResource("3_grunon")
 datos = ExtResource("4_datos")
-ruta = PackedVector2Array(-290, 92, -30, 92, 0, 40)
-hitos_acecho = PackedFloat32Array(0.2, 0.45, 0.7)
+ruta = PackedVector2Array(-960, 444, -290, 444, -290, 92, -40, 92, 0, 40)
+hitos_acecho = PackedFloat32Array(0.12, 0.3, 0.5, 0.7, 0.88)
 
 [node name="TemporizadorCanto" type="Timer" parent="."]
 one_shot = true
+
+[node name="ZonaLlamado" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ZonaLlamado"]
+shape = SubResource("CircleShape2D_llamado")
 
 [node name="Marcador" type="CanvasLayer" parent="."]
 layer = 20
@@ -38,7 +48,7 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-text = "Gruñones atrapados: 0 / 3"
+text = "Gruñones atrapados: 0 / 5"
 horizontal_alignment = 1
 
 [node name="Mensaje" type="Label" parent="Marcador/Panel/Caja"]

@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_datos")
-mensaje_inicio = "María, apura el paso: Los Gruñones andan por el camino."
+mensaje_inicio = "¡Por favor, protéjanos de Los Gruñones hasta la novena!"
 frases_susto = PackedStringArray("¡Un Gruñón! ¡Ayúdanos!", "¡Auxilio, nos persiguen!", "¡Atrápalo, por favor!")
 frases_alivio = PackedStringArray("¡Gracias! Sigamos hacia la novena.", "¡Qué susto! Ya casi llegamos.", "¡Dios te lo pague! Adelante.")
 versos = PackedStringArray("Ven, Niño Dios, a nuestro hogar.", "Ven, no tardes más en llegar.", "Dulce Jesús, ven a nacer.", "Danos tu paz, ven, ven, ven.", "Ven a nuestras almas, ven, Señor.", "Ven, que te esperamos con amor.")
