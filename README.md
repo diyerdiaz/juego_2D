@@ -85,3 +85,15 @@ Pulsa **F9** en cualquier momento. Se abre una lista con todos los eventos; al e
 
 - Agregar un evento nuevo: escena en `lulo-valley/scenes/eventos/`, ficha `.tres` en `lulo-valley/datos/eventos/` y su entrada en `lulo-valley/datos/eventos/indice_eventos.tres`.
 - Créditos del arte y el audio: [`docs/CREDITOS.md`](docs/CREDITOS.md).
+
+## Crear las versiones para descargar
+
+Un solo comando genera las versiones para descargar (Web, Windows, Linux y Android) en la carpeta `builds/`:
+
+```bash
+./scripts_dev/exportar.sh
+```
+
+Necesita las plantillas de exportación de Godot de la misma versión del motor, y para Android un JDK 17 y el SDK de Android configurados en el editor de Godot. Las credenciales de firma de Android no van en el repositorio: se leen de las variables `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `GODOT_ANDROID_KEYSTORE_RELEASE_USER` y `GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD` (o de un archivo local indicado en `LULO_CREDENCIALES`). Ese archivo lleva una línea `CLAVE=valor` por cada una de esas tres variables, no se ejecuta como script y debe tener permisos 600 (`chmod 600 archivo`); si no, el script se detiene. Si falta algo, el script se detiene y explica qué.
+
+Resultado: `builds/lulo-valley-web.zip` (subir marcado como "jugable en el navegador"), `builds/lulo-valley-windows.zip`, `builds/lulo-valley-linux.zip` y `builds/lulo-valley-android.apk`.
