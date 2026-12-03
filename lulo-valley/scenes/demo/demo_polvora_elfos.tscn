@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/presentacion/demo/demo_polvora_elfos.gd" id="1_demo"]
+[ext_resource type="PackedScene" path="res://scenes/mundo/granja.tscn" id="2_granja"]
+
+[node name="DemoPolvoraElfos" type="Node2D"]
+script = ExtResource("1_demo")
+
+[node name="Granja" parent="." instance=ExtResource("2_granja")]
