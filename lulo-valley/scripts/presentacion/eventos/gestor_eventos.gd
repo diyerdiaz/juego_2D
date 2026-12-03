@@ -26,6 +26,7 @@ var _previas: Dictionary = {}
 var _residentes_en_previa: Dictionary = {}
 ## Evento que mantiene aplazada la hora límite (la noche larga), o vacío.
 var _extiende_noche: StringName = &""
+var _musica := MusicaDeEventos.new()
 
 
 func _ready() -> void:
@@ -35,9 +36,12 @@ func _ready() -> void:
 		contenedor = get_parent() as Node2D
 	conectar_menu()
 	conectar_cartel()
+	evento_iniciado.connect(_musica.al_iniciar)
+	evento_finalizado.connect(_musica.al_terminar)
 
 
 func _exit_tree() -> void:
+	_musica.detener()
 	_soltar_noche(_extiende_noche)
 	if _vistas_previas_activas() > 0:
 		TemporadaNavidad.fecha_forzada = {}
@@ -97,6 +101,8 @@ func lanzar_vista_previa(datos: DatosEventoFestivo) -> void:
 func _retirar_todos() -> void:
 	for id: StringName in _activos.keys():
 		_retirar(id)
+	for id: StringName in _residentes_en_previa.keys():
+		_musica.soltar(id)
 	_residentes_en_previa.clear()
 
 
@@ -183,6 +189,7 @@ func _soltar_noche(id: StringName) -> void:
 
 func _retirar(id: StringName) -> void:
 	_soltar_noche(id)
+	_musica.soltar(id)
 	var evento := _activos.get(id) as EventoFestivo
 	_activos.erase(id)
 	_previas.erase(id)

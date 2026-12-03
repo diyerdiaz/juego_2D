@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CatalogoSonidos" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/dominio/audio/catalogo_sonidos.gd" id="1_catalogo"]
+[ext_resource type="AudioStream" path="res://assets/audio/efectos/silbido_cohete.wav" id="2_silbido"]
+[ext_resource type="AudioStream" path="res://assets/audio/efectos/estallido.wav" id="3_estallido"]
+[ext_resource type="AudioStream" path="res://assets/audio/musica/villancico.ogg" id="4_villancico"]
+
+[resource]
+script = ExtResource("1_catalogo")
+efectos = {
+&"estallido": ExtResource("3_estallido"),
+&"silbido_cohete": ExtResource("2_silbido")
+}
+musicas = {
+&"villancico": ExtResource("4_villancico")
+}

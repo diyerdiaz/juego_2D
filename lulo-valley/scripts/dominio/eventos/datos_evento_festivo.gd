@@ -30,6 +30,8 @@ const DIAS_POR_MES: Array[int] = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31
 ## Si es mayor que 0, mientras el evento está en marcha la hora límite se aplaza hasta este
 ## minuto (no se manda a dormir a las 2:00). Debe pasar de la hora límite normal.
 @export var extiende_noche_hasta: int = 0
+## Música (nombre en el catálogo de `Sonido`) mientras el evento está activo; vacía = ninguna.
+@export var musica: StringName = &""
 
 
 func texto_fecha() -> String:

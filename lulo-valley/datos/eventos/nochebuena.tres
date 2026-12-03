@@ -14,3 +14,4 @@ hora_inicio_juego = 1440
 escena = ExtResource("2_escena")
 posicion = Vector2(-112, -64)
 extiende_noche_hasta = 1890
+musica = &"villancico"

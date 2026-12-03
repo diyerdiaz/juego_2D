@@ -19,6 +19,7 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 BusEventos="*res://scripts/autoload/bus_eventos.gd"
 EstadoJuego="*res://scripts/autoload/estado_juego.gd"
 GestorPantalla="*res://scripts/autoload/gestor_pantalla.gd"
+Sonido="*res://scripts/autoload/sonido.gd"
 
 [debug]
 

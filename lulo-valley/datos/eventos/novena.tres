@@ -13,3 +13,4 @@ dia_fin = 24
 hora_inicio_juego = 1200
 posicion = Vector2(560, -124)
 nodo_residente = &"Novena"
+musica = &"villancico"

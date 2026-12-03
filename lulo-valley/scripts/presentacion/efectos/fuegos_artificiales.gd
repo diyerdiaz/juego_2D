@@ -73,6 +73,8 @@ func _ready() -> void:
 	_cielo.modulate.a = 0.0
 	_destello.color.a = 0.0
 	_configurar_chispas_del_texto()
+	cohete_lanzado.connect(Sonido.efecto.bind(&"silbido_cohete"))
+	explosion_ocurrida.connect(_sonar_estallido)
 
 
 func _process(delta: float) -> void:
@@ -97,6 +99,10 @@ func avanzar(delta: float) -> void:
 	while _pendiente >= 1.0:
 		_pendiente -= 1.0
 		lanzar_cohete()
+
+
+func _sonar_estallido(_posicion: Vector2) -> void:
+	Sonido.efecto(&"estallido")
 
 
 func lanzar_cohete() -> Node2D:

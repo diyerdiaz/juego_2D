@@ -14,3 +14,4 @@ hora_inicio_juego = 1440
 escena = ExtResource("2_escena")
 posicion = Vector2(-96, 44)
 duracion_minutos = 45
+musica = &"villancico"
