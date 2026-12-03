@@ -136,6 +136,7 @@ func test_cada_evento_dice_su_fecha_en_el_cartel() -> void:
 		&"alborada_diciembre": "1 de diciembre",
 		&"velitas": "7 de diciembre",
 		&"novena": "16 al 24 de diciembre",
+		&"novena_jose_maria": "16 de diciembre",
 		&"nochebuena": "24 de diciembre",
 		&"anio_nuevo": "1 de enero",
 	}
